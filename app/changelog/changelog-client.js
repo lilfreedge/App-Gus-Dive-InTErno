@@ -12,6 +12,20 @@ import { useState } from "react";
 // reemplaza los <PlaceholderShot /> de abajo por <img src="/changelog/..." />.
 const ENTRADAS = [
   {
+    version: "V117",
+    fecha: "30 de noviembre, 2026",
+    titulo: "Fotos de compresores desde el álbum y reporte de alquiler aparte",
+    descripcion:
+      "App Interno › Equipos › Compresores: al tocar \"Adjuntar foto\" ya no se abre la cámara directo; el celular pregunta si tomar la foto, escogerla de la fototeca o elegir un archivo. Vale para todas las fotos de compresores: la del horómetro (que se sigue leyendo sola), la de espacio, la de otra inspección, la de reparación y la foto del compresor, al registrar y al editar. La foto del equipo al registrar una orden en App Equipos de clientes sigue igual. Además, el reporte semanal de App Interno ya no trae la sección de Alquiler: el reporte de alquileres solo sale si hay correos puestos en Alquiler › Más › Correos automáticos (hoy no hay ninguno, así que no sale). No necesita SQL.",
+  },
+  {
+    version: "V116",
+    fecha: "25 de noviembre, 2026",
+    titulo: "Interruptor para prender y apagar el app Gus Dive",
+    descripcion:
+      "Control Estudiantes › Más › App Gus Dive: arriba, el interruptor \"App Gus Dive para los clientes\" (solo el Titular lo cambia). Apagada, nadie puede instalar ni usar el app: el QR y el link no se enseñan; quien abra el link del app (o el app que ya tenía instalada) va al link de interesados; en los links de registro, interesados y buceos ya no salen \"Instala el app de Gus Dive\", \"Volver al inicio\" ni \"Ver mi curso en el app\"; \"Ver otros buceos\" lleva a la lista de próximos buceos; y no se mandan avisos al celular de cursos o buceos nuevos. El registro de cursos (con los documentos y la foto), el de interesados y la inscripción a los buceos siguen igual. Necesita SQL: migration_105.sql (mientras no se corra, el app sigue prendida).",
+  },
+  {
     version: "V115",
     fecha: "20 de noviembre, 2026",
     titulo: "Aviso cuando al cliente le falta otra orden por estar lista",

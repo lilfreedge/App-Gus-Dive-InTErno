@@ -1,3 +1,6 @@
+import { createServiceClient } from "@/lib/supabase/service";
+import { appGusActiva } from "@/lib/app-gus-activa";
+
 // V81 -- "App Gus" (maqueta V82): la app de los clientes, una sola para
 // cursos, buceos e interesados. La instalan desde /gus, /estudiante,
 // /me-interesa o el link de un buceo; siempre abre en /gus. El scope es "/"
@@ -30,6 +33,9 @@ const MANIFEST = {
   ],
 };
 
-export function GET() {
-  return new Response(JSON.stringify(MANIFEST), { headers: { "Content-Type": "application/manifest+json" } });
+// V116: con el app apagada no hay manifest, así el celular no ofrece instalarla.
+export const dynamic = "force-dynamic";
+export async function GET() {
+  if (!(await appGusActiva(createServiceClient()))) return new Response("Not found", { status: 404, headers: { "Cache-Control": "no-store" } });
+  return new Response(JSON.stringify(MANIFEST), { headers: { "Content-Type": "application/manifest+json", "Cache-Control": "no-store" } });
 }

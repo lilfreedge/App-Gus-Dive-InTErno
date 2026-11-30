@@ -1106,9 +1106,47 @@ export function Mas({ yo, p, ir }) {
 // "Copiar link", "Mandar por WhatsApp" (con el mensaje ya escrito) e
 // "Imprimir el QR".
 const MSG_APP_GUS = "Hola, descarga el app de Gus Dive para ver los próximos cursos y buceos, tus cursos y tus datos:";
-export function AppGusDive({ ir, avisar }) {
+// V116 (maqueta V118, "236. sí": "ponme un botón aquí para poder apagar y
+// prender el acceso a poder descargar el app"): interruptor arriba (solo el
+// Titular lo cambia; los demás ven si está prendida o apagada). Apagada: sin
+// QR ni link, y la lista de lo que pasa mientras tanto.
+export function AppGusDive({ ir, avisar, yo }) {
   const [imprimir, setImprimir] = useState(false);
+  const [activa, setActiva] = useState(null); // null = cargando
+  const [guardando, setGuardando] = useState(false);
   const url = urlCompleta("/gus");
+  useEffect(() => {
+    let vivo = true;
+    fetch("/api/app-gus/activa", { cache: "no-store" })
+      .then((r) => r.json())
+      .then((j) => vivo && setActiva(j?.activa !== false))
+      .catch(() => vivo && setActiva(true));
+    return () => {
+      vivo = false;
+    };
+  }, []);
+  async function cambiar() {
+    if (!yo?.esTitular || guardando || activa === null) return;
+    const nueva = !activa;
+    setGuardando(true);
+    try {
+      const r = await fetch("/api/app-gus/activa", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ activa: nueva }),
+      });
+      const j = await r.json().catch(() => ({}));
+      if (j.falta) avisar?.("Falta correr el SQL de la V116 (migration_105) para poder apagar el app.");
+      else if (!r.ok || !j.ok) avisar?.(j.error || "No se pudo guardar. Intenta de nuevo.");
+      else {
+        setActiva(nueva);
+        avisar?.(nueva ? "El app Gus Dive está prendida" : "El app Gus Dive está apagada");
+      }
+    } catch {
+      avisar?.("No se pudo guardar. Intenta de nuevo.");
+    }
+    setGuardando(false);
+  }
   function copiar() {
     try {
       navigator.clipboard
@@ -1128,6 +1166,43 @@ export function AppGusDive({ ir, avisar }) {
       <div className="hint-text" style={{ marginBottom: 12 }}>
         La app de los clientes: los próximos cursos y buceos, sus cursos, sus buceos y sus datos. Se instala desde el link, sin App Store.
       </div>
+      <div className="card ce-appgus-sw">
+        <div className="ce-appgus-sw-t">
+          <b>App Gus Dive para los clientes</b>
+          <span>
+            {activa === null
+              ? "Cargando…"
+              : activa
+                ? "Los clientes la pueden instalar y usar."
+                : "Apagada: nadie la puede instalar ni usar. Los links de registro siguen funcionando."}
+          </span>
+          {activa !== null && <span className={`ce-appgus-est${activa ? " on" : ""}`}>{activa ? "Prendida" : "Apagada"}</span>}
+        </div>
+        {yo?.esTitular && (
+          <button
+            type="button"
+            className={`ce-tog${activa ? " on" : ""}`}
+            role="switch"
+            aria-checked={!!activa}
+            aria-label="App Gus Dive para los clientes"
+            disabled={activa === null || guardando}
+            onClick={cambiar}
+          />
+        )}
+      </div>
+      {activa === false && (
+        <div className="card ce-appgus-off">
+          <b>Mientras esté apagada:</b>
+          <ul>
+            <li>El link y el QR del app no se enseñan aquí.</li>
+            <li>Quien abra el link del app (o el app que ya tenía instalada) va al link de interesados.</li>
+            <li>En los links de registro no sale "Instala el app" ni "Volver al inicio".</li>
+            <li>No se mandan avisos al celular de cursos o buceos nuevos.</li>
+          </ul>
+          Siguen funcionando: el registro de cursos (con los documentos y la foto), el de interesados y la inscripción a los buceos.
+        </div>
+      )}
+      {activa === true && (
       <div className="card ce-appgus">
         <div className="ce-appgus-qr" dangerouslySetInnerHTML={{ __html: svgQr(url, 5) }} />
         <div className="hint-text">Que lo escaneen con la cámara del celular</div>
@@ -1144,7 +1219,8 @@ export function AppGusDive({ ir, avisar }) {
           </button>
         </div>
       </div>
-      {imprimir && <VentanaQr url={url} titulo="Descarga el app de Gus Dive" onCerrar={() => setImprimir(false)} />}
+      )}
+      {imprimir && activa && <VentanaQr url={url} titulo="Descarga el app de Gus Dive" onCerrar={() => setImprimir(false)} />}
     </>
   );
 }

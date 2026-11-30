@@ -366,7 +366,7 @@ export default function ReporteCorreoConfig({ enviosIniciales, esTitular, enAdmi
       {envios.length === 0 && (
         <p style={{ fontSize: 13, color: "var(--texto-suave)" }}>
           Todavía no hay ningún envío configurado.
-          {esAlq && " Mientras no agregues uno aquí, el reporte de alquileres sigue saliendo dentro del reporte de App Interno."}
+          {esAlq && " Mientras no agregues uno aquí, no sale el reporte de alquileres."}
         </p>
       )}
 

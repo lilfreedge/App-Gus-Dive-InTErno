@@ -7,7 +7,7 @@ import { celValido, fechaLarga } from "@/lib/viajes/modelo";
 import { numeroWhatsApp } from "@/lib/whatsapp-tecnico";
 import { FUENTES } from "@/lib/estudiantes/modelo";
 import { Privacidad } from "./Publico";
-import InstalarApp, { VolverInicio } from "@/components/InstalarApp";
+import InstalarApp, { VolverInicio, useAppGusActiva } from "@/components/InstalarApp";
 
 // El link de interesados ("Registro de interesado"). Historia:
 // - V60/V62: primero pedía la cédula o el pasaporte para ligarlo con su
@@ -22,6 +22,8 @@ import InstalarApp, { VolverInicio } from "@/components/InstalarApp";
 //   inscribirse por el link de cursos con el mismo celular, igual sale solo
 //   de Interesados (V78 del link de cursos).
 export default function MeInteresa({ cursos, niveles = {}, cursoInicial = null }) {
+  // V116: con el app Gus Dive apagada no sale "Ver mi curso en el app".
+  const appActiva = useAppGusActiva();
   const [paso, setPaso] = useState("datos"); // datos | listo | ya
   // V111 (maqueta V112, "161. A"): ya está inscrito en ese curso -> { curso, inicio, terminado, wa }.
   const [ya, setYa] = useState(null);
@@ -96,9 +98,11 @@ export default function MeInteresa({ cursos, niveles = {}, cursoInicial = null }
                 </>
               )}
             </div>
-            <a className="pb-btn" href="/gus#cuenta" style={{ display: "block", textDecoration: "none", marginTop: 12 }}>
-              {ya.terminado ? "Ver mis cursos en el app" : "Ver mi curso en el app"}
-            </a>
+            {appActiva && (
+              <a className="pb-btn" href="/gus#cuenta" style={{ display: "block", textDecoration: "none", marginTop: 12 }}>
+                {ya.terminado ? "Ver mis cursos en el app" : "Ver mi curso en el app"}
+              </a>
+            )}
             {ya.wa && (
               <a className="pb-btn ce-pub-wa" href={`https://wa.me/${numeroWhatsApp(ya.wa)}`} target="_blank" rel="noopener noreferrer" style={{ display: "block", textDecoration: "none", marginTop: 8 }}>
                 Escribir por WhatsApp

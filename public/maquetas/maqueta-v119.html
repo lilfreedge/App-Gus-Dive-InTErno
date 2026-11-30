@@ -1,0 +1,66 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Maqueta V119 · Foto del horómetro</title><style>
+:root{--fondo:#f4f6f8;--borde:#dfe5ea;--gris:#3a4651;--suave:#5c6b78;--navy:#0a3d62;--verde:#1f9150}
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:#e9eef2;color:#16212b}
+.maq{background:#1a2733;color:#fff;padding:12px 16px;font-size:13px;line-height:1.5}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;padding:12px 16px;max-width:1000px;margin:0 auto}
+.tab{border:1px solid #d5dee5;background:#fff;border-radius:999px;padding:7px 12px;font-size:12.5px;font-weight:600;color:var(--suave);cursor:pointer}
+.tab.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.reco{background:#e5f6ec;color:var(--verde);border-radius:999px;padding:1px 7px;font-size:11px;margin-left:4px}
+.vista{display:none;max-width:1000px;margin:0 auto;padding:0 16px 40px;gap:22px;flex-wrap:wrap;align-items:flex-start}.vista.on{display:flex}
+.cel{width:340px;max-width:100%;background:var(--fondo);border:1px solid #cfd8df;border-radius:28px;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,.08);position:relative;min-height:600px}
+.top{background:#3a4651;color:#fff;font-size:11px;font-weight:700;padding:10px 12px;display:flex;gap:10px}
+.c{padding:14px}
+.migas{font-size:11.5px;color:var(--navy);font-weight:700}h3{margin:6px 0 2px;font-size:17px}.d{font-size:11.5px;color:var(--suave);margin-bottom:10px}
+.card{background:#fff;border:1px solid var(--borde);border-radius:12px;padding:12px}
+label{display:block;font-size:12.5px;font-weight:700;margin:10px 0 5px}.req{color:#c94141}
+.inp{border:1px solid var(--borde);border-radius:8px;padding:8px 10px;font-size:13px;background:#fff}
+.btnf{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--borde);border-radius:8px;padding:8px 12px;font-size:13px;font-weight:700;background:#fff;cursor:pointer}
+.marca{outline:2px dashed #e0a800;outline-offset:3px}
+.velo{position:absolute;inset:0;background:rgba(0,0,0,.35);display:none;align-items:flex-end}
+.velo.on{display:flex}
+.hoja{background:#f2f2f7;width:100%;border-radius:14px 14px 0 0;padding:10px 10px 16px}
+.op{background:#fff;padding:13px 14px;font-size:15px;color:#0a64d6;border-bottom:1px solid #e5e5ea;display:flex;justify-content:space-between}
+.op:first-child{border-radius:12px 12px 0 0}.op:last-of-type{border-radius:0 0 12px 12px;border-bottom:0}
+.cancel{background:#fff;border-radius:12px;padding:13px;text-align:center;font-weight:700;color:#0a64d6;margin-top:8px;cursor:pointer}
+.cam{position:absolute;inset:0;background:#111;color:#fff;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;font-size:14px}
+.cam.on{display:flex}.cam .ob{width:62px;height:62px;border-radius:50%;border:4px solid #fff}
+.cam .x{position:absolute;top:14px;left:14px;font-size:13px;cursor:pointer}
+.ok{font-size:12px;color:var(--verde);margin-top:5px;display:none}.ok.on{display:block}
+.nota{background:#fff8e1;border:1px solid #f1dd9a;color:#5c4700;border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.55;flex:1 1 280px;max-width:430px}
+.nota>b{display:block;margin-bottom:4px}.nota ul{margin:6px 0 0;padding-left:18px}.nota li{margin-bottom:3px}
+.alc{background:#fff;border:1px solid var(--borde);border-radius:12px;padding:12px 14px;flex:1 1 560px;max-width:640px}
+.alc h4{margin:0 0 6px;font-size:14.5px}.alc .op2{border:1px solid var(--borde);border-radius:10px;padding:10px 12px;margin-bottom:8px;font-size:13px;line-height:1.5}
+.alc .op2 b{font-size:14px}
+</style></head><body>
+<div class="maq"><b>Maqueta V119</b> · App Interno › Equipos › Compresores › Registrar mantenimiento. Pedido de la tienda: que la foto del horómetro se pueda escoger del álbum, no solo tomarla con la cámara. Toca "Adjuntar foto" en cada pestaña. Nada está programado.</div>
+<div class="tabs"><button class="tab on" data-v="1">Hoy</button><button class="tab" data-v="2">Propuesta <span class="reco">recomendada</span></button><button class="tab" data-v="3">¿En cuáles fotos?</button></div>
+<div class="vista on" id="v1"><div class="cel" id="cela"><div class="top"><span>Inicio</span><span>Salidas</span><span>Equipos</span><span>Llenados</span></div>
+<div class="c"><div class="migas">Equipos › Compresores › Nuevo mantenimiento</div><h3>Registrar mantenimiento</h3><div class="d">Mantenimiento hecho a un compresor.</div>
+<div class="card"><label>Compresor <span class="req">*</span></label><div class="inp">04</div>
+<label>Tipo de mantenimiento <span class="req">*</span></label><div class="inp">Inspección</div>
+<label>Responsable <span class="req">*</span></label><div class="inp">Frederick</div>
+<label>Foto del horómetro <span class="req">*</span></label><span class="btnf marca" onclick="tocar('a')">&#128247; Adjuntar foto</span><div class="ok" id="oka">&#10003; IMG_2214.jpg · el número se lee solo, como hoy</div>
+<label>Horómetro</label><div class="inp" id="ha">&nbsp;</div></div></div>
+<div class="cam" id="cama"><span class="x" onclick="cerrar('a')">Cancelar</span>Se abre la cámara directo<div class="ob" onclick="listo('a')"></div><span style="font-size:12px;opacity:.7">(toca el círculo para tomarla)</span></div>
+<div class="velo" id="veloa"><div class="hoja"><div class="op" onclick="cam2('a')">Tomar foto <span>&#128247;</span></div><div class="op" onclick="listo('a')">Fototeca <span>&#128444;</span></div><div class="op" onclick="listo('a')">Elegir archivo <span>&#128193;</span></div><div class="cancel" onclick="cerrar('a')">Cancelar</div></div></div></div><div class="nota"><b>Hoy</b>Al tocar "Adjuntar foto" se abre la cámara directo. No hay forma de escoger una foto que ya está en el celular.</div></div>
+<div class="vista" id="v2"><div class="cel" id="celb"><div class="top"><span>Inicio</span><span>Salidas</span><span>Equipos</span><span>Llenados</span></div>
+<div class="c"><div class="migas">Equipos › Compresores › Nuevo mantenimiento</div><h3>Registrar mantenimiento</h3><div class="d">Mantenimiento hecho a un compresor.</div>
+<div class="card"><label>Compresor <span class="req">*</span></label><div class="inp">04</div>
+<label>Tipo de mantenimiento <span class="req">*</span></label><div class="inp">Inspección</div>
+<label>Responsable <span class="req">*</span></label><div class="inp">Frederick</div>
+<label>Foto del horómetro <span class="req">*</span></label><span class="btnf marca" onclick="tocar('b')">&#128247; Adjuntar foto</span><div class="ok" id="okb">&#10003; IMG_2214.jpg · el número se lee solo, como hoy</div>
+<label>Horómetro</label><div class="inp" id="hb">&nbsp;</div></div></div>
+<div class="cam" id="camb"><span class="x" onclick="cerrar('b')">Cancelar</span>Se abre la cámara directo<div class="ob" onclick="listo('b')"></div><span style="font-size:12px;opacity:.7">(toca el círculo para tomarla)</span></div>
+<div class="velo" id="velob"><div class="hoja"><div class="op" onclick="cam2('b')">Tomar foto <span>&#128247;</span></div><div class="op" onclick="listo('b')">Fototeca <span>&#128444;</span></div><div class="op" onclick="listo('b')">Elegir archivo <span>&#128193;</span></div><div class="cancel" onclick="cerrar('b')">Cancelar</div></div></div></div><div class="nota"><b>Propuesta</b><ul><li>Al tocar "Adjuntar foto", el celular pregunta: <b>Tomar foto</b>, <b>Fototeca</b> (el álbum) o <b>Elegir archivo</b>.</li><li>Así se puede tomar en el momento, como hoy, o escoger una que ya tomaron.</li><li>En Android sale parecido (Cámara o Galería/Archivos).</li><li>El número del horómetro se sigue leyendo solo de la foto, venga de donde venga.</li><li>Lo que cambia: se puede escoger una foto vieja por error. Si quieres, más adelante le pongo un aviso cuando la foto no es de hoy.</li></ul></div></div>
+<div class="vista" id="v3"><div class="alc"><h4>¿En cuáles fotos lo hago?</h4>
+<div class="op2"><b>A. Solo la foto del horómetro</b><br>Lo que pidió la tienda, al registrar y al editar un mantenimiento.</div>
+<div class="op2" style="outline:2px solid #2ea05f"><b>B. Todas las fotos de compresores</b> <span class="reco">recomendada</span><br>Horómetro, foto de espacio, foto otra inspección, foto de reparación y la foto del compresor (registrar y editar). Así funcionan todas igual.</div>
+<div class="op2"><b>C. B + la foto del equipo al registrar una orden</b><br>En App Equipos de clientes › Registrar orden, la foto del equipo usa el mismo botón y hoy también abre la cámara directo.</div>
+</div><div class="nota"><b>¿Por qué B?</b>Las fotos de compresores usan el mismo botón. Si solo cambio la del horómetro, las demás seguirían abriendo la cámara directo y la tienda va a pedir lo mismo para esas.</div></div>
+<script>
+document.querySelectorAll(".tab").forEach(t=>t.addEventListener("click",()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("on",x===t));document.querySelectorAll(".vista").forEach(v=>v.classList.toggle("on",v.id==="v"+t.dataset.v));}));
+function tocar(c){document.getElementById(c==="a"?"cam"+c:"velo"+c).classList.add("on");}
+function cam2(c){document.getElementById("velo"+c).classList.remove("on");document.getElementById("cam"+c).classList.add("on");}
+function cerrar(c){["cam","velo"].forEach(k=>document.getElementById(k+c).classList.remove("on"));}
+function listo(c){cerrar(c);document.getElementById("ok"+c).classList.add("on");document.getElementById("h"+c).textContent="1,284";}
+</script></body></html>

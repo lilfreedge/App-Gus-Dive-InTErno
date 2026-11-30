@@ -8,7 +8,7 @@ import { CampoCel } from "./Piezas";
 import { IconCheck, IconClip, IconCalendar, IconLock, IconChat, IconAlert, IconCamera } from "@/components/icons";
 import { urlPrincipal } from "@/lib/direccion";
 import { leerPersona, guardarPersona } from "@/lib/app-gus";
-import InstalarApp, { VolverInicio } from "@/components/InstalarApp";
+import InstalarApp, { VolverInicio, useAppGusActiva } from "@/components/InstalarApp";
 
 // V42 -- Lo que ve el buzo en el link de inscripción (maqueta-viajes-v2).
 // Se identifica con su cédula o pasaporte; el celular queda para escribirle.
@@ -479,6 +479,8 @@ function Privacidad() {
 }
 
 export default function PublicoViaje({ v, tienda }) {
+  // V116: con el app Gus Dive apagada, "Ver otros buceos" va a la lista de próximos buceos.
+  const appActiva = useAppGusActiva();
   const opcionesPagan = v.opciones.filter((x) => !x.noPaga);
   const [paso, setPaso] = useState("doc");
   const [pila, setPila] = useState([]); // pasos anteriores, para "← Atrás"
@@ -1125,7 +1127,7 @@ export default function PublicoViaje({ v, tienda }) {
                         <b>{v.cerrado ? `La inscripción para este ${palabra} está cerrada.` : `Este ${palabra} está lleno.`}</b> Ya no quedan cupos.
                       </div>
                     </div>
-                    <a className="pb-btn" href="/gus#buceos" style={{ display: "block", textAlign: "center", textDecoration: "none" }}>
+                    <a className="pb-btn" href={appActiva ? "/gus#buceos" : "/proximos-viajes"} style={{ display: "block", textAlign: "center", textDecoration: "none" }}>
                       Ver otros buceos
                     </a>
                     {tienda?.whatsapp && (

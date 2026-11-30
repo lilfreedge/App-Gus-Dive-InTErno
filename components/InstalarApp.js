@@ -18,7 +18,32 @@ if (typeof window !== "undefined") {
   });
 }
 
+// V116 (maqueta V118, "236. sí"): si el app está apagada (Control Estudiantes ›
+// Más › App Gus Dive), no salen ni esta tarjeta ni "Volver al inicio". Se
+// pregunta una vez por página; mientras no se sabe, no sale nada.
+let appActiva = null;
+let pidiendo = null;
+export function useAppGusActiva() {
+  const [activa, setActiva] = useState(appActiva);
+  useEffect(() => {
+    if (appActiva !== null) return setActiva(appActiva);
+    pidiendo =
+      pidiendo ||
+      fetch("/api/app-gus/activa", { cache: "no-store" })
+        .then((r) => r.json())
+        .then((j) => (appActiva = j?.activa !== false))
+        .catch(() => (appActiva = false));
+    let vivo = true;
+    pidiendo.then((a) => vivo && setActiva(a));
+    return () => {
+      vivo = false;
+    };
+  }, []);
+  return activa;
+}
+
 export default function InstalarApp({ style }) {
+  const activa = useAppGusActiva();
   const [modo, setModo] = useState(""); // "" (no sale) | "android" | "ios"
   const [pasos, setPasos] = useState(false);
   useEffect(() => {
@@ -35,7 +60,7 @@ export default function InstalarApp({ style }) {
     window.addEventListener("beforeinstallprompt", al);
     return () => window.removeEventListener("beforeinstallprompt", al);
   }, []);
-  if (!modo) return null;
+  if (!modo || activa !== true) return null;
 
   async function instalar() {
     if (modo === "ios") return setPasos(true);
@@ -73,6 +98,8 @@ export default function InstalarApp({ style }) {
 // un buceo; también Mis documentos y Mi perfil) llevan este botón al menú
 // del app Gus Dive.
 export function VolverInicio() {
+  const activa = useAppGusActiva();
+  if (activa !== true) return null;
   return (
     <a className="pb-btn sec" href="/gus" style={{ display: "block", textDecoration: "none", textAlign: "center", marginTop: 12 }}>
       Volver al inicio

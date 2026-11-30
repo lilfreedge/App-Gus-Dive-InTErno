@@ -4524,3 +4524,19 @@ html[data-theme="dark"] .ce-iti-avisar { background: #12301f; border-color: #1f5
   font-size: 13px;
   flex-shrink: 0;
 }
+
+/* V116 (maqueta V118): interruptor del app Gus Dive en Control Estudiantes › Más › App Gus Dive. */
+.ce-appgus-sw { display: flex; align-items: center; gap: 14px; }
+.ce-appgus-sw-t { flex: 1; min-width: 0; }
+.ce-appgus-sw-t b { display: block; font-size: 15px; }
+.ce-appgus-sw-t > span { display: block; font-size: 12.5px; color: var(--texto-suave); margin-top: 2px; }
+.ce-appgus-sw-t .ce-appgus-est { display: inline-block; margin-top: 7px; border-radius: 999px; padding: 2px 9px; font-size: 11.5px; font-weight: 800; background: rgba(92, 107, 120, 0.12); color: var(--texto-suave); }
+.ce-appgus-sw-t .ce-appgus-est.on { background: rgba(31, 145, 80, 0.12); color: #1f9150; }
+.ce-tog { width: 50px; height: 30px; border-radius: 999px; background: #c9d3da; position: relative; flex-shrink: 0; border: 0; padding: 0; cursor: pointer; transition: background 0.15s; -webkit-tap-highlight-color: transparent; }
+.ce-tog::after { content: ""; position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25); transition: left 0.15s; }
+.ce-tog.on { background: #2ea05f; }
+.ce-tog.on::after { left: 23px; }
+.ce-tog:disabled { opacity: 0.6; cursor: default; }
+.ce-appgus-off { font-size: 13.5px; line-height: 1.5; color: var(--texto-suave); }
+.ce-appgus-off b { color: var(--texto); }
+.ce-appgus-off ul { margin: 6px 0 10px; padding-left: 18px; }

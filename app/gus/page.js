@@ -1,4 +1,6 @@
+import { redirect } from "next/navigation";
 import { createServiceClient } from "@/lib/supabase/service";
+import { appGusActiva } from "@/lib/app-gus-activa";
 import { infoPublica } from "@/lib/estudiantes/presupuesto";
 import { filaAViaje } from "@/lib/viajes/datos";
 import { estadoViaje, hoyISO } from "@/lib/viajes/modelo";
@@ -23,6 +25,11 @@ export const metadata = metaClientes("Gus Dive", "Cursos de buceo y buceos con G
 // ver) y el WhatsApp de la tienda para Contacto.
 export default async function AppGusPage() {
   const s = createServiceClient();
+  // V116 (maqueta V118: "236. sí"; "237. no deberían de abrir ese link porque
+  // no será enviado... nos vamos a manejar mandándole el link de interesado"):
+  // con el app apagada, quien abra este link (o el app que ya tenía
+  // instalada) va al link de interesados.
+  if (!(await appGusActiva(s))) redirect("/me-interesa");
   const { data: cs } = await s.from("est_cursos").select("*").eq("activo", true).order("orden").order("nombre");
   // V88 (maqueta V89): el mensaje de arriba de la lista de cursos. V103 ("quitemos esa
   // sección de poner un mensaje para los cursos"): ya no sale ninguno.

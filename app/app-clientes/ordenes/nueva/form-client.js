@@ -814,7 +814,7 @@ export default function NuevaOrdenForm({
         />
 
         <div style={{ marginTop: 14 }}>
-          <CampoFoto id="foto" label="Foto del equipo" file={foto} onChange={setFoto} />
+          <CampoFoto id="foto" label="Foto del equipo" file={foto} onChange={setFoto} camaraDirecto />
         </div>
 
         {/* V34 (maqueta-v34.html, parte B; "se puede al registrarla, seremos
