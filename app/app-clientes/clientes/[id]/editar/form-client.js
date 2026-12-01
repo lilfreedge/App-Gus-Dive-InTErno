@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { registrarCambio } from "@/lib/audit-client";
+import { pasarNombreAOrdenes } from "@/lib/propagar-ordenes";
 
 export default function EditarClienteForm({ cliente }) {
   const supabase = createClient();
@@ -42,6 +43,15 @@ export default function EditarClienteForm({ cliente }) {
 
     if (err) {
       setError(err?.message ? `No se pudo guardar: ${err.message}` : "No se pudo guardar. Intenta de nuevo.");
+      return;
+    }
+
+    // V118: el nombre pasa también a las órdenes de este cliente. Siempre (no
+    // solo si cambió), así un nombre corregido antes de esta versión se pone en
+    // sus órdenes con solo darle Guardar otra vez.
+    const { error: errOrd } = await pasarNombreAOrdenes(supabase, cliente.id, cambios.nombre);
+    if (errOrd) {
+      setError("El nombre se guardó en el cliente, pero no se pudo cambiar en sus órdenes. Vuelve a darle a Guardar.");
       return;
     }
 

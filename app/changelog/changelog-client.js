@@ -12,6 +12,13 @@ import { useState } from "react";
 // reemplaza los <PlaceholderShot /> de abajo por <img src="/changelog/..." />.
 const ENTRADAS = [
   {
+    version: "V118",
+    fecha: "1 de diciembre, 2026",
+    titulo: "Corregir un cliente o un equipo corrige también sus órdenes",
+    descripcion:
+      "App Equipos de clientes: cada orden guardaba una copia del nombre del cliente y del tipo, marca y modelo del equipo del día en que se registró, así que corregirlos en la ficha no cambiaba las órdenes. Ahora, al corregir el nombre en Editar cliente, se cambia también en todas sus órdenes (también las entregadas); y al corregir el tipo, la marca o el modelo en Editar equipo, se cambia en todas las órdenes de ese equipo. Si ya lo habías corregido antes, basta con abrir Editar cliente (o Editar equipo) y darle Guardar otra vez. Editar datos de una orden sigue cambiando solo esa orden. El teléfono, la serie y lo demás ya se leían siempre de la ficha. No necesita SQL.",
+  },
+  {
     version: "V117",
     fecha: "30 de noviembre, 2026",
     titulo: "Fotos de compresores desde el álbum y reporte de alquiler aparte",

@@ -6,6 +6,7 @@ import { registrarCambio } from "@/lib/audit-client";
 import { tipoEquipoDisplay } from "@/lib/tipo-equipo";
 import { serieYaRegistrada, mensajeSerieDuplicada } from "@/lib/equipos";
 import DetalleComponentesRegulador from "@/components/DetalleComponentesRegulador";
+import { pasarEquipoAOrdenes } from "@/lib/propagar-ordenes";
 
 // "Compresor" agregado (pedido explícito, ronda grande de feedback,
 // 27-sep-2026) -- mismo patrón que los demás tipos, lleva serie.
@@ -102,6 +103,15 @@ export default function EditarEquipoForm({ equipo }) {
 
     if (err) {
       setError(err?.message ? `No se pudo guardar: ${err.message}` : "No se pudo guardar. Intenta de nuevo.");
+      return;
+    }
+
+    // V118: el tipo, la marca y el modelo pasan también a las órdenes de este
+    // equipo (cada orden guarda una copia). Siempre, igual que el nombre del
+    // cliente: una corrección de antes se pone con solo darle Guardar otra vez.
+    const { error: errOrd } = await pasarEquipoAOrdenes(supabase, equipo.id, cambios);
+    if (errOrd) {
+      setError("El equipo se guardó, pero no se pudo cambiar en sus órdenes. Vuelve a darle a Guardar.");
       return;
     }
 
