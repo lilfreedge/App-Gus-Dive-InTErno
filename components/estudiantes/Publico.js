@@ -10,7 +10,7 @@ import { CampoCel } from "@/components/viajes/Piezas";
 import { IconCheck, IconLock, IconCamera } from "@/components/icons";
 import { subirArchivo } from "@/lib/estudiantes/subir";
 import { leerPersona, guardarPersona } from "@/lib/app-gus";
-import InstalarApp, { VolverInicio } from "@/components/InstalarApp";
+import InstalarApp, { VolverInicio, useAppGusActiva } from "@/components/InstalarApp";
 import { fechaCortaItinerario, horaBonita, itinerarioDeCatalogo } from "@/lib/estudiantes/itinerario";
 import { esOwd, esNitrox } from "@/lib/estudiantes/junto";
 
@@ -170,6 +170,23 @@ function Firma({ id, estudianteId, alFirmar }) {
   );
 }
 
+// V119 (maqueta V122, encabezado escogido: "usaremos el azul mar"): el mismo
+// encabezado en el link de cursos, el link de interesados y el correo del link
+// de curso. Fondo azul mar, GUS al centro y SNSI en la esquina amarilla.
+export function CabeceraLinks() {
+  return (
+    <div className="pb-head ce-cab">
+      <span />
+      <img src="/logo-gus-icon.png" alt="Gus Dive Center" className="ce-cab-gus" />
+      <span className="ce-cab-der">
+        <span className="ce-cab-snsi">
+          <img src="/logo-snsi.png" alt="SNSI" />
+        </span>
+      </span>
+    </div>
+  );
+}
+
 export function Privacidad() {
   return (
     <div className="pb-priv">
@@ -202,7 +219,8 @@ function gruposCursos(cursos) {
 // corta del curso junto al nombre, igual que en el app Gus Dive (info.nivel).
 const cortaDe = (c) => String(c?.info?.nivel || "").trim();
 // V101 (maqueta V105, "76. B"): el Nitrox con el Open Water es un día más de teoría.
-const TEXTO_NITROX_JUNTO = "Un día más de teoría, por cuadrar con tu instructor.";
+// V119 (maqueta V123, "292. texto 3").
+const TEXTO_NITROX_JUNTO = "Una clase extra de teoría en un día que acordamos contigo.";
 // Open Water → Nitrox; BLS → OXY (Oxygen Provider, otro curso: no es el Nitrox).
 // V107 ("oxy no es nitrox, es oxygen provider"): sirve con el curso llamado
 // "OXY", "Oxygen Provider" u "Oxygen Provider (OXY)" en el Catálogo.
@@ -267,6 +285,8 @@ function Semana({ inicio, semana, itinerario, plantilla }) {
           </div>
         ))}
       </div>
+      {/* V119 (nota del 19-nov, maqueta V123 "293. sí"). */}
+      <div className="ce-pub-sujeto">El itinerario está sujeto a cambios.</div>
     </>
   );
 }
@@ -301,6 +321,9 @@ export default function EstudiantePublico({ cursos, tienda, conFechas = false, f
   }, [marcaInteresado]);
   const [pre, setPre] = useState(preInicial); // V84: los datos del interesado que abrió su link (V87: llegan con la página)
   const [paso, setPaso] = useState("doc"); // doc | hola | cel | datos | curso | docs | listo | estado
+  // V119 (maqueta V123, "290"): con el app Gus Dive apagada no sale "¿Qué
+  // quieres hacer?" (ni Mis documentos): va directo a registrarse en un curso.
+  const appActiva = useAppGusActiva();
   const [tipoDoc, setTipoDoc] = useState("cedula");
   const [avisoDni, setAvisoDni] = useState(false);
   const [adelanto, setAdelanto] = useState(false); // V61: subió documentos desde la lista de espera
@@ -365,7 +388,7 @@ export default function EstudiantePublico({ cursos, tienda, conFechas = false, f
     correr(async () => {
       const r = await api({ accion: "doc", tipoDoc, doc });
       setBuzo(r.encontrado ? r : null);
-      ir(menor ? "tutor" : r.encontrado ? "hola" : "datos");
+      ir(menor ? "tutor" : r.encontrado ? (appActiva === false ? "cel" : "hola") : "datos");
     });
   const verEstado = (p) =>
     correr(async () => {
@@ -469,12 +492,8 @@ export default function EstudiantePublico({ cursos, tienda, conFechas = false, f
 
   return (
     <div className="pb ce-pub">
-      <div className="pb-head">
-        <img src="/logo-gus-icon.png" alt="Gus Dive Center" style={{ height: 24 }} />
-        {/* V54: logo de SNSI ("77. si"). */}
-        <img src="/logo-snsi.png" alt="SNSI" className="ce-logo-snsi" />
-        <span>Registro de estudiante</span>
-      </div>
+      {/* V119 (maqueta V123, "289. ok"): sin "Registro de estudiante". */}
+      <CabeceraLinks />
       <div className="pb-body">
         {pasoN >= 0 && (
           <div className="ce-pub-prog">
@@ -564,9 +583,8 @@ export default function EstudiantePublico({ cursos, tienda, conFechas = false, f
             ) : (
               <div className="ce-pub-menor">
                 <b>¿Vas a registrar a un menor de edad?</b>
-                <div className="pb-h" style={{ margin: "2px 0 8px" }}>
-                  Hijo, hija o alguien a tu cargo. Primero pones tus datos y después los suyos.
-                </div>
+                {/* V119 (nota 7-dic): sin "Hijo, hija o alguien a tu cargo…". */}
+                <div style={{ height: 8 }} />
                 <button className="pb-btn sec" onClick={() => (setMenor(true), setError(""), window.scrollTo(0, 0))}>
                   Registrar a un menor de edad
                 </button>
@@ -689,7 +707,7 @@ export default function EstudiantePublico({ cursos, tienda, conFechas = false, f
             <button className="pb-btn" disabled={cargando || !celValido(cel)} onClick={() => (paso === "cel-estado" ? verEstado() : ir("datos"))}>
               {cargando ? "Un momento…" : "Seguir"}
             </button>
-            <button className="pb-btn sec" onClick={() => ir("hola")}>
+            <button className="pb-btn sec" onClick={() => ir(appActiva === false ? "doc" : "hola")}>
               Atrás
             </button>
           </div>
@@ -994,16 +1012,15 @@ export default function EstudiantePublico({ cursos, tienda, conFechas = false, f
               )
             ) : (
               <button className="pb-btn" disabled={cargando} onClick={() => registrar({ cursoId: fijoCurso.id, fechaId: fijoFecha.id })}>
-                {cargando ? "Registrando…" : "Inscribirme"}
+                {/* V119 (maqueta V123, "291. sí"). */}
+                {cargando ? "Registrando…" : "Registrarme"}
               </button>
             )}
-            {fijoLleno && fijoCurso.fechas.some((x) => x.id !== fijoFecha.id && x.quedan !== 0) ? (
+            {/* V119 (maqueta V123, "291. sí"): sin "¿Es otro curso? Ver todos los cursos";
+                cada quien recibe el link de su curso. Si está lleno, sigue "Ver otras fechas". */}
+            {fijoLleno && fijoCurso.fechas.some((x) => x.id !== fijoFecha.id && x.quedan !== 0) && (
               <button className="pb-btn sec" onClick={() => (setFijoId(""), setCursoSel(fijoCurso.id), setCursoId(fijoCurso.id), setFechaVista(""))}>
                 Ver otras fechas de {fijoCurso.nombre}
-              </button>
-            ) : (
-              <button className="pb-link" style={{ display: "block", margin: "12px auto 0" }} onClick={() => (setFijoId(""), setCursoSel(""), setFechaVista(""))}>
-                ¿Es otro curso? Ver todos los cursos
               </button>
             )}
             <button className="pb-btn sec" onClick={() => ir(menor ? "menor" : "datos")}>
@@ -1113,23 +1130,37 @@ export default function EstudiantePublico({ cursos, tienda, conFechas = false, f
             {/* V54: sin lo del pago ni lo de la certificación (nota 1-nov: "porque
                 le esta pidiendo eso si el estudiante ni sabe aún el curso... No
                 hace sentido, el buzo ni siquiera ha empezado el curso"). */}
+            {/* V119 (maqueta V123, "294. texto 2"): "Te registraste en <curso>, que
+                empieza el <fecha>." con el curso y la fecha resaltados, y si el
+                curso tiene grupo de WhatsApp, que entre al grupo. */}
             <div className="pb-h">
-              {res.menor
-                ? res.ya
-                  ? `Ya teníamos a ${res.primer} en ${res.curso}. Te escribiremos por WhatsApp para coordinar.`
-                  : res.espera
-                    ? <>Te avisamos por WhatsApp cuando haya fecha para <b>{res.curso}</b>.</>
-                    : `Ya tenemos sus datos para ${res.curso}${res.fecha ? `, que empieza el ${fechaLarga(res.fecha)}` : ""}. Te escribiremos por WhatsApp para coordinar.`
-                : res.ya
-                ? `Ya te teníamos en ${res.curso}. Te escribiremos por WhatsApp para coordinar.`
-                : res.espera
-                  ? res.llena
-                    ? <>Esa fecha se llenó. Te avisamos por WhatsApp si se abre un cupo o cuando haya otra fecha para <b>{res.curso}</b>.</>
-                    : <>Te avisamos por WhatsApp cuando haya fecha para <b>{res.curso}</b>.</>
-                  : res.fecha
-                    ? `Ya tenemos tus datos para ${res.curso}, que empieza el ${fechaLarga(res.fecha)}. Te escribiremos por WhatsApp para coordinar.`
-                    : `Ya tenemos tus datos para ${res.curso}. Te escribiremos por WhatsApp para coordinar.`}
+              {res.espera && !res.ya ? (
+                res.llena ? (
+                  <>Esa fecha se llenó. Te avisamos por WhatsApp si se abre un cupo o cuando haya otra fecha para <b>{res.curso}</b>.</>
+                ) : (
+                  <>Te avisamos por WhatsApp cuando haya fecha para <b>{res.curso}</b>.</>
+                )
+              ) : (
+                <>
+                  {res.menor ? (res.ya ? `Ya teníamos a ${res.primer} en ` : `Registraste a ${res.primer} en `) : res.ya ? "Ya te teníamos en " : "Te registraste en "}
+                  <b>{res.curso}</b>
+                  {res.fecha ? (
+                    <>
+                      , que empieza el <b>{fechaLarga(res.fecha)}</b>
+                    </>
+                  ) : null}
+                  {". "}
+                  {res.grupo ? "Entra a nuestro grupo de WhatsApp para estar al tanto de todo." : "Te escribiremos por WhatsApp para coordinar."}
+                </>
+              )}
             </div>
+            {/* V119 (maqueta V123, "294": "quita el botón de escribir por WhatsApp"): solo
+                el botón del grupo del curso (si tiene), justo debajo del mensaje. */}
+            {!(res.espera && !res.ya) && res.grupo && (
+              <a className="pb-btn ce-pub-wa" href={res.grupo} target="_blank" rel="noopener noreferrer" style={{ display: "block", textDecoration: "none", marginTop: 10 }}>
+                Entrar al grupo de WhatsApp del curso
+              </a>
+            )}
             {res.tambien && res.tambienJunto && (
               <div className="pb-h" style={{ marginTop: 4 }}>
                 {/* V101 (maqueta V105): el Nitrox con el Open Water ya va en esa misma semana. */}
@@ -1164,11 +1195,7 @@ export default function EstudiantePublico({ cursos, tienda, conFechas = false, f
                   ¿Tienes alguna pregunta? Escríbenos
                 </a>
               </>
-            ) : (
-              <a className="pb-btn ce-pub-wa" href={wa} target="_blank" rel="noopener noreferrer">
-                Escribir por WhatsApp
-              </a>
-            )}
+            ) : null}
           </div>
         )}
 
@@ -1333,6 +1360,12 @@ function MisDocumentos({ estado, setEstado, id, tipoDoc, doc, cel, setCel, tiend
           <div className="pb-h" style={{ margin: "2px 0 6px" }}>
             {[e.escuela, e.fechaInicio ? `${e.fechaInicio > new Date(Date.now() - 4 * 3600000).toISOString().slice(0, 10) ? "empieza" : "empezó"} el ${fechaCorta(e.fechaInicio)}` : ""].filter(Boolean).join(" · ")}
           </div>
+          {/* V119 (maqueta V123, "294"): el grupo de WhatsApp de su curso. */}
+          {e.grupo && ["curso", "espera"].includes(e.estado) && (
+            <a className="pb-btn ce-pub-wa" href={e.grupo} target="_blank" rel="noopener noreferrer" style={{ display: "block", textDecoration: "none", margin: "4px 0 8px" }}>
+              Entrar al grupo de WhatsApp del curso
+            </a>
+          )}
           {e.estado === "espera" && <div className="ce-pub-aviso" style={{ marginBottom: 6 }}>Todavía no tiene fecha. Te escribimos por WhatsApp cuando haya fecha.</div>}
           {e.estado !== "espera" &&
             [

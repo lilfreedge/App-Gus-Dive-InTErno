@@ -2467,9 +2467,10 @@ a.vj-nombre:hover { text-decoration: underline; }
 .ce-fin-espera .ce-fin-btn { margin-top: 18px; }
 .ce-fin-mini { color: #5c6b78; font-size: 12.5px; margin-top: 6px; line-height: 1.4; }
 .ce-fin-wa { display: block; margin-top: 14px; color: #5c6b78; font-weight: 600; font-size: 13.5px; text-decoration: underline; }
-.ce-pub-banda { background: #fdf3cf; border-radius: 12px; padding: 10px 12px; font-size: 13.5px; color: #5c4700; margin-bottom: 10px; line-height: 1.4; }
-.ce-pub-banda b { display: block; font-size: 15.5px; color: #2b2200; }
-.ce-pub-banda.gris { background: #eef3f6; color: #5c6b78; }
+/* V119 (maqueta V123, "289"): el mismo azul clarito del cuadro de la fecha del correo. */
+.ce-pub-banda { background: #e6f6fd; border: 1px solid #a9def5; border-radius: 12px; padding: 10px 12px; font-size: 13.5px; color: #1b7fae; margin-bottom: 10px; line-height: 1.4; }
+.ce-pub-banda b { display: block; font-size: 15.5px; color: #06324f; }
+.ce-pub-banda.gris { background: #eef3f6; border-color: #dfe6ea; color: #5c6b78; }
 .ce-op-extra.ce-fijo-extra { margin: 12px 0 0; }
 .pb-wa { background: #e9f8ef; border: 1px solid #bfe8cf; border-radius: 12px; padding: 10px 12px; font-size: 13.5px; text-align: left; margin-top: 12px; color: #1d5c37; }
 
@@ -3175,6 +3176,17 @@ html[data-theme="dark"] .ce-app { --ce-claro: #3a3010; --ce-texto: #f3d77a; }
 .ce-pub .pb-head { border-top: 4px solid #f6ce46; }
 .ce-pub .ce-logo-snsi { height: 15px; }
 .ce-pub .pb-head { color: var(--ce-texto); }
+/* V119 (maquetas V122 y V123): encabezado de los links de cursos e interesados:
+   azul mar, GUS al centro y SNSI en la esquina amarilla. */
+.ce-pub .pb-head.ce-cab { display: grid; grid-template-columns: 1fr auto 1fr; align-items: start; gap: 0; padding: 0; background: #4ebae8; border-top: 0; border-bottom: 0; }
+.ce-cab-gus { height: 26px; width: auto; display: block; margin: 16px 10px; }
+.ce-cab-der { display: flex; justify-content: flex-end; }
+.ce-cab-snsi { display: block; background: #f6ce46; padding: 8px 12px 9px 14px; border-radius: 0 0 0 14px; }
+.ce-cab-snsi img { height: 16px; width: auto; display: block; }
+.ce-pub-sujeto { font-size: 12.5px; color: #7a6a2a; margin: 6px 2px 0; }
+/* V119 (maqueta V123, "295"): aviso para mandar el manual del curso. */
+.ce-manual-aviso { background: #e6f6fd; border: 1px solid #a9def5; border-radius: 12px; padding: 10px 12px; margin: 8px 0; color: #1b7fae; font-size: 14px; }
+.ce-manual-aviso b { color: #06324f; }
 .ce-pub .pb-btn { background: var(--ce); color: #fff; }
 .ce-pub .pb-btn.sec { background: #fff; color: var(--ce-texto); border: 1.5px solid #cfd8de; }
 .ce-pub .pb-seg button.sel { color: var(--ce-texto); }

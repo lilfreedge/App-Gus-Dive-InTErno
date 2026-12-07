@@ -1,0 +1,161 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Maqueta V121 · Link de interesados</title><style>
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:#e9eef2;color:#1a2733}
+.maq{background:#1a2733;color:#fff;padding:12px 16px;font-size:13px;line-height:1.5}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;padding:12px 16px;max-width:1000px;margin:0 auto}
+.tab{border:1px solid #d5dee5;background:#fff;border-radius:999px;padding:7px 12px;font-size:12.5px;font-weight:600;color:#5c6b78;cursor:pointer;font-family:inherit}
+.tab.on{background:#0a3d62;color:#fff;border-color:#0a3d62}
+.reco{background:#e5f6ec;color:#1f8f4e;border-radius:999px;padding:1px 7px;font-size:11px;margin-left:4px;font-weight:700}
+.tab.on .reco{background:#1f8f4e;color:#fff}
+.vista{display:none;max-width:1000px;margin:0 auto;padding:0 16px 40px;gap:20px;flex-wrap:wrap;align-items:flex-start}.vista.on{display:flex}
+.cel{width:390px;max-width:100%;background:#f4f8fb;border:1px solid #cfd8df;border-radius:22px;overflow:hidden;flex:0 0 auto}
+.pb-head{background:#fff;padding:12px 16px;display:flex;align-items:center;gap:10px;font-weight:800;color:#5c4700;border-bottom:1px solid #e3eaef;border-top:4px solid #f6ce46;min-height:52px;font-size:15px}
+.pb-head img.gus{height:24px;width:auto;display:block}
+.pb-head img.snsi{height:15px;width:auto;display:block}
+.pb-head.centro{justify-content:center;gap:14px;padding:14px 16px}
+.pb-head.centro img.gus{height:28px}
+.pb-head.centro img.snsi{height:18px}
+.pb-head.centro .sep{width:1px;height:22px;background:#d9e1e7}
+.pb-body{padding:14px}
+.card{background:#fff;border:1px solid #e3eaef;border-radius:16px;padding:16px;box-shadow:0 2px 10px rgba(10,61,98,.05)}
+.t{font-size:18px;font-weight:800;margin-bottom:4px}
+.l{display:block;font-size:13px;font-weight:700;color:#5c6b78;margin:6px 0 4px}
+.in{width:100%;border:1.5px solid #cfd8de;border-radius:12px;padding:12px;font-size:16px;margin:0 0 8px;background:#fff;color:#1a2733;display:flex;justify-content:space-between}
+.in.ph{color:#9aa6b0}
+.btn{width:100%;border:none;border-radius:12px;padding:14px;font-size:16px;font-weight:800;background:#8a6a00;color:#fff;margin-top:8px;font-family:inherit;cursor:pointer}
+.priv{background:#f4f8fb;border-radius:10px;padding:10px 12px;font-size:12.5px;color:#5c6b78;margin-top:12px}
+.marca{outline:2px dashed #e0a800;outline-offset:3px;border-radius:8px}
+.nota{background:#fff8e1;border:1px solid #f1dd9a;color:#5c4700;border-radius:10px;padding:12px 14px;font-size:13.5px;line-height:1.55;flex:1 1 280px;max-width:460px}
+.nota>b{display:block;margin-bottom:6px;font-size:14px}.nota ul{margin:6px 0 0;padding-left:18px}.nota li{margin-bottom:5px}
+.sub{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}
+.chip{border:1.5px solid #cfd8de;background:#fff;border-radius:999px;padding:7px 11px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;color:#1a2733}
+.chip.on{border-color:#8a6a00;background:#fdf3cf;color:#5c4700}
+.fin{margin-top:12px;text-align:center}
+.ok{width:56px;height:56px;border-radius:28px;background:#1f8f4e;color:#fff;display:flex;align-items:center;justify-content:center;margin:0 auto 8px;font-size:28px}
+.porque{margin-top:8px;background:#fff;border:1px solid #f1dd9a;border-radius:8px;padding:8px 10px;color:#3d3000}
+.col{display:flex;flex-direction:column;gap:10px}
+.mini{font-size:12px;color:#7a6a2a;text-align:center;margin-top:6px}
+</style></head><body>
+<div class="maq"><b>Maqueta V121</b> · Link de interesados (Registro de interesado). Nada de esto está programado. Toca las pestañas y los botones de opciones.</div>
+<div class="tabs">
+  <button class="tab on" data-v="1">1. Arriba: sin "Gus Dive"</button>
+  <button class="tab" data-v="2">2. El botón "Enviar"</button>
+  <button class="tab" data-v="3">3. Mensaje al final</button>
+</div>
+
+<div class="vista on" id="v1">
+  <div class="col">
+    <div class="sub" id="op1">
+      <button class="chip" data-h="hoy">Hoy</button>
+      <button class="chip" data-h="a">A. Logos a la izquierda</button>
+      <button class="chip" data-h="b">B. Logos al centro (escogida)</button>
+    </div>
+    <div class="cel">
+      <div class="pb-head marca" id="cab"></div>
+      <div class="pb-body">
+        <div class="card">
+          <div class="t">Registro de interesado</div>
+          <span class="l">Nombre completo</span><div class="in ph">Nombre y apellido</div>
+          <span class="l">Celular (WhatsApp)</span><div class="in ph">RD +1 &nbsp;809 000 0000</div>
+          <span class="l">Correo electrónico</span><div class="in ph">tucorreo@ejemplo.com</div>
+          <span class="l">¿Qué curso te interesa?</span><div class="in">Open Water Diver · Buceo básico <span>⌄</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="nota" id="nota1"></div>
+</div>
+
+<div class="vista" id="v2">
+  <div class="col">
+    <div class="sub" id="op2">
+      <button class="chip" data-b="Enviar">Hoy: Enviar</button>
+      <button class="chip on" data-b="Registrarme">Registrarme</button>
+      <button class="chip" data-b="Confirmar">Confirmar</button>
+      <button class="chip" data-b="Listo">Listo</button>
+      <button class="chip" data-b="Unirme a la lista">Unirme a la lista</button>
+      <button class="chip" data-b="Anotarme">Anotarme</button>
+    </div>
+    <div class="cel">
+      <div class="pb-head centro"><img class="gus" src="../logo-gus-icon.png" alt="GUS"><span class="sep"></span><img class="snsi" src="../logo-snsi.png" alt="SNSI"></div>
+      <div class="pb-body">
+        <div class="card">
+          <span class="l">¿Qué curso te interesa?</span><div class="in">Open Water Diver · Buceo básico <span>⌄</span></div>
+          <span class="l">¿Cómo te enteraste de nosotros?</span><div class="in">Instagram <span>⌄</span></div>
+          <button class="btn marca" id="boton">Registrarme</button>
+          <div class="priv">Gus Dive Center no comparte esta información con nadie. Solo la usa para el registro de sus estudiantes.</div>
+        </div>
+        <div class="card fin">
+          <div class="ok">✓</div>
+          <div class="t">¡Listo, Juan!</div>
+          <div style="color:#5c6b78;font-size:14px">Te contactaremos cuando tengamos un curso disponible.</div>
+        </div>
+        <div class="mini">Abajo: la pantalla que sale después de tocar el botón (ver la pestaña 3).</div>
+      </div>
+    </div>
+  </div>
+  <div class="nota">
+    <b>¿Por qué cambiar "Enviar"?</b>
+    "Enviar" dice lo que hace el formulario (mandar datos), no lo que la persona va a recibir. Un botón que dice lo que va a pasar, dicho como si lo dijera el cliente, da más confianza y más gente lo toca.
+    <div class="porque" id="porque"></div>
+  </div>
+</div>
+
+<div class="vista" id="v3">
+  <div class="col">
+    <div class="sub" id="op3">
+      <button class="chip" data-f="hoy">Hoy</button>
+      <button class="chip" data-f="1">1</button>
+      <button class="chip on" data-f="2">2</button>
+      <button class="chip" data-f="3">3</button>
+      <button class="chip" data-f="4">4</button>
+      <button class="chip" data-f="5">5</button>
+    </div>
+    <div class="cel">
+      <div class="pb-head centro"><img class="gus" src="../logo-gus-icon.png" alt="GUS"><span class="sep"></span><img class="snsi" src="../logo-snsi.png" alt="SNSI"></div>
+      <div class="pb-body">
+        <div class="card fin marca" id="fin3"></div>
+      </div>
+      <div style="height:120px"></div>
+    </div>
+  </div>
+  <div class="nota" id="nota3"></div>
+</div>
+
+<script>
+const GUS='<img class="gus" src="../logo-gus-icon.png" alt="GUS">', SNSI='<img class="snsi" src="../logo-snsi.png" alt="SNSI">';
+const CAB={
+  hoy:{cls:"pb-head marca",html:GUS+SNSI+'<span>Gus Dive</span>',nota:'<b>Hoy</b>Logo de GUS, logo de SNSI y el texto "Gus Dive".'},
+  a:{cls:"pb-head marca",html:GUS+SNSI,nota:'<b>A. Logos a la izquierda</b><ul><li>Igual que hoy, solo sin el texto "Gus Dive".</li><li>Se queda igual que en el link de registro de estudiante (que tiene los logos a la izquierda).</li></ul>'},
+  b:{cls:"pb-head centro marca",html:GUS+'<span class="sep"></span>'+SNSI,nota:'<b>B. Logos al centro</b><ul><li>Sin el texto, los dos logos van al centro, un poco más grandes, con una rayita fina entre los dos.</li><li>Se ve más limpio para un link que se comparte por Instagram o WhatsApp.</li><li>Queda distinto del link de registro de estudiante (ese sigue con los logos a la izquierda y "Registro de estudiante").</li></ul>'}
+};
+function cab(k){const c=CAB[k];const el=document.getElementById('cab');el.className=c.cls;el.innerHTML=c.html;document.getElementById('nota1').innerHTML=c.nota;const BTN2='style="display:block;text-decoration:none;margin-top:8px;box-sizing:border-box"';
+const WA='<a class="btn" '+BTN2.replace('margin-top:8px','margin-top:14px;background:#1f8f4e')+'>¿Tienes preguntas? Escríbenos por WhatsApp</a>';
+const M=(t,x)=>'<div class="ok">✓</div><div class="t">'+t+'</div><div style="color:#5c6b78;font-size:14px">'+x+'</div>';
+const COMUN='<br><br>En todas: sin "Mientras tanto", sin decir por dónde le vamos a escribir, sin el nombre del curso, y abajo el botón verde de WhatsApp.';
+const FIN={
+  hoy:{html:M('¡Listo, Juan!','Te contactaremos cuando tengamos un curso disponible.'),nota:'<b>Hoy</b>Un solo mensaje y la pantalla vacía.'},
+  1:{html:M('¡Gracias, Juan!','Recibimos tus datos. Te contactaremos en cuanto abramos el próximo curso.')+WA,nota:'<b>1. Agradecido y directo</b>Da las gracias, confirma que llegaron los datos y dice qué sigue.'+COMUN},
+  2:{html:M('¡Ya estás en la lista, Juan!','Serás de los primeros en enterarte cuando abramos un curso nuevo.')+WA,nota:'<b>2. "De los primeros" (te la recomiendo)</b>Le da la sensación de tener prioridad, así que va a estar pendiente cuando le llegue el correo.'+COMUN},
+  3:{html:M('¡El mar te espera, Juan!','Ya tenemos tus datos. Te avisaremos apenas tengamos fechas para el próximo curso.')+WA,nota:'<b>3. Con ganas de bucear</b>Un título más emocionante, que va con el buceo.'+COMUN},
+  4:{html:M('¡Qué bueno que quieras bucear, Juan!','Te escribiremos con las fechas y todos los detalles del próximo curso.')+WA,nota:'<b>4. Cercano</b>Celebra que la persona se animó y le dice qué le vamos a mandar.'+COMUN},
+  5:{html:M('¡Gracias por tu interés, Juan!','Te mantendremos al tanto de los próximos cursos para que no te pierdas ninguno.')+WA,nota:'<b>5. Seguimiento</b>Promete tenerlo informado de los cursos que vengan, no solo del próximo.'+COMUN}
+};
+function fin(k){document.getElementById('fin3').innerHTML=FIN[k].html;document.getElementById('nota3').innerHTML=FIN[k].nota;document.querySelectorAll('#op3 .chip').forEach(b=>b.classList.toggle('on',b.dataset.f===k));}
+document.querySelectorAll('#op3 .chip').forEach(b=>b.onclick=()=>fin(b.dataset.f));
+fin('2');
+document.querySelectorAll('#op1 .chip').forEach(b=>b.classList.toggle('on',b.dataset.h===k));}
+const POR={
+  "Enviar":'<b>Hoy: "Enviar"</b><br>Genérico: dice que se mandan datos y nada más.',
+  "Registrarme":'<b>"Registrarme" (te la recomiendo)</b><br>Es lo más parecido a "submit": la acción de terminar el formulario. Va con el título de la página ("Registro de interesado"), es corto y está dicho como lo diría el cliente. En RD se entiende sin pensar.',
+  "Confirmar":'<b>"Confirmar"</b><br>Neutral y formal. Pero suena a confirmar algo que ya se escogió, como una compra o una reserva.',
+  "Listo":'<b>"Listo"</b><br>Casual, como "Done". Amigable, pero se entiende menos que el botón manda los datos.',
+  "Unirme a la lista":'<b>"Unirme a la lista"</b><br>Dice lo que pasa, pero es más largo y "lista" puede sonar a lista de espera.',
+  "Anotarme":'<b>"Anotarme"</b><br>Se usa mucho aquí, pero puede sonar a que ya se inscribió en el curso, y todavía no.'
+};
+function bot(t){document.getElementById('boton').textContent=t;document.getElementById('porque').innerHTML=POR[t];document.querySelectorAll('#op2 .chip').forEach(b=>b.classList.toggle('on',b.dataset.b===t));}
+document.querySelectorAll('#op1 .chip').forEach(b=>b.onclick=()=>cab(b.dataset.h));
+document.querySelectorAll('#op2 .chip').forEach(b=>b.onclick=()=>bot(b.dataset.b));
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===t));document.querySelectorAll('.vista').forEach(v=>v.classList.toggle('on',v.id==='v'+t.dataset.v));});
+cab('b');bot('Registrarme');
+</script>
+</body></html>

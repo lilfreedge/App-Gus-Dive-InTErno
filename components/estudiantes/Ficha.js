@@ -167,6 +167,11 @@ export function Ficha({ db, p, yo, ops, ir, avisar, id }) {
   // V95 (maqueta v95, aprobada): "¿también para los demás?" y "Dar de baja" con confirmación.
   const [tambien, setTambien] = useState(null);
   const [baja, setBaja] = useState(false);
+  // V119 (maqueta V123, "295. ok"): mandar el manual del curso (con el botón;
+  // nunca sale solo). `ofrecerManual`: el aviso al guardar el pago que completa.
+  const [ofrecerManual, setOfrecerManual] = useState(false);
+  const [confManual, setConfManual] = useState(false);
+  const [mandandoManual, setMandandoManual] = useState(false);
 
   const cambiar = (cambios, texto, antes, despues) => ops.cambiarEst(est, cambios, `${texto}: ${b.nombre}`, antes, despues);
   const etapas = est.etapas || {};
@@ -229,6 +234,24 @@ export function Ficha({ db, p, yo, ops, ir, avisar, id }) {
     const nuevoDebe = est.precio == null ? null : Math.max(0, Number(est.precio) - pagos.reduce((a, x) => a + Number(x.monto || 0), 0));
     cambiar({ pagos }, `Pago de ${rd(monto)} (${pg.forma})`, null, nuevoDebe == null ? rd(monto) : `Debe ${rd(nuevoDebe)}`);
     setPago(null);
+    // V119 (maqueta V123, "295": "que salga opción de enviar al momento de que el cliente pague por completo").
+    const antesDebe = debe(est);
+    if (nuevoDebe === 0 && antesDebe != null && antesDebe > 0 && manualCurso && !etapas.manual) setOfrecerManual(true);
+  }
+  const manualCurso = c?.info?.manual?.ruta ? c.info.manual : null;
+  async function mandarManual() {
+    setConfManual(false);
+    setOfrecerManual(false);
+    setMandandoManual(true);
+    const r = await ops.enviarManual(est);
+    setMandandoManual(false);
+    if (!r) return;
+    if (r.via === "whatsapp" && r.url) {
+      const msj = `Hola ${String(b.nombre || "").trim().split(/\s+/)[0]}, aquí tienes el manual del curso ${est.curso || c?.nombre || ""} para que vayas estudiando: ${r.url}`;
+      window.open(linkWhatsApp(b.cel, msj), "_blank", "noopener");
+    }
+    cambiar({ etapas: { ...etapas, manual: { ...sello, via: r.via } } }, "Mandó el manual del curso", null, r.via === "correo" ? "Por correo" : "Por WhatsApp");
+    avisar(r.via === "correo" ? "Manual enviado por correo" : "Se abrió WhatsApp con el link del manual");
   }
   async function subir(e, tipo) {
     const f = e.target.files?.[0];
@@ -578,6 +601,49 @@ export function Ficha({ db, p, yo, ops, ir, avisar, id }) {
               )}
             </div>
           ))}
+        {/* V119 (maqueta V123, "295. ok"): el manual del curso. */}
+        {manualCurso && (p.estudiantes || p.pagos) && (
+          <>
+            {ofrecerManual && (
+              <div className="ce-manual-aviso">
+                <b>{String(b.nombre || "").trim().split(/\s+/)[0]} ya pagó completo.</b>
+                <div>¿Le mandas el manual de {est.curso || c?.nombre}?</div>
+                <div style={{ display: "flex", gap: 8, marginTop: 8 }}>
+                  <button className="btn btn-primary vj-btn" disabled={mandandoManual} onClick={mandarManual}>
+                    Enviar manual
+                  </button>
+                  <button className="btn secondary vj-btn" onClick={() => setOfrecerManual(false)}>
+                    Ahora no
+                  </button>
+                </div>
+              </div>
+            )}
+            <div className="ce-dato">
+              <span>Manual del curso</span>
+              <span>{etapas.manual ? `Enviado ${cuando(etapas.manual)}${etapas.manual.via === "whatsapp" ? " · WhatsApp" : " · correo"}` : "No enviado"}</span>
+            </div>
+            {confManual ? (
+              <div className="ce-manual-aviso">
+                <b>Todavía le falta pagar {rd(debe(est))}.</b>
+                <div>¿Mandar el manual igual?</div>
+                <div style={{ display: "flex", gap: 8, marginTop: 8 }}>
+                  <button className="btn btn-primary vj-btn" disabled={mandandoManual} onClick={mandarManual}>
+                    Sí, mandarlo
+                  </button>
+                  <button className="btn secondary vj-btn" onClick={() => setConfManual(false)}>
+                    Cancelar
+                  </button>
+                </div>
+              </div>
+            ) : (
+              !ofrecerManual && (
+                <button className="btn secondary vj-btn" style={{ marginTop: 6 }} disabled={mandandoManual} onClick={() => (debe(est) > 0 ? setConfManual(true) : mandarManual())}>
+                  {mandandoManual ? "Mandando…" : etapas.manual ? "Volver a mandar el manual" : "Enviar manual"}
+                </button>
+              )
+            )}
+          </>
+        )}
       </div>
 
       {!enEspera && (<>

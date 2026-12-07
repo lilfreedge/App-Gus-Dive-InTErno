@@ -19,6 +19,9 @@ const nextConfig = {
   env: {
     NEXT_PUBLIC_VERSION_APP: versionApp,
     NEXT_PUBLIC_VERSION_FECHA: fechaVersion,
+    // V119: para que el middleware sepa si es la publicación de producción
+    // (solo ahí manda las direcciones viejas de Vercel a la principal).
+    NEXT_PUBLIC_VERCEL_ENV: process.env.VERCEL_ENV || "",
   },
 };
 

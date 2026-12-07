@@ -1,0 +1,106 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Maqueta V122 correo</title>
+<style>
+:root{color-scheme:light dark;--pg:light-dark(#e9eef2,#11181f);--pgink:light-dark(#1a2733,#e6edf2)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--pg);color:var(--pgink);overflow-x:clip}
+.maq{background:#1a2733;color:#fff;padding:12px max(16px,env(safe-area-inset-right,0px)) 12px max(16px,env(safe-area-inset-left,0px));font-size:13px;line-height:1.5}
+.wrap{max-width:1000px;margin:0 auto;padding:14px max(16px,env(safe-area-inset-right,0px)) 40px max(16px,env(safe-area-inset-left,0px))}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}
+.tab{border:1px solid #d5dee5;background:#fff;border-radius:999px;padding:8px 13px;font-size:13px;font-weight:700;color:#5c6b78;cursor:pointer;font-family:inherit}
+.tab.on{background:#0a3d62;color:#fff;border-color:#0a3d62}
+.vista{display:none}.vista.on{display:block}
+.sub{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}
+.chip{border:1.5px solid #cfd8de;background:#fff;border-radius:999px;padding:7px 12px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;color:#1a2733}
+.chip.on{border-color:#8a6a00;background:#fdf3cf;color:#5c4700}
+.fila{display:flex;gap:20px;flex-wrap:wrap;align-items:flex-start}
+.cel{width:390px;max-width:100%;background:#f4f8fb;border:1px solid #cfd8df;border-radius:22px;overflow:hidden;color:#1a2733;flex:0 0 auto}
+.phead{background:#fff;border-top:4px solid #f6ce46;border-bottom:1px solid #e3eaef;display:flex;align-items:center;justify-content:center;gap:14px;padding:14px 16px}
+.phead img.g{height:28px;width:auto}.phead img.s{height:18px;width:auto}
+.sep{display:inline-block;width:1px;height:22px;background:#d9e1e7;vertical-align:middle}
+.pbody{padding:14px}
+.pcard{background:#fff;border:1px solid #e3eaef;border-radius:16px;padding:16px;box-shadow:0 2px 10px rgba(10,61,98,.05);margin-bottom:12px}
+.pt{font-size:18px;font-weight:800;margin-bottom:4px}
+.l{display:block;font-size:13px;font-weight:700;color:#5c6b78;margin:6px 0 4px}
+.in{border:1.5px solid #cfd8de;border-radius:12px;padding:12px;font-size:16px;margin:0 0 8px;background:#fff;display:flex;justify-content:space-between}
+.in.ph{color:#9aa6b0}
+.opciones{border:1px solid #e3eaef;border-radius:12px;margin:-4px 0 10px;font-size:14px;overflow:hidden}
+.opciones div{padding:8px 12px;border-bottom:1px solid #eef2f5}.opciones div:last-child{border-bottom:0}
+.opciones .titu{background:#f4f8fb;color:#5c6b78;font-size:12px;font-weight:700}
+.pbtn{display:block;width:100%;border:none;border-radius:12px;padding:14px;font-size:16px;font-weight:800;background:#8a6a00;color:#fff;margin-top:8px;text-align:center;font-family:inherit}
+.pbtn.wa{background:#1f8f4e;margin-top:14px}
+.priv{background:#f4f8fb;border-radius:10px;padding:10px 12px;font-size:12.5px;color:#5c6b78;margin-top:12px}
+.ok{width:60px;height:60px;border-radius:30px;background:#1f8f4e;color:#fff;display:flex;align-items:center;justify-content:center;margin:0 auto 10px;font-size:30px}
+.mail{width:390px;max-width:100%;background:#fff;border:1px solid #cfd8df;border-radius:22px;overflow:hidden;color:#1a2733;flex:0 0 auto}
+.mhead{padding:14px 16px 10px;border-bottom:1px solid #eef2f5;font-size:13px;color:#5c6b78}
+.mhead b{display:block;color:#111;font-size:20px;line-height:1.2;margin-top:8px}
+.fondo{background:#f4f7f9;padding:14px}
+.card{background:#fff;border:1px solid #dfe6ea;border-top:5px solid #f6ce46;border-radius:12px;overflow:hidden}
+.logos{text-align:center;padding:18px 18px 6px}
+.logos img{width:auto;vertical-align:middle}
+.titulo{font-size:21px;font-weight:800;line-height:1.25;padding:8px 18px 0;text-align:center}
+.cuerpo{padding:16px 18px;font-size:15px;line-height:1.5}
+.cuerpo p{margin:0 0 12px}
+.fecha{background:#fdf3cf;border:1px solid #f1dd9a;border-radius:10px;padding:10px 12px;margin:0 0 14px;color:#2b2200}
+.fecha small{display:block;font-size:12px;color:#7a6a2a;font-weight:700}
+.btn{display:inline-block;background:#f6ce46;color:#2b2200;font-weight:bold;text-decoration:none;padding:12px 22px;border-radius:999px}
+.pie{border-top:1px solid #eef2f5;margin-top:14px;padding-top:12px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.nota{background:#fff8e1;border:1px solid #f1dd9a;color:#5c4700;border-radius:10px;padding:12px 14px;font-size:13.5px;line-height:1.55;flex:1 1 280px;max-width:460px}
+.nota b{font-size:14px}.nota ul{margin:6px 0 0;padding-left:18px}.nota li{margin-bottom:5px}
+.mini{font-size:12px;color:#5c6b78;text-align:center;margin:-4px 0 10px}
+</style></head><body>
+<div class="maq"><b>Maqueta V122</b> · 1) Cómo quedó el link de interesados (ya programado, sin subir). 2) El correo con GUS como logo principal y SNSI más sutil (sin programar).</div>
+<div class="wrap">
+  <div class="tabs"><button class="tab on" data-v="1">1. Link de interesados (así quedó)</button><button class="tab" data-v="2">2. Correo: GUS principal</button></div>
+
+  <div class="vista on" id="v1">
+    <div class="sub" id="op1"><button class="chip on" data-p="f">El formulario</button><button class="chip" data-p="fin">Después de tocar "Listo"</button></div>
+    <div class="fila">
+      <div class="cel">
+        <div class="phead"><img class="g" src="../logo-gus-icon.png" alt="GUS"><span class="sep"></span><img class="s" src="../logo-snsi.png" alt="SNSI"></div>
+        <div class="pbody" id="pant"></div>
+      </div>
+      <div class="nota" id="nota1"></div>
+    </div>
+  </div>
+
+  <div class="vista" id="v2">
+    <div class="sub" id="op2"><button class="chip" data-e="hoy">Como está programado</button><button class="chip on" data-e="a">A. SNSI chiquito al lado</button><button class="chip" data-e="b">B. SNSI chiquito debajo</button><button class="chip" data-e="c">C. SNSI abajo, junto a la firma</button></div>
+    <div class="fila">
+      <div class="mail">
+        <div class="mhead">tienda@gusdivecenter.com<b>¡Llegó el momento de bucear! - Open Water Diver</b></div>
+        <div class="fondo"><div class="card" id="correo"></div></div>
+      </div>
+      <div class="nota" id="nota2"></div>
+    </div>
+  </div>
+</div>
+<script>
+{
+const GUS='../logo-gus-icon.png',SNSI='../logo-snsi.png';
+const P={
+ f:'<div class="pcard"><div class="pt">Registro de interesado</div><span class="l">Nombre completo</span><div class="in">Juan Pérez</div><span class="l">Celular (WhatsApp)</span><div class="in">RD +1 &nbsp;809 555 0100</div><span class="l">Correo electrónico</span><div class="in">juan@ejemplo.com</div><span class="l">¿Qué curso te interesa?</span><div class="in">Open Water Diver · Buceo básico <span>⌄</span></div><div class="opciones"><div class="titu">Al abrirlo salen solo los cursos (ya no "No sé, quiero información"):</div><div>Open Water Diver · Buceo básico</div><div>Nitrox</div><div>Buceo desde barco y con corriente (Boat &amp; Drift Diver)</div><div>Buceo profundo (Deep Diver)</div><div>Pez León · Especialidad ecológica</div></div><span class="l">¿Cómo te enteraste de nosotros?</span><div class="in">Instagram <span>⌄</span></div><div class="pbtn">Listo</div><div class="priv">Gus Dive Center no comparte esta información con nadie. Solo la usa para el registro de sus estudiantes.</div></div>',
+ fin:'<div class="pcard" style="text-align:center"><div class="ok">✓</div><div class="pt">¡Listo, Juan!</div><div style="color:#5c6b78;font-size:14px">Recibimos tus datos. Te contactaremos para el curso <b style="color:#1a2733">Open Water Diver</b>.</div><div class="pbtn wa">¿Tienes preguntas? Escríbenos por WhatsApp</div></div><div class="mini">El curso es el que la persona escogió. El botón verde abre el WhatsApp de la tienda.</div>'
+};
+const N1={
+ f:'<b>El formulario</b><ul><li>Arriba: la raya amarilla y los logos de GUS y SNSI juntos al centro, sin "Gus Dive" (274 B).</li><li>"¿Qué curso te interesa?" ya no tiene "No sé, quiero información" (273).</li><li>El botón dice "Listo" (275).</li><li>Los datos de la persona son de ejemplo.</li></ul>',
+ fin:'<b>Después de tocar "Listo"</b><ul><li>"¡Listo, Juan!" y "Recibimos tus datos. Te contactaremos para el curso Open Water Diver." (276, sin el "de").</li><li>Debajo, el botón verde de WhatsApp.</li></ul>'
+};
+function pant(k){document.getElementById('pant').innerHTML=P[k];document.getElementById('nota1').innerHTML=N1[k];document.querySelectorAll('#op1 .chip').forEach(b=>b.classList.toggle('on',b.dataset.p===k));}
+const sepE='<span class="sep" style="margin:0 14px;height:24px"></span>';
+const CU=(pie)=>'<div class="cuerpo"><p>Hola Juan,</p><p>Ya tenemos un curso <b>Open Water Diver</b> disponible.</p><div class="fecha"><small>Empieza el</small><b>lunes 11 de enero de 2027</b></div><p>Toca el botón para inscribirte:</p><p style="text-align:center;margin-bottom:16px"><a class="btn">Inscribirme</a></p>'+(pie?'<div class="pie" style="border:0;margin:0;padding:0"><p style="margin:0">¡Nos vemos pronto!<br>Gus Dive Center</p><img src="'+SNSI+'" alt="SNSI" style="height:14px;width:auto"></div>':'<p style="margin:0">¡Nos vemos pronto!<br>Gus Dive Center</p>')+'</div>';
+const T='<div class="titulo">¡Llegó el momento de bucear!</div>';
+const E={
+ hoy:['<div class="logos"><img src="'+GUS+'" alt="GUS" style="height:30px">'+sepE+'<img src="'+SNSI+'" alt="SNSI" style="height:22px"></div>'+T+CU(false),'<b>Como está programado hoy</b><br>Los dos logos casi del mismo tamaño.'],
+ a:['<div class="logos"><img src="'+GUS+'" alt="GUS" style="height:42px">'+sepE+'<img src="'+SNSI+'" alt="SNSI" style="height:14px"></div>'+T+CU(false),'<b>A. SNSI chiquito al lado (te la recomiendo)</b><ul><li>GUS más grande y SNSI chiquito al lado, con la rayita.</li><li>Es el cambio más pequeño: se siguen viendo juntos, pero GUS manda.</li></ul>'],
+ b:['<div class="logos"><img src="'+GUS+'" alt="GUS" style="height:42px;display:block;margin:0 auto"><img src="'+SNSI+'" alt="SNSI" style="height:13px;display:block;margin:8px auto 0"></div>'+T+CU(false),'<b>B. SNSI chiquito debajo</b><ul><li>GUS grande al centro y SNSI chiquito justo debajo, como un sello.</li><li>Más sutil que la A.</li></ul>'],
+ c:['<div class="logos"><img src="'+GUS+'" alt="GUS" style="height:42px"></div>'+T+CU(true),'<b>C. SNSI abajo, junto a la firma</b><ul><li>Arriba solo GUS, grande.</li><li>SNSI chiquito abajo a la derecha, al lado de "¡Nos vemos pronto! Gus Dive Center".</li><li>Es la más sutil.</li></ul>']
+};
+function mail(k){document.getElementById('correo').innerHTML=E[k][0];document.getElementById('nota2').innerHTML=E[k][1]+'<br><br>Lo demás del correo se queda igual que la versión 5.';document.querySelectorAll('#op2 .chip').forEach(b=>b.classList.toggle('on',b.dataset.e===k));}
+document.querySelectorAll('#op1 .chip').forEach(b=>b.onclick=()=>pant(b.dataset.p));
+document.querySelectorAll('#op2 .chip').forEach(b=>b.onclick=()=>mail(b.dataset.e));
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===t));document.querySelectorAll('.vista').forEach(v=>v.classList.toggle('on',v.id==='v'+t.dataset.v));});
+pant('f');mail('a');
+}
+</script>
+</body></html>

@@ -370,6 +370,19 @@ export default function EstudiantesApp({ p, yo, personas }) {
       try {
         if (esNueva) await guardar(supabase.from("est_fechas").insert({ id: f.id, ...fechaAFila(f), creado_por: yo.id }));
         else await guardar(supabase.from("est_fechas").update(fechaAFila(f)).eq("id", f.id));
+        // V119 (maqueta V123, "294. bien"): el link del grupo de WhatsApp va
+        // aparte, para que sin migration_106 el curso se guarde igual.
+        let faltaSqlGrupo = false;
+        if (f.linkGrupo !== undefined) {
+          const antesL = esNueva ? "" : (db.fechas || []).find((x) => x.id === f.id)?.linkGrupo || "";
+          if ((f.linkGrupo || "") !== antesL) {
+            const { error: eL } = await supabase.from("est_fechas").update({ link_grupo: f.linkGrupo || null }).eq("id", f.id);
+            if (eL) {
+              faltaSqlGrupo = true;
+              f = { ...f, linkGrupo: antesL };
+            }
+          }
+        }
         // V100: si el curso pasa a otro lunes, su itinerario se corre igual.
         const previa = esNueva ? null : (db.fechas || []).find((x) => x.id === f.id);
         let extra = {};
@@ -391,7 +404,7 @@ export default function EstudiantesApp({ p, yo, personas }) {
         // lo activaron en el app Gus Dive. El servidor decide si aplica
         // (curso en el link, fecha próxima) y lo manda una sola vez.
         if (esNueva) fetch("/api/app-gus/avisar", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ tipo: "curso", id: f.id }) }).catch(() => {});
-        avisar(esNueva ? "Fecha agregada" : "Fecha guardada");
+        avisar(faltaSqlGrupo ? "Curso guardado, pero el link del grupo no: falta correr migration_106.sql." : esNueva ? "Fecha agregada" : "Fecha guardada");
         return true;
       } catch (e) {
         fallo(e);
@@ -513,6 +526,30 @@ export default function EstudiantesApp({ p, yo, personas }) {
       const { data, error: e } = await supabase.storage.from("estudiantes-docs").createSignedUrl(ruta, 600);
       if (e || !data?.signedUrl) return avisar("No se pudo abrir el archivo.");
       window.open(data.signedUrl, "_blank", "noopener");
+    },
+    // V119 (maqueta V123, "295"): el manual (PDF) de un curso del Catálogo.
+    async subirManual(cursoId, archivo) {
+      const ruta = `manuales/${cursoId}/manual-${Date.now()}.pdf`;
+      const { error: e } = await supabase.storage.from("estudiantes-docs").upload(ruta, archivo, { contentType: "application/pdf" });
+      if (e) {
+        avisar(`No se pudo subir: ${e.message}`);
+        return null;
+      }
+      return ruta;
+    },
+    // V119 (maqueta V123, "295. ok"): mandar el manual. Nunca sale solo: lo
+    // manda una persona con el botón. Por correo si tiene; si no, devuelve el
+    // link para mandarlo por WhatsApp.
+    async enviarManual(est) {
+      try {
+        const r = await fetch("/api/estudiantes/manual", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ estudianteId: est.id }) });
+        const j = await r.json().catch(() => ({}));
+        if (!r.ok) throw new Error(j.error || "No se pudo mandar el manual.");
+        return j;
+      } catch (e) {
+        fallo(e);
+        return null;
+      }
     },
     async subirArchivo(est, original, tipo) {
       // V54: las fotos grandes se achican antes, y el tipo de un HEIC o un

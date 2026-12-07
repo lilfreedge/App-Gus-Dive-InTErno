@@ -196,7 +196,7 @@ export function DetalleCurso({ db, p, yo, ops, ir, avisar, fechaId, avisarDeEntr
       "Lista de espera",
       fechaCursoCorta(f.inicio)
     );
-  const abrirEditar = () => setForm({ id: f.id, cursoId: f.cursoId, inicio: f.inicio, cupo: f.cupo == null ? "" : String(f.cupo), instructor: f.instructor, nota: f.nota });
+  const abrirEditar = () => setForm({ id: f.id, cursoId: f.cursoId, inicio: f.inicio, cupo: f.cupo == null ? "" : String(f.cupo), instructor: f.instructor, nota: f.nota, linkGrupo: f.linkGrupo || "" });
   async function borrar() {
     const k = gente.length;
     if (!window.confirm(k > 0 ? `Este curso tiene ${k} estudiante${k === 1 ? "" : "s"}. Ya no van a salir en el curso (quedan cancelados, con su ficha en la base). ¿Borrarlo?` : "¿Borrar este curso?")) return;
@@ -684,7 +684,7 @@ export function Lista({ db, p, yo, ops, ir, avisar }) {
                   (form?.id === f.id ? (
                     <FormCurso db={db} form={form} setForm={setForm} yo={yo} ops={ops} avisar={avisar} />
                   ) : (
-                    <button className="btn secondary vj-mini" style={{ marginTop: 8 }} onClick={() => setForm({ id: f.id, cursoId: f.cursoId, inicio: f.inicio, cupo: f.cupo == null ? "" : String(f.cupo), instructor: f.instructor, nota: f.nota })}>
+                    <button className="btn secondary vj-mini" style={{ marginTop: 8 }} onClick={() => setForm({ id: f.id, cursoId: f.cursoId, inicio: f.inicio, cupo: f.cupo == null ? "" : String(f.cupo), instructor: f.instructor, nota: f.nota, linkGrupo: f.linkGrupo || "" })}>
                       <IconEdit size={14} /> Editar este curso
                     </button>
                   ))}
@@ -872,7 +872,9 @@ function FormCurso({ db, form, setForm, yo, ops, avisar, alCrear }) {
     if (!form.inicio) return avisar("Escoge el lunes en que empieza.");
     if (form.cupo !== "" && !(Number(form.cupo) > 0)) return avisar("El cupo tiene que ser un número.");
     const nueva = !form.id;
-    const f = { id: form.id || nuevoId(), cursoId: c.id, inicio: form.inicio, cupo: form.cupo === "" ? null : Number(form.cupo), instructor: form.instructor, nota: (form.nota || "").trim(), activo: true };
+    const linkGrupo = String(form.linkGrupo || "").trim();
+    if (linkGrupo && !/^https?:\/\//i.test(linkGrupo)) return avisar("El link del grupo tiene que empezar con https://");
+    const f = { id: form.id || nuevoId(), cursoId: c.id, inicio: form.inicio, cupo: form.cupo === "" ? null : Number(form.cupo), instructor: form.instructor, nota: (form.nota || "").trim(), activo: true, linkGrupo };
     const ok = await ops.guardarFecha(f, nueva, c);
     if (ok && nueva && db.conItinerario && Array.isArray(c.semana) && c.semana.some((x) => String(x || "").trim())) {
       setPaso2({ ...f, conItinerario: true });
@@ -952,6 +954,14 @@ function FormCurso({ db, form, setForm, yo, ops, avisar, alCrear }) {
       <label>
         Nota (opcional)
         <input value={form.nota} onChange={(e) => setForm({ ...form, nota: e.target.value })} placeholder="Ej. en la tarde" />
+      </label>
+      {/* V119 (maqueta V123, "294. bien"): el grupo de WhatsApp de este curso. */}
+      <label>
+        Link del grupo de WhatsApp (opcional)
+        <input value={form.linkGrupo || ""} onChange={(e) => setForm({ ...form, linkGrupo: e.target.value })} placeholder="https://chat.whatsapp.com/…" inputMode="url" />
+        <span className="hint-text" style={{ margin: 0, fontWeight: 400 }}>
+          Al registrarse, al estudiante le sale el botón para entrar al grupo. Vacío, no sale.
+        </span>
       </label>
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 8 }}>
         <button className="btn btn-primary vj-btn" onClick={guardar}>

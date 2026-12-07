@@ -66,7 +66,7 @@ export async function POST(request) {
   if (ya?.length) {
     // V78: si el registro que ya tenía no traía correo, se le pone el de ahora.
     await s.from("est_interesados").update({ correo }).eq("id", ya[0].id).is("correo", null);
-    return NextResponse.json({ ok: true, ya: true, nombre: primerNombre(nombre) });
+    return NextResponse.json({ ok: true, ya: true, nombre: primerNombre(nombre), wa: TIENDA.whatsapp });
   }
 
   // V74: la fuente es la que escogió la persona (¿Cómo te enteraste?); si no
@@ -81,5 +81,6 @@ export async function POST(request) {
   if (error) return NextResponse.json({ error: "No se pudo enviar. Intenta de nuevo." }, { status: 500 });
   await s.from("est_bitacora").insert({ nombre: "Link", texto: `Dejó sus datos en el link de interesados: ${nombre}${curso ? ` (${curso})` : ""}` });
   await avisarEquipoEst(s, { permiso: "interesados", titulo: "Interesado nuevo", texto: `${nombre}${curso ? ` · ${curso}` : ""}`, url: "/control-estudiantes/interesados" });
-  return NextResponse.json({ ok: true, nombre: primerNombre(nombre) });
+  // V119 (maqueta V121, 276): el WhatsApp de la tienda para "¿Tienes preguntas?".
+  return NextResponse.json({ ok: true, nombre: primerNombre(nombre), wa: TIENDA.whatsapp });
 }

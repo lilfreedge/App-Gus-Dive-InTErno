@@ -49,7 +49,7 @@ export async function POST(request) {
     const para = (filas || []).filter((x) => CORREO_OK(x.correo) && ABIERTO(x));
     if (!para.length) return NextResponse.json({ error: "Ninguno de los escogidos tiene correo." }, { status: 400 });
 
-    const ok = await mandarCorreosInteresadoCurso(para.map((x) => ({ correo: x.correo, nombre: primerNombre(x.nombre), curso, link: linkDe(origen, f.id, x.id) })));
+    const ok = await mandarCorreosInteresadoCurso(para.map((x) => ({ correo: x.correo, nombre: primerNombre(x.nombre), curso, link: linkDe(origen, f.id, x.id), inicio: f.inicio })));
     if (!ok) return NextResponse.json({ error: "No se pudieron mandar los correos." }, { status: 500 });
 
     const quien = String(profile.full_name || "").trim().split(/\s+/)[0] || "";
@@ -82,9 +82,9 @@ export async function POST(request) {
   let fecha = null;
   // V80 (maqueta V81, "3. ok"): la fecha que se escogió en la ficha.
   if (body.fechaId) {
-    const { data: f } = await supabase.from("est_fechas").select("id, activo").eq("id", String(body.fechaId)).maybeSingle();
+    const { data: f } = await supabase.from("est_fechas").select("id, activo, inicio").eq("id", String(body.fechaId)).maybeSingle();
     if (!f || f.activo === false) return NextResponse.json({ error: "Ese curso ya no está." }, { status: 404 });
-    fecha = { id: f.id };
+    fecha = { id: f.id, inicio: f.inicio };
   } else if (x.curso) {
     const { data: cursos } = await supabase.from("est_cursos").select("id").eq("nombre", x.curso).eq("activo", true).limit(1);
     const cursoId = cursos?.[0]?.id;
@@ -94,7 +94,7 @@ export async function POST(request) {
     }
   }
 
-  const ok = await mandarCorreoInteresadoCurso({ correo: x.correo, nombre: primerNombre(x.nombre), curso: nombreCurso || "buceo", link: linkDe(origen, fecha?.id, x.id) });
+  const ok = await mandarCorreoInteresadoCurso({ correo: x.correo, nombre: primerNombre(x.nombre), curso: nombreCurso || "buceo", link: linkDe(origen, fecha?.id, x.id), inicio: fecha?.inicio });
   if (!ok) return NextResponse.json({ error: "No se pudo mandar el correo." }, { status: 500 });
   return NextResponse.json({ ok: true, conFecha: !!fecha, fechaId: fecha?.id || null });
 }

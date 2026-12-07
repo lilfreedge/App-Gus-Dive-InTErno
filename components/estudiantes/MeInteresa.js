@@ -6,7 +6,7 @@ import { IconCheck } from "@/components/icons";
 import { celValido, fechaLarga } from "@/lib/viajes/modelo";
 import { numeroWhatsApp } from "@/lib/whatsapp-tecnico";
 import { FUENTES } from "@/lib/estudiantes/modelo";
-import { Privacidad } from "./Publico";
+import { Privacidad, CabeceraLinks } from "./Publico";
 import InstalarApp, { VolverInicio, useAppGusActiva } from "@/components/InstalarApp";
 
 // El link de interesados ("Registro de interesado"). Historia:
@@ -32,6 +32,7 @@ export default function MeInteresa({ cursos, niveles = {}, cursoInicial = null }
   const [enviando, setEnviando] = useState(false);
   const [nombreFin, setNombreFin] = useState("");
   const [cursoFin, setCursoFin] = useState("");
+  const [waFin, setWaFin] = useState("");
   const set = (k, v) => setF((x) => ({ ...x, [k]: v }));
 
   async function enviar() {
@@ -43,6 +44,7 @@ export default function MeInteresa({ cursos, niveles = {}, cursoInicial = null }
       if (!r.ok) throw new Error(j.error || "No se pudo enviar.");
       setNombreFin(j.nombre || f.nombre.trim().split(/\s+/)[0] || "");
       setCursoFin(f.curso);
+      setWaFin(j.wa || "");
       if (j.yaInscrito) {
         setYa({ ...j.yaInscrito, wa: j.wa });
         setPaso("ya");
@@ -57,12 +59,8 @@ export default function MeInteresa({ cursos, niveles = {}, cursoInicial = null }
 
   return (
     <div className="pb ce-pub">
-      <div className="pb-head">
-        <img src="/logo-gus-icon.png" alt="Gus Dive Center" style={{ height: 24 }} />
-        {/* V54: logo de SNSI ("77. si"). */}
-        <img src="/logo-snsi.png" alt="SNSI" className="ce-logo-snsi" />
-        <span>Gus Dive</span>
-      </div>
+      {/* V119 (maqueta V121 "274" y V122): sin "Gus Dive"; el encabezado de los links. */}
+      <CabeceraLinks />
       <div className="pb-body">
         {paso === "listo" && (
           <div className="pb-card" style={{ textAlign: "center" }}>
@@ -74,7 +72,23 @@ export default function MeInteresa({ cursos, niveles = {}, cursoInicial = null }
                 anotado para Open Water Diver. Te contactaremos cuando
                 tengamos un curso disponible"'). */}
             {/* V107 (con foto: "quítale el quedaste anotado para Open Water Diver, quítalo en todos los cursos"). */}
-            <div className="pb-h">Te contactaremos cuando tengamos un curso disponible.</div>
+            {/* V119 (maqueta V121, "276": "Recibimos tus datos. Te contactaremos para el curso (y aquí que diga el curso)"). */}
+            <div className="pb-h">
+              Recibimos tus datos.{" "}
+              {cursoFin ? (
+                <>
+                  Te contactaremos para el curso <b>{cursoFin}</b>.
+                </>
+              ) : (
+                "Te contactaremos para el próximo curso."
+              )}
+            </div>
+            {/* V119 (maqueta V121, 276: "me gusta el botón de ¿tienes preguntas? escríbenos por WhatsApp"). */}
+            {waFin && (
+              <a className="pb-btn ce-pub-wa" href={`https://wa.me/${numeroWhatsApp(waFin)}`} target="_blank" rel="noopener noreferrer" style={{ marginTop: 14 }}>
+                ¿Tienes preguntas? Escríbenos por WhatsApp
+              </a>
+            )}
           </div>
         )}
         {paso === "ya" && ya && (
@@ -130,7 +144,7 @@ export default function MeInteresa({ cursos, niveles = {}, cursoInicial = null }
                   {niveles[c] ? `${c} · ${niveles[c]}` : c}
                 </option>
               ))}
-              <option value="">No sé, quiero información</option>
+              {/* V119 (con foto: "quitemos el no sé, quiero información"): hay que escoger un curso. */}
             </select>
             <label className="ce-pub-l">¿Cómo te enteraste de nosotros?</label>
             <select className="pb-input" value={f.fuente} onChange={(e) => set("fuente", e.target.value)}>
@@ -149,7 +163,8 @@ export default function MeInteresa({ cursos, niveles = {}, cursoInicial = null }
             <input className="ce-pub-trampa" tabIndex={-1} autoComplete="off" value={f.web} onChange={(e) => set("web", e.target.value)} aria-hidden="true" />
             {error && <div className="pb-error">{error}</div>}
             <button className="pb-btn" disabled={enviando || !puedeEnviar} onClick={enviar}>
-              {enviando ? "Enviando…" : "Enviar"}
+              {/* V119 (maqueta V121, "275. listo"). */}
+              {enviando ? "Enviando…" : "Listo"}
             </button>
             <Privacidad />
           </div>

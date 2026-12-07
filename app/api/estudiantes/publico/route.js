@@ -141,7 +141,8 @@ export async function POST(request) {
         con = { curso: owd.curso, inicio: owd.fechaInicio || "" };
         dias = dias.map((x) => ({ ...x, fecha: "", hora: "", cuadrar: true }));
       }
-      return { ...resumen(e), ...(owd ? { fechaInicio: owd.fechaInicio || e.fechaInicio } : {}), pagos, avance: { hechos: a.hechos, total: a.total, pct: a.pct }, falta: e.estado === "curso" ? faltaDe(e, c) : [], firma: { hay: !!e.firma, puede: firma.puede, desde: firma.desdeCuando || null }, pasos, examen, instructor: e.instructor || "", dias, nitrox, con };
+      // V119 (maqueta V123, "294"): el link del grupo de WhatsApp de su curso.
+      return { ...resumen(e), ...(owd ? { fechaInicio: owd.fechaInicio || e.fechaInicio } : {}), grupo: fechaPor[e.fechaId]?.link_grupo || "", pagos, avance: { hechos: a.hechos, total: a.total, pct: a.pct }, falta: e.estado === "curso" ? faltaDe(e, c) : [], firma: { hay: !!e.firma, puede: firma.puede, desde: firma.desdeCuando || null }, pasos, examen, instructor: e.instructor || "", dias, nitrox, con };
     });
     // Los menores que esta persona registró (solo cómo van).
     const { data: menoresF } = await s.from("viajes_buzos").select("*").eq("celular", soloDigitos(b.cel)).not("tutor", "is", null);
@@ -332,7 +333,10 @@ export async function POST(request) {
   const permisoMenor = body.menor ? { menor: true, buzoId: buzo.id, token: tokenMenor(buzo.id) } : {};
   if (abiertos?.length) {
     if (body.interesadoId) await s.from("est_interesados").update(interesadoAFila({ estado: "inscrito", estudianteId: abiertos[0].id })).eq("id", String(body.interesadoId)).in("celular", celesDe(cel));
-    return NextResponse.json({ ok: true, ya: true, primer: primerNombre(buzo.nombre), estudianteId: abiertos[0].id, curso: curso.nombre, ...permisoMenor });
+    // V119 (maqueta V123, "294"): su fecha y el link del grupo de WhatsApp, si lo tiene.
+    const fid = abiertos[0].fecha_id;
+    const { data: fYa } = fid ? await s.from("est_fechas").select("*").eq("id", fid).maybeSingle() : { data: null };
+    return NextResponse.json({ ok: true, ya: true, primer: primerNombre(buzo.nombre), estudianteId: abiertos[0].id, curso: curso.nombre, fecha: fYa?.inicio || abiertos[0].fecha_inicio || null, grupo: fYa?.link_grupo || "", ...permisoMenor });
   }
 
   // V55: la fecha que escogió ("64", "71. B"). Si está llena o el curso no
@@ -410,5 +414,5 @@ export async function POST(request) {
   await logLink(s, fila.id, `Se registró por el link: ${buzo.nombre} (${curso.nombre}${cuando})${tutorTxt ? ` · menor de edad, lo registró ${tutorTxt}` : ""}`);
   // V54: aviso en la campanita ("62. si").
   await avisarEquipoEst(s, { permiso: "estudiantes", titulo: espera ? "Nuevo en lista de espera (link)" : "Nuevo estudiante por el link", texto: `${buzo.nombre}${tutorTxt ? ` (menor, lo registró ${tutorTxt})` : ""} · ${curso.nombre}${fecha ? ` · ${fechaLarga(fecha.inicio)}` : ""}`, url: `/control-estudiantes/estudiante/${fila.id}` });
-  return NextResponse.json({ ok: true, primer: primerNombre(buzo.nombre), estudianteId: fila.id, curso: curso.nombre, precio: curso.precio, fecha: fecha ? fecha.inicio : null, espera, llena: pidioLlena, semana: fecha ? curso.semana || null : null, itinerario: fecha ? limpiarItinerario(fecha.itinerario) || itinerarioDelCurso(curso, fecha.inicio) : null, tambien: tambienNombre, tambienJunto, ...permisoMenor });
+  return NextResponse.json({ ok: true, primer: primerNombre(buzo.nombre), estudianteId: fila.id, curso: curso.nombre, precio: curso.precio, fecha: fecha ? fecha.inicio : null, espera, llena: pidioLlena, semana: fecha ? curso.semana || null : null, itinerario: fecha ? limpiarItinerario(fecha.itinerario) || itinerarioDelCurso(curso, fecha.inicio) : null, tambien: tambienNombre, tambienJunto, grupo: fecha?.link_grupo || "", ...permisoMenor });
 }

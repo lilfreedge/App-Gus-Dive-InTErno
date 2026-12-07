@@ -237,6 +237,54 @@ function ItinerarioCatalogo({ iti, setIti, pasos, llevaExamen }) {
 const GRUPO_CLASES = ["teoria1", "teoria2", "teoria3", "piscina", "caleta1", "caleta2", "caletaNocturna"];
 const GRUPO_ENTREGA = ["record", "identificacion", "foto", "equipos", "gorra"];
 
+// V119 (maqueta V123, "295"): subir, ver, cambiar o quitar el manual del curso.
+function ManualCurso({ id, manual, ops, setManual }) {
+  const [subiendo, setSubiendo] = useState(false);
+  const [error, setError] = useState("");
+  async function elegir(e) {
+    const a = e.target.files?.[0];
+    e.target.value = "";
+    if (!a) return;
+    if (!/pdf/i.test(a.type || "") && !/\.pdf$/i.test(a.name || "")) return setError("Tiene que ser un PDF.");
+    setError("");
+    setSubiendo(true);
+    const ruta = await ops.subirManual(id, a);
+    setSubiendo(false);
+    if (ruta) setManual({ ruta, nombre: String(a.name || "manual.pdf").slice(0, 120) });
+  }
+  const input = <input type="file" accept="application/pdf,.pdf" style={{ display: "none" }} onChange={elegir} />;
+  return (
+    <div>
+      {manual?.ruta ? (
+        <div className="ce-dato">
+          <span>{manual.nombre || "Manual.pdf"}</span>
+          <span style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+            <button type="button" className="btn secondary vj-mini" onClick={() => ops.verArchivo(manual.ruta)}>
+              Ver
+            </button>
+            <label className="btn secondary vj-mini" style={{ cursor: "pointer" }}>
+              {subiendo ? "Subiendo…" : "Cambiar"}
+              {input}
+            </label>
+            <button type="button" className="btn secondary vj-mini" onClick={() => setManual(null)}>
+              Quitar
+            </button>
+          </span>
+        </div>
+      ) : (
+        <label className="btn secondary vj-mini" style={{ cursor: "pointer", display: "inline-block" }}>
+          {subiendo ? "Subiendo…" : "Subir el manual (PDF)"}
+          {input}
+        </label>
+      )}
+      {error && <div className="pb-error">{error}</div>}
+      <div className="hint-text" style={{ margin: "4px 0 0" }}>
+        Se guarda al darle Guardar. Se le manda a cada estudiante desde su ficha, con el botón "Enviar manual" (nunca sale solo).
+      </div>
+    </div>
+  );
+}
+
 function EditarCurso({ c, ops, yo, cerrar }) {
   const [borrando, setBorrando] = useState(false);
   const [f, setF] = useState({ ...c, precio: c.precio == null ? "" : formatoPrecioInput(String(c.precio)) });
@@ -280,6 +328,10 @@ function EditarCurso({ c, ops, yo, cerrar }) {
             Sale como etiqueta al lado del nombre, en el app Gus Dive y en el link de registro. Vacía, no sale nada.
           </span>
         </label>
+        {/* V119 (maqueta V123, "295. ok"): el manual del curso (PDF); se le manda
+            al estudiante desde su ficha con "Enviar manual". */}
+        <div className="ce-pasos-grupo-t">Manual del curso (PDF)</div>
+        <ManualCurso id={f.id} manual={f.info?.manual} ops={ops} setManual={(m) => set("info", { ...(f.info || {}), manual: m || null })} />
         {/* V55: solo SNSI, así que no se escoge escuela. */}
         {ESCUELAS.length > 1 && (
           <>
