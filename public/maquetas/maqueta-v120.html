@@ -1,0 +1,41 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Maqueta V120 · Ver la versión del app</title><style>
+:root{--navy:#1b3a5c;--graf:#3a4651;--fondo:#f4f6f8;--borde:#dfe5ea;--suave:#5c6b78;--verde:#1f9150}
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:#e9eef2;color:#16212b}
+.maq{background:#1a2733;color:#fff;padding:12px 16px;font-size:13px;line-height:1.5}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;padding:12px 16px;max-width:1080px;margin:0 auto}
+.tab{border:1px solid #d5dee5;background:#fff;border-radius:999px;padding:7px 12px;font-size:12.5px;font-weight:600;color:var(--suave);cursor:pointer}
+.tab.on{background:#0a3d62;color:#fff;border-color:#0a3d62}
+.reco{background:#e5f6ec;color:var(--verde);border-radius:999px;padding:1px 7px;font-size:11px;margin-left:4px}
+.vista{display:none;max-width:1080px;margin:0 auto;padding:0 16px 40px;gap:20px;flex-wrap:wrap;align-items:flex-start}.vista.on{display:flex}
+.pant{flex:1 1 640px;max-width:720px;background:var(--fondo);border:1px solid #cfd8df;border-radius:12px;overflow:hidden;position:relative}
+.bar{background:var(--navy);color:#fff;display:flex;align-items:center;gap:14px;padding:10px 14px;font-size:13px;font-weight:700}
+.bar.g{background:var(--graf)}
+.logo{font-weight:900;color:#fff;font-size:20px;letter-spacing:1px;background:#d23b2a;padding:0 6px;border-radius:4px}
+.ver{font-size:10.5px;font-weight:700;color:rgba(255,255,255,.75);border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:1px 7px;cursor:pointer}
+.menu{display:flex;gap:14px;opacity:.9}
+.av{margin-left:auto;width:28px;height:28px;border-radius:50%;background:#fff;color:var(--navy);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:12px;cursor:pointer}
+.c{padding:16px}
+.c h3{margin:0 0 8px;color:#16212b;font-size:16px}
+.fila{background:#fff;border:1px solid var(--borde);border-radius:10px;padding:10px 12px;margin-bottom:8px;font-size:13px;display:flex;justify-content:space-between}
+.pie{text-align:center;font-size:11px;color:#9aa6b0;padding:10px 0 14px}
+.pie a{color:#9aa6b0}
+.drop{position:absolute;right:12px;top:48px;background:#fff;border:1px solid var(--borde);border-radius:10px;box-shadow:0 6px 18px rgba(0,0,0,.12);width:230px;font-size:13px;overflow:hidden}
+.drop div{padding:9px 12px;border-bottom:1px solid #eef2f5}.drop div:last-child{border-bottom:0}
+.drop .vv{color:var(--suave);font-size:12px;background:#f7f9fb}
+.banda{background:#fff4dc;border-bottom:1px solid #f0d39a;color:#7a4b00;font-size:13px;font-weight:700;padding:8px 14px;display:flex;justify-content:space-between;align-items:center}
+.banda span.b{background:#7a4b00;color:#fff;border-radius:8px;padding:4px 10px;font-size:12px}
+.marca{outline:2px dashed #e0a800;outline-offset:2px}
+.nota{background:#fff8e1;border:1px solid #f1dd9a;color:#5c4700;border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.55;flex:1 1 260px;max-width:340px}
+.nota>b{display:block;margin-bottom:4px}.nota ul{margin:6px 0 0;padding-left:18px}.nota li{margin-bottom:3px}
+</style></head><body>
+<div class="maq"><b>Maqueta V120</b> · Que se vea, sutil, qué versión del app tiene cada quien (en todas las apps del personal: App Interno, Equipos de clientes, Control Estudiantes, Buceos y Alquiler). Nada está programado.</div>
+<div class="tabs"><button class="tab on" data-v="1">A. Junto al logo <span class="reco">recomendada</span></button><button class="tab" data-v="2">B. Abajo de cada pantalla</button><button class="tab" data-v="3">C. En el menú de tu nombre</button><button class="tab" data-v="4">Extra: aviso de versión nueva</button></div>
+<div class="vista on" id="v1"><div class="pant"><div class="bar"><span class="logo">GUS</span><span class="ver marca">V118</span><span class="menu"><span>Inicio</span><span>Registro de Órdenes</span><span>Clientes</span><span>Más</span></span><span class="av">FT</span></div>
+<div class="c"><h3>Órdenes pendientes por trabajar</h3><div class="fila"><span><b>No. 2160</b> Juan Federico García — Tanque</span><span>17/10/2026</span></div><div class="fila"><span><b>No. 2191</b> Armada R.D. — Tanque</span><span>14/10/2026</span></div></div></div><div class="nota"><b>A. Junto al logo</b><ul><li>Una etiqueta chiquita y gris "V118" al lado del logo, en la barra de arriba, en todas las pantallas.</li><li>Se ve a simple vista: si alguien te manda una foto, sabes qué versión tiene.</li><li>Al tocarla abre los cambios (Changelog).</li><li>El número sale solo de la última versión subida; no hay que ponerlo a mano.</li></ul></div></div>
+<div class="vista" id="v2"><div class="pant"><div class="bar"><span class="logo">GUS</span><span class="menu"><span>Inicio</span><span>Registro de Órdenes</span><span>Clientes</span><span>Más</span></span><span class="av">FT</span></div>
+<div class="c"><h3>Órdenes pendientes por trabajar</h3><div class="fila"><span><b>No. 2160</b> Juan Federico García — Tanque</span><span>17/10/2026</span></div><div class="fila"><span><b>No. 2191</b> Armada R.D. — Tanque</span><span>14/10/2026</span></div></div><div class="pie marca">Versión V118 · 1 dic 2026 · <a>Ver los cambios</a></div></div><div class="nota"><b>B. Abajo de cada pantalla</b>Una línea gris al final de cada pantalla: "Versión V118 · 1 dic 2026 · Ver los cambios". Más discreta, pero en pantallas largas hay que bajar para verla, y casi nunca sale en las fotos.</div></div>
+<div class="vista" id="v3"><div class="pant"><div class="bar"><span class="logo">GUS</span><span class="menu"><span>Inicio</span><span>Registro de Órdenes</span><span>Clientes</span><span>Más</span></span><span class="av">FT</span></div>
+<div class="c"><h3>Órdenes pendientes por trabajar</h3><div class="fila"><span><b>No. 2160</b> Juan Federico García — Tanque</span><span>17/10/2026</span></div><div class="fila"><span><b>No. 2191</b> Armada R.D. — Tanque</span><span>14/10/2026</span></div></div><div class="drop marca"><div><b>Felipe Torreira</b></div><div>Mi perfil</div><div>Cambiar de app</div><div>Salir</div><div class="vv">Versión del app: <b>V118</b> · Ver los cambios ›</div></div></div><div class="nota"><b>C. En el menú de tu nombre</b>Al tocar tu nombre o tus iniciales, abajo dice "Versión del app: V118". No se ve en las fotos si no abren el menú.</div></div>
+<div class="vista" id="v4"><div class="pant"><div class="banda">Hay una versión nueva del app (V119). <span class="b">Actualizar</span></div><div class="bar"><span class="logo">GUS</span><span class="ver">V118</span><span class="menu"><span>Inicio</span><span>Registro de Órdenes</span><span>Clientes</span><span>Más</span></span><span class="av">FT</span></div>
+<div class="c"><h3>Órdenes pendientes por trabajar</h3><div class="fila"><span><b>No. 2160</b> Juan Federico García — Tanque</span><span>17/10/2026</span></div><div class="fila"><span><b>No. 2191</b> Armada R.D. — Tanque</span><span>14/10/2026</span></div></div></div><div class="nota"><b>Extra (va con cualquiera): aviso de versión nueva</b><ul><li>Si subimos una versión mientras alguien tiene el app abierta, le sale arriba "Hay una versión nueva del app · Actualizar".</li><li>Así nadie se queda trabajando con una versión vieja sin saberlo, como lo que puede estar pasando con Fred.</li></ul></div></div>
+<script>document.querySelectorAll(".tab").forEach(t=>t.addEventListener("click",()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("on",x===t));document.querySelectorAll(".vista").forEach(v=>v.classList.toggle("on",v.id==="v"+t.dataset.v));}));</script></body></html>

@@ -4540,3 +4540,8 @@ html[data-theme="dark"] .ce-iti-avisar { background: #12301f; border-color: #1f5
 .ce-appgus-off { font-size: 13.5px; line-height: 1.5; color: var(--texto-suave); }
 .ce-appgus-off b { color: var(--texto); }
 .ce-appgus-off ul { margin: 6px 0 10px; padding-left: 18px; }
+
+/* V119 (maqueta V120, "262. B"): la versión del app, gris, al final de cada pantalla del personal. */
+.pie-version { text-align: center; font-size: 11px; color: var(--texto-suave); opacity: 0.75; padding: 18px 16px 22px; }
+.pie-version a { color: inherit; text-decoration: underline; }
+@media print { .pie-version { display: none !important; } }

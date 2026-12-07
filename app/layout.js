@@ -1,4 +1,6 @@
 import "./globals.css";
+import PieVersion from "@/components/PieVersion";
+import RefrescarSolo from "@/components/RefrescarSolo";
 
 // FUERZA que toda la app se renderice dinámicamente en cada request, sin
 // cachear las respuestas de Supabase (fetch) entre despliegues. Sin esto,
@@ -47,6 +49,10 @@ export default function RootLayout({ children }) {
       <body>
         <script dangerouslySetInnerHTML={{ __html: INIT_APARIENCIA }} />
         {children}
+        {/* V119: la versión del app abajo de cada pantalla del personal, y los
+            datos que se vuelven a pedir solos si el app se queda abierta. */}
+        <PieVersion />
+        <RefrescarSolo />
       </body>
     </html>
   );

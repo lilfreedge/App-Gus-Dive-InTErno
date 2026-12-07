@@ -12,6 +12,13 @@ import { useState } from "react";
 // reemplaza los <PlaceholderShot /> de abajo por <img src="/changelog/..." />.
 const ENTRADAS = [
   {
+    version: "V119",
+    fecha: "7 de diciembre, 2026",
+    titulo: "La versión del app abajo de cada pantalla y pantallas que se actualizan solas",
+    descripcion:
+      "En las apps del personal, al final de cada pantalla sale en gris \"Versión V119 · 7 dic 2026 · Ver los cambios\": así se sabe a simple vista qué versión tiene cada quien (el número sale solo de este Changelog). Además, las pantallas de App Interno y App Equipos de clientes se vuelven a cargar solas cuando se regresa a la pestaña o al app (si pasó más de un minuto) y cada 5 minutos mientras están a la vista, para que nadie vea datos viejos si deja el app abierta (por ejemplo, las notas \"Le hace falta llenado\" que no le salían a la tienda). Lo que alguien esté escribiendo no se pierde. Y si alguien abre el app por una dirección vieja de Vercel (las que se quedan con una versión anterior), ahora lo manda a la dirección principal. No necesita SQL.",
+  },
+  {
     version: "V118",
     fecha: "1 de diciembre, 2026",
     titulo: "Corregir un cliente o un equipo corrige también sus órdenes",
