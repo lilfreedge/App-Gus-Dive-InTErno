@@ -248,9 +248,10 @@ function ManualCurso({ id, manual, ops, setManual }) {
     if (!/pdf/i.test(a.type || "") && !/\.pdf$/i.test(a.name || "")) return setError("Tiene que ser un PDF.");
     setError("");
     setSubiendo(true);
-    const ruta = await ops.subirManual(id, a);
+    const r = await ops.subirManual(id, a);
     setSubiendo(false);
-    if (ruta) setManual({ ruta, nombre: String(a.name || "manual.pdf").slice(0, 120) });
+    if (r?.error) return setError(r.error);
+    if (r?.ruta) setManual({ ruta: r.ruta, nombre: String(a.name || "manual.pdf").slice(0, 120) });
   }
   const input = <input type="file" accept="application/pdf,.pdf" style={{ display: "none" }} onChange={elegir} />;
   return (

@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { esRutaPublica } from "@/lib/rutas-publicas";
 
@@ -21,18 +20,12 @@ export default function PieVersion() {
   const ruta = usePathname() || "";
   const version = process.env.NEXT_PUBLIC_VERSION_APP;
   if (!version || esRutaPublica(ruta)) return null;
-  const desde = ruta.startsWith("/app-clientes") || ruta.startsWith("/tecnico")
-    ? "?desde=clientes"
-    : ruta.startsWith("/viajes-buceos")
-      ? "?desde=viajes"
-      : ruta.startsWith("/control-estudiantes")
-        ? "?desde=estudiantes"
-        : "";
   const fecha = fechaCorta(process.env.NEXT_PUBLIC_VERSION_FECHA || "");
   return (
     <div className="pie-version">
       Versión {version}
-      {fecha ? ` · ${fecha}` : ""} · <Link href={`/changelog${desde}`}>Ver los cambios</Link>
+      {/* V120 (maqueta V124, "4": "quita ese botón de ver los cambios"). */}
+      {fecha ? ` · ${fecha}` : ""}
     </div>
   );
 }

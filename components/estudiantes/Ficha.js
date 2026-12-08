@@ -229,7 +229,8 @@ export function Ficha({ db, p, yo, ops, ir, avisar, id }) {
   function guardarPago() {
     const monto = Number(String(pago.monto).replace(/[^\d.]/g, ""));
     if (!monto) return avisar("Escribe cuánto pagó.");
-    const pg = { id: nuevoId(), fecha: pago.fecha || hoyISO(), monto, forma: pago.forma, nota: pago.nota || "", por: yo.corto, conciliado: false };
+    // V120 (maqueta V124, "17"): cada pago lleva su No. de factura.
+    const pg = { id: nuevoId(), fecha: pago.fecha || hoyISO(), monto, forma: pago.forma, factura: String(pago.factura || "").trim(), nota: pago.nota || "", por: yo.corto, conciliado: false };
     const pagos = [...(est.pagos || []), pg];
     const nuevoDebe = est.precio == null ? null : Math.max(0, Number(est.precio) - pagos.reduce((a, x) => a + Number(x.monto || 0), 0));
     cambiar({ pagos }, `Pago de ${rd(monto)} (${pg.forma})`, null, nuevoDebe == null ? rd(monto) : `Debe ${rd(nuevoDebe)}`);
@@ -518,6 +519,7 @@ export function Ficha({ db, p, yo, ops, ir, avisar, id }) {
           <div key={x.id} className="ce-dato">
             <span>
               {fechaCorta(x.fecha)} · {x.forma}
+              {x.factura ? ` · Factura ${x.factura}` : ""}
               {x.nota ? ` · ${x.nota}` : ""} · {x.por}
             </span>
             <span style={{ display: "flex", gap: 6, alignItems: "center" }}>
@@ -574,6 +576,10 @@ export function Ficha({ db, p, yo, ops, ir, avisar, id }) {
                 </select>
               </label>
               <label>
+                No. de factura (opcional)
+                <input value={pago.factura || ""} onChange={(e) => setPago({ ...pago, factura: e.target.value })} placeholder="Ej. B01000012" />
+              </label>
+              <label>
                 Nota (opcional)
                 <input value={pago.nota} onChange={(e) => setPago({ ...pago, nota: e.target.value })} placeholder="Ej. abono, facturado a nombre de…" />
               </label>
@@ -588,11 +594,12 @@ export function Ficha({ db, p, yo, ops, ir, avisar, id }) {
             </div>
           ) : (
             <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 8 }}>
-              <button className="btn btn-primary vj-btn" onClick={() => setPago({ monto: "", fecha: hoyISO(), forma: "Transferencia", nota: "" })}>
+              <button className="btn btn-primary vj-btn" onClick={() => setPago({ monto: "", fecha: hoyISO(), forma: "Transferencia", factura: "", nota: "" })}>
                 + Registrar pago
               </button>
-              {/* V64 ("282"): en vez de "Subir comprobante", el No. de factura. */}
-              <CampoFacturaEst est={est} cambiar={cambiar} puede={p.pagos || p.estudiantes} />
+              {/* V64 ("282"): el No. de factura. V120 (maqueta V124, "17"): ahora va dentro de
+                  "Registrar pago"; aquí solo sale el que ya tenía el estudiante, para verlo o cambiarlo. */}
+              {est.factura && <CampoFacturaEst est={est} cambiar={cambiar} puede={p.pagos || p.estudiantes} />}
               {/* V90 (maqueta v91, "5"): botón de ADM Cloud sin funcionar, solo para ver cómo quedará. */}
               {yo?.esTitular && (
                 <button type="button" className="btn secondary vj-mini" disabled title="Próximamente: facturar en ADM Cloud" style={{ opacity: 0.55, cursor: "not-allowed" }}>

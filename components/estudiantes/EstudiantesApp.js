@@ -528,14 +528,20 @@ export default function EstudiantesApp({ p, yo, personas }) {
       window.open(data.signedUrl, "_blank", "noopener");
     },
     // V119 (maqueta V123, "295"): el manual (PDF) de un curso del Catálogo.
+    // V120 ("15": no subía y no decía nada): devuelve { ruta } o { error } para
+    // enseñarlo ahí mismo, con el peso del archivo si es por tamaño.
     async subirManual(cursoId, archivo) {
+      const mbArchivo = (archivo.size / 1048576).toFixed(1);
+      // V120 ("15. A"): hasta 50 MB (migration_107).
+      if (archivo.size > 50 * 1048576) return { error: `El archivo pesa ${mbArchivo} MB y lo máximo son 50 MB. Achícalo (por ejemplo en ilovepdf.com › Comprimir PDF) y vuelve a subirlo.` };
       const ruta = `manuales/${cursoId}/manual-${Date.now()}.pdf`;
       const { error: e } = await supabase.storage.from("estudiantes-docs").upload(ruta, archivo, { contentType: "application/pdf" });
       if (e) {
-        avisar(`No se pudo subir: ${e.message}`);
-        return null;
+        const mb = (archivo.size / 1048576).toFixed(1);
+        const grande = /size|exceed|large|too big/i.test(e.message || "") || e.statusCode === "413";
+        return { error: grande ? `El archivo pesa ${mb} MB y es más de lo que se permite subir (falta correr migration_107.sql para subir hasta 50 MB).` : `No se pudo subir: ${e.message}` };
       }
-      return ruta;
+      return { ruta };
     },
     // V119 (maqueta V123, "295. ok"): mandar el manual. Nunca sale solo: lo
     // manda una persona con el botón. Por correo si tiene; si no, devuelve el

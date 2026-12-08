@@ -1,0 +1,138 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Maqueta V124 antes y después</title>
+<style>
+:root{color-scheme:light dark;--pg:light-dark(#e9eef2,#11181f);--pgink:light-dark(#1a2733,#e6edf2)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--pg);color:var(--pgink);overflow-x:clip}
+.maq{background:#1a2733;color:#fff;padding:12px max(16px,env(safe-area-inset-right,0px)) 12px max(16px,env(safe-area-inset-left,0px));font-size:13px;line-height:1.5}
+.wrap{max-width:1100px;margin:0 auto;padding:14px max(16px,env(safe-area-inset-right,0px)) 40px max(16px,env(safe-area-inset-left,0px))}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}
+.tab{border:1px solid #d5dee5;background:#fff;border-radius:999px;padding:8px 12px;font-size:12.5px;font-weight:700;color:#5c6b78;cursor:pointer;font-family:inherit}
+.tab.on{background:#0a3d62;color:#fff;border-color:#0a3d62}
+.sub{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}
+.chip{border:1.5px solid #cfd8de;background:#fff;border-radius:999px;padding:7px 12px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;color:#1a2733}
+.chip.on{border-color:#cd3b28;background:#fdecea;color:#8a1f12}
+.fila{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start}
+.col{display:flex;flex-direction:column;gap:6px;flex:0 0 auto;max-width:100%}
+.et{font-size:12px;font-weight:800;letter-spacing:.04em;color:#5c6b78;text-transform:uppercase}
+.et.d{color:#1f8f4e}
+.cel{width:340px;max-width:100%;background:#f4f8fb;border:1px solid #cfd8df;border-radius:22px;overflow:hidden;color:#1a2733;position:relative}
+.cab{display:grid;grid-template-columns:1fr auto 1fr;align-items:start;background:#4ebae8}
+.cab img.g{height:24px;width:auto;display:block;margin:14px 10px}
+.cab .der{display:flex;justify-content:flex-end}
+.cab .tag{background:#f6ce46;padding:7px 11px 8px 13px;border-radius:0 0 0 14px}
+.cab .tag img{height:14px;width:auto;display:block}
+.pbody{padding:12px}
+.pcard{background:#fff;border:1px solid #e3eaef;border-radius:16px;padding:14px;box-shadow:0 2px 10px rgba(10,61,98,.05);margin-bottom:10px}
+.pt{font-size:17px;font-weight:800;margin-bottom:4px}
+.ph{color:#5c6b78;font-size:13.5px;margin:2px 0 8px;line-height:1.4}
+.lab{display:block;font-size:12.5px;font-weight:700;color:#5c6b78;margin:6px 0 4px}
+.in{border:1.5px solid #cfd8de;border-radius:12px;padding:11px;font-size:15px;margin:0 0 8px;background:#fff;color:#9aa6b0}
+.in.v{color:#1a2733}
+.btn{display:block;width:100%;border:none;border-radius:12px;padding:13px;font-size:15.5px;font-weight:800;color:#fff;margin-top:8px;text-align:center}
+.oro{background:#8a6a00}.rojo{background:#cd3b28}
+.btn.sec{background:#fff;border:1.5px solid #cfd8de}
+.sec.oro-t{color:#5c4700}.sec.azul-t{color:#06324f}
+.banda{border-radius:12px;padding:10px 12px;margin-bottom:10px;font-size:13px;line-height:1.4}
+.banda b{display:block;font-size:15px}
+.az{background:#e6f6fd;border:1px solid #a9def5;color:#1b7fae}.az b{color:#06324f}
+.am{background:#fdf3cf;color:#5c4700}.am b{color:#2b2200}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:#eef2f5;border-radius:12px;padding:4px;margin-bottom:8px}
+.seg span{text-align:center;padding:8px;font-weight:800;font-size:13.5px;color:#5c6b78;border-radius:9px}.seg span.on{background:#fff}
+.menor{border:1.5px dashed #cfd8de;border-radius:14px;padding:12px;margin-top:10px;background:#f8fafb;font-weight:700;font-size:14px}
+.prog{display:flex;gap:4px;margin:0 0 10px}.prog i{flex:1;height:5px;border-radius:3px;background:#e3eaef}
+.badge{font-size:11px;font-weight:800;border-radius:999px;padding:2px 8px;margin-left:6px;vertical-align:2px}
+.itin{border-radius:12px;padding:5px 11px;font-size:13px}
+.itin div{display:flex;justify-content:space-between;padding:5px 0}
+.itin.am{background:#fdf3cf}.itin.am div{border-bottom:1px dashed #ecd88f}.itin.am b{color:#2b2200}
+.itin.az{background:#e6f6fd;border:1px solid #a9def5}.itin.az div{border-bottom:1px dashed #a9def5;color:#06324f}.itin div:last-child{border:0}
+.sujeto{font-size:12px;color:#5c6b78;margin:6px 2px 0}
+.nx{border-radius:12px;padding:10px 12px;margin-top:10px;display:flex;gap:10px;align-items:flex-start;font-size:13.5px;position:relative}
+.nx.am{background:#fdf3cf}.nx.az{background:#e6f6fd;border:1px solid #a9def5}.nx.vd{background:#e8f6ee;border:1px solid #bfe3cc}.nx.vd small{color:#1f8f4e}.nx.vd b{color:#1f6b44}.nx.vd .ibtn{border-color:#1f8f4e;color:#1f8f4e}
+.nx .ck{width:20px;height:20px;border-radius:5px;background:#3a7bf0;color:#fff;flex:0 0 auto;display:flex;align-items:center;justify-content:center;font-size:13px;margin-top:2px}
+.nx small{display:block;color:#1f6b9a;font-weight:700;font-size:12px}
+.ibtn{position:absolute;right:10px;top:10px;width:24px;height:24px;border-radius:50%;border:1.5px solid #1b7fae;color:#1b7fae;font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center;cursor:pointer;background:#fff;font-style:italic;font-family:Georgia,serif}
+.hoja{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:18px 18px 0 0;box-shadow:0 -6px 24px rgba(0,0,0,.18);padding:16px;font-size:13.5px;line-height:1.45}
+.velo{position:absolute;inset:0;background:rgba(6,34,46,.35)}
+.hoja ul{padding-left:0;list-style:none;margin:8px 0}.hoja li{display:flex;gap:8px;margin-bottom:7px}.hoja li i{color:#1f8f4e;font-style:normal;font-weight:800}
+.ok{width:52px;height:52px;border-radius:26px;background:#1f8f4e;color:#fff;display:flex;align-items:center;justify-content:center;margin:0 auto 8px;font-size:26px}
+.c{text-align:center}
+.wa{background:#1f8f4e}
+.pie{text-align:center;font-size:13px;color:#8a97a3;padding:26px 10px;background:#f7f9fb;border:1px solid #e3eaef;border-radius:12px;width:340px;max-width:100%}
+.pie a{color:#8a97a3}
+.adm{background:#fff;border:1px solid #cfd8df;border-radius:14px;padding:14px;width:420px;max-width:100%;color:#1a2733}
+.tres{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:10px}
+.tres div{background:#eef2f5;border-radius:10px;padding:10px 6px;text-align:center;font-size:12px;color:#5c6b78;font-weight:700}.tres b{display:block;font-size:15px;color:#1a2733}.tres .r b{color:#c0392b}
+.fl{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.mini{border:1.5px solid #dfe6ea;border-radius:10px;padding:8px 10px;font-size:12.5px;color:#8a97a3;background:#fff}
+.bo{background:#8a6a00;color:#fff;border-radius:10px;padding:10px 14px;font-weight:800;font-size:13.5px}
+.inp{border:1.5px solid #cfd8de;border-radius:10px;padding:8px 10px;font-size:13.5px;color:#9aa6b0;background:#fff}
+.lbl2{font-size:12.5px;font-weight:700;color:#5c6b78;margin:6px 0 3px}
+.dato{display:flex;justify-content:space-between;font-size:13px;padding:7px 0;border-bottom:1px solid #eef2f5}
+.err{color:#c0392b;font-size:12.5px;margin-top:6px}
+.nota{background:#fff8e1;border:1px solid #f1dd9a;color:#5c4700;border-radius:10px;padding:12px 14px;font-size:13.5px;line-height:1.55;flex:1 1 260px;max-width:420px}
+.nota b{font-size:14px}.nota ul{margin:6px 0 0;padding-left:18px}.nota li{margin-bottom:5px}
+.marca{outline:2px dashed #e0a800;outline-offset:2px;border-radius:8px}
+.reco{color:#1f8f4e;font-weight:800}
+</style></head><body>
+<div class="maq"><b>Maqueta V124</b> · Antes y después de cada cosa de tu lista y de tus notas. Nada está programado. Toca cada pestaña; donde hay botones de opciones, también se pueden tocar.</div>
+<div class="wrap">
+  <div class="tabs" id="tabs"></div>
+  <div class="sub" id="ops"></div>
+  <div class="fila" id="vista"></div>
+</div>
+<script>
+{
+const GUS='../logo-gus-icon.png',SNSI='../logo-snsi.png';
+const CAB='<div class="cab"><span></span><img class="g" src="'+GUS+'" alt="GUS"><span class="der"><span class="tag"><img src="'+SNSI+'" alt="SNSI"></span></span></div>';
+const cel=(b,extra)=>'<div class="cel">'+CAB+'<div class="pbody">'+b+'</div>'+(extra||'')+'</div>';
+const par=(a,d,n)=>'<div class="col"><div class="et">Antes</div>'+a+'</div><div class="col"><div class="et d">Después</div>'+d+'</div>'+(n?'<div class="nota">'+n+'</div>':'');
+const ITIN=(k)=>'<div style="font-size:11.5px;font-weight:800;color:#5c6b78;letter-spacing:.06em;margin:10px 0 6px">ITINERARIO</div><div class="itin '+k+'"><div><b>lun 11 ene</b><span>Teoría 1 · 18:00</span></div><div><b>mar 12 ene</b><span>Teoría 2 · 18:00</span></div><div><b>mié 13 ene</b><span>Teoría 3 · 18:00</span></div><div><b>jue 14 ene</b><span>Examen</span></div><div><b>vie 15 ene</b><span>Práctica piscina · 17:45</span></div><div><b>sáb 16 ene</b><span>Caleta 1 · 06:45</span></div><div><b>dom 17 ene</b><span>Caleta 2 · 06:45</span></div></div><div class="sujeto">El itinerario está sujeto a cambios.</div>';
+const CELTXT=['Para confirmar que eres tú, escribe tu celular (el que termina en 0100).','Escribe tu celular para confirmar que eres tú.','Para seguir, escribe tu celular.','Confirma tu celular para seguir.','Escribe tu celular, el que termina en 0100.'];
+const NXB=[['Más tiempo en el fondo.','Al respirar menos nitrógeno, puedes quedarte más tiempo a la misma profundidad.'],['Menos espera entre buceos.','El descanso en la superficie puede ser más corto.'],['Más buceos en un mismo día.','Ideal para viajes y fines de semana de buceo.'],['Te sirve en todas partes.','La mayoría de los centros de buceo ofrecen Nitrox.']];
+const T=[
+ {t:'Pie de versión',f:()=>par('<div class="pie">Versión V119 · 7 dic 2026 · <a href="#" onclick="return false">Ver los cambios</a></div>','<div class="pie marca">Versión V119 · 7 dic 2026</div>','<b>Tu lista, 4</b><br>Se quita "Ver los cambios". Los cambios se siguen viendo en Más › Changelog.')},
+ {t:'Interesados: botón',f:()=>{const f=(k)=>cel('<div class="pcard"><div class="pt">Registro de interesado</div><span class="lab">Nombre completo</span><div class="in v">Juan Pérez</div><span class="lab">¿Qué curso te interesa?</span><div class="in v">Open Water Diver · Buceo básico</div><span class="lab">¿Cómo te enteraste de nosotros?</span><div class="in v">Instagram</div><div class="btn '+k+(k==='rojo'?' marca':'')+'">Listo</div></div>');return par(f('oro'),f('rojo'),'<b>Nota 1</b><br>El botón con el rojo que acordamos (el del correo). Va igual en todos los botones principales de los links de interesados y de cursos.');}},
+ {t:'Cursos: inicio',f:()=>{const f=(k)=>cel('<div class="banda az">Te vas a registrar en<b>Open Water Diver</b>Empieza el lunes 11 de enero</div><div class="pcard"><div class="pt">¡Bienvenido!</div><div class="ph">Pon tu documento para empezar.</div><div class="seg"><span class="on">Cédula</span><span>Otro documento</span></div><div class="in">000-0000000-0</div><div class="btn '+k+(k==='rojo'?' marca':'')+'">Seguir</div><div class="menor">¿Vas a registrar a un menor de edad?<div class="btn sec '+(k==='rojo'?'azul-t':'oro-t')+'">Registrar a un menor de edad</div></div></div>');return par(f('oro'),f('rojo'),'<b>Nota 2</b><br>"Seguir" en rojo. Los botones blancos (como "Registrar a un menor de edad") pasan a letra azul oscuro en vez de dorada.');}},
+ {t:'Tu celular',ops:CELTXT.slice(1).map((x,i)=>[String(i+1),'Texto '+(i+1)]),def:'1',f:(o)=>{const f=(k,txt)=>cel('<div class="pcard"><div class="pt">Tu celular</div><div class="ph'+(k==='rojo'?' marca':'')+'">'+txt+'</div><div class="in v">RD +1 &nbsp;809-555-0100</div><div class="btn '+k+'">Seguir</div><div class="btn sec '+(k==='rojo'?'azul-t':'oro-t')+'">Atrás</div></div>');return par(f('oro',CELTXT[0]),f('rojo',CELTXT[+o]),'<b>Nota 3: el mensaje (Texto '+o+')</b><br>"'+CELTXT[+o]+'"<ul><li>Sin paréntesis y más simples. Los textos 1, 2 y 3 no dicen los últimos números; el 4 sí, para que sepa cuál celular poner (si tiene más de uno).</li><li>"Seguir" en rojo (aprobado).</li><li>Los números son de ejemplo.</li></ul>');}},
+ {t:'El curso',ops:[['cerrado','Normal'],['info','Tocando la "i"']],def:'cerrado',f:(o)=>{
+   const a=cel('<div class="prog"><i style="background:#8a6a00"></i><i style="background:#8a6a00"></i><i></i></div><div class="pcard"><div style="font-size:17px;font-weight:800">Open Water Diver<span class="badge" style="background:#fdf3cf;color:#5c4700">Buceo básico</span></div><div class="ph">Empieza el lunes 11 de enero</div><b style="color:#5c4700">RD$29,500</b>'+ITIN('am')+'<div class="nx am"><span class="ck">✓</span><div><b>Agregar Nitrox (+RD$7,200)</b><small>Una clase extra de teoría en un día que acordamos contigo.</small></div></div><div class="btn oro">Registrarme</div><div class="btn sec oro-t">Atrás</div></div>');
+   const hoja=o==='info'?'<div class="velo" id="veloH"></div><div class="hoja"><b style="font-size:16px">Nitrox</b><div style="color:#5c6b78;margin-top:4px">Es aire enriquecido: lleva más oxígeno y menos nitrógeno que el aire normal.</div><ul>'+NXB.map(x=>'<li><i>✓</i><span><b>'+x[0]+'</b> '+x[1]+'</span></li>').join('')+'</ul><div class="btn rojo" id="cerrarH" style="margin-top:4px;cursor:pointer">Cerrar</div></div>':'';
+   const d=cel('<div class="prog"><i style="background:#4ebae8"></i><i style="background:#4ebae8"></i><i></i></div><div class="pcard"><div style="font-size:17px;font-weight:800">Open Water Diver<span class="badge" style="background:#e6f6fd;color:#1b7fae;border:1px solid #a9def5">Buceo básico</span></div><div class="ph">Empieza el lunes 11 de enero</div><b style="color:#06324f">RD$29,500</b>'+ITIN('am')+'<div class="nx vd marca"><span class="ck">✓</span><div style="padding-right:30px"><b>Agregar Nitrox (+RD$7,200)</b><small>Una clase extra de teoría en un día que acordamos contigo.</small></div><span class="ibtn" id="ibtn">i</span></div><div class="btn rojo">Registrarme</div><div class="btn sec azul-t">Atrás</div></div>',hoja);
+   return par(a,d,'<b>Nota 4</b><ul><li>Aprobado: etiqueta "Buceo básico" azul clarito, rayitas de arriba azul mar y "Registrarme" en rojo. El itinerario se queda amarillo, como estaba.</li><li>Cambio: el cuadro de "Agregar Nitrox" en verde sutil.</li><li>Una "i" en el cuadro de Nitrox: al tocarla sale abajo qué es Nitrox y sus 4 beneficios (los mismos del app Gus Dive), con "Cerrar". Tócala o usa el botón "Tocando la i".</li></ul>');}},
+ {t:'Pantalla final',ops:[['sin','Curso sin grupo de WhatsApp'],['con','Curso con grupo']],def:'sin',f:(o)=>{
+   const a=cel('<div class="pcard c"><div class="ok">✓</div><div class="pt">¡Listo, Juan!</div><div class="ph">Te registraste en <b>Open Water Diver</b>, que empieza el <b>lunes 11 de enero</b>. Te escribiremos por WhatsApp para coordinar.</div><div class="ph">También quedaste en <b>Nitrox</b>: la teoría de Nitrox la cuadras con tu instructor.</div><div style="text-align:left">'+ITIN('am')+'</div></div>');
+   const grupo=o==='con';
+   const d=cel('<div class="pcard c"><div class="ok">✓</div><div class="pt">¡Listo, Juan!</div><div class="ph marca">Te registraste en <b>Open Water Diver</b>, que empieza el <b>lunes 11 de enero</b>.'+(grupo?' Entra a nuestro grupo de WhatsApp para estar al tanto de todo.':'')+'</div>'+(grupo?'<div class="btn wa">Entrar al grupo de WhatsApp del curso</div>':'')+'<div class="ph marca" style="margin-top:8px">También quedaste en <b>Nitrox</b>: una clase extra de teoría en un día que acordamos contigo.</div><div style="text-align:left">'+ITIN('am')+'</div></div>');
+   return par(a,d,'<b>Nota 5</b><ul><li>Se quita "Te escribiremos por WhatsApp para coordinar."</li><li>Nitrox con el mismo texto de la pantalla anterior: "una clase extra de teoría en un día que acordamos contigo."</li><li>El itinerario se queda amarillo, como estaba.</li><li>Si el curso tiene grupo, sale la frase del grupo y el botón verde (botón de arriba "Curso con grupo").</li></ul>');}},
+ {t:'Ya registrado',f:()=>{
+   const a=cel('<div class="pcard"><div class="pt">Tus datos</div><div class="ph">Revisa que estén bien.</div><span class="lab">Nombre completo</span><div class="in v">Juan Pérez</div><span class="lab">Correo</span><div class="in v">juan@ejemplo.com</div><div class="btn oro">Seguir</div></div><div style="font-size:12px;color:#5c6b78;text-align:center">…y sigue hasta el final, y al final dice "Ya te teníamos en Open Water Diver".</div>');
+   const d=cel('<div class="pcard c"><div class="ok" style="background:#2f7fd0">✓</div><div class="pt">¡Hola, Juan!</div><div class="ph marca">Ya estás registrado en <b>Open Water Diver</b>, que empieza el <b>lunes 11 de enero</b>. No hace falta que te registres otra vez.</div><div style="text-align:left">'+ITIN('am')+'</div></div>');
+   return par(a,d,'<b>Nota 6: "me está dejando registrarme otra vez"</b><ul><li>Hoy, después de confirmar el celular, sigue pidiendo los datos y el curso, y solo al final avisa que ya estaba.</li><li>Después: justo al confirmar el celular, si ya está registrado en ese curso, sale esta pantalla y no deja seguir.</li><li>Si el curso tiene grupo de WhatsApp, sale también el botón verde del grupo.</li><li>Se revisa después del celular (no con la cédula sola), para que nadie pueda ver si otra persona está registrada solo poniendo su cédula.</li></ul>');}},
+ {t:'Registrar pago',f:()=>{
+   const a='<div class="adm"><b>Pago del curso</b><div class="tres" style="margin-top:8px"><div><b>RD$29,500</b>Precio</div><div><b>RD$0</b>Pagado</div><div class="r"><b>RD$29,500</b>Debe</div></div><div class="fl"><span class="bo">+ Registrar pago</span><span style="font-size:12.5px;font-weight:700;color:#5c6b78">No. de factura</span><span class="inp">Ej. B01000012</span><span class="mini">Facturar en ADM · Próximamente</span></div></div>';
+   const d='<div class="adm"><b>Pago del curso</b><div class="tres" style="margin-top:8px"><div><b>RD$29,500</b>Precio</div><div><b>RD$20,000</b>Pagado</div><div class="r"><b>RD$9,500</b>Debe</div></div><div class="dato"><span>2 dic · Transferencia · Factura B01000012</span><b>RD$20,000</b></div><div class="marca" style="margin-top:10px;padding:2px"><div class="fl" style="gap:8px"><div style="flex:1;min-width:120px"><div class="lbl2">Monto (RD$)</div><div class="inp">9,500</div></div><div style="flex:1;min-width:120px"><div class="lbl2">Fecha</div><div class="inp" style="color:#1a2733">08/12/2026</div></div></div><div class="lbl2">Forma de pago</div><div class="inp" style="color:#1a2733">Transferencia</div><div class="lbl2">No. de factura (opcional)</div><div class="inp">Ej. B01000013</div><div class="lbl2">Nota (opcional)</div><div class="inp">Ej. abono</div><div class="fl" style="margin-top:8px"><span class="bo">Guardar pago</span><span class="mini" style="color:#1a2733">Cancelar</span></div></div><div class="fl" style="margin-top:10px"><span class="mini">Facturar en ADM · Próximamente</span></div></div>';
+   return par(a,d,'<b>Tu lista, 17</b><ul><li>El No. de factura pasa adentro de "Registrar pago": cada pago lleva su propio número.</li><li>En la lista de pagos sale el número de cada uno ("Factura B01000012").</li><li>El número que ya hayan puesto antes en algún estudiante se sigue viendo.</li></ul>');}},
+ {t:'Manual: tamaño',ops:[['a','A. Subir hasta 50 MB'],['b','B. O pegar un link'],['c','C. Achicar el PDF']],def:'a',f:(o)=>{
+   const a='<div class="adm"><div class="lbl2" style="font-size:13px">Manual del curso (PDF)</div><span class="mini" style="color:#1a2733">Subiendo…</span><div style="font-size:12px;color:#5c6b78;margin-top:8px">…y después vuelve a "Subir el manual (PDF)" sin decir nada (el máximo hoy es 10 MB).</div></div>';
+   let d,n;
+   if(o==='a'){d='<div class="adm"><div class="lbl2" style="font-size:13px">Manual del curso (PDF)</div><div class="dato"><span>Manual OWD español.pdf</span><span style="color:#1b7fae;font-weight:800">Ver · Cambiar · Quitar</span></div><div class="err">Si pesa más de 50 MB: "El archivo pesa 64 MB y es más de lo que se permite subir."</div></div>';n='<b>A. Subir el máximo a 50 MB</b><ul><li>Una línea de SQL que corres tú en Supabase.</li><li>En el plan gratis de Supabase, 50 MB es lo máximo por archivo (en el pagado se puede más).</li><li>Ya programé que, si no sube, diga por qué ahí mismo.</li><li>Cada manual se guarda una sola vez por curso, así que casi no ocupa espacio.</li></ul>';}
+   if(o==='b'){d='<div class="adm"><div class="lbl2" style="font-size:13px">Manual del curso</div><div class="fl"><span class="bo">Subir PDF</span><span style="font-size:12.5px;color:#5c6b78">o</span></div><div class="lbl2">Pegar el link del manual (Google Drive)</div><div class="inp" style="color:#1a2733">https://drive.google.com/file/d/…</div><div style="font-size:12px;color:#5c6b78;margin-top:6px">Con el link no hay límite de tamaño. El correo lleva ese link.</div></div>';n='<b>B. O pegar un link de Google Drive</b><ul><li>Para manuales muy grandes: se sube a Drive (compartido "cualquiera con el link") y se pega aquí.</li><li>Sin límite de tamaño.</li><li>Ojo: cualquiera que tenga ese link lo puede abrir, aunque no haya pagado. Con el PDF subido al app, el link vence a los 7 días.</li></ul>';}
+   if(o==='c'){d='<div class="adm"><div class="lbl2" style="font-size:13px">Antes de subirlo</div><div style="font-size:13.5px;line-height:1.5">Achicar el PDF en una página como <b>ilovepdf.com › Comprimir PDF</b> (o en la Mac: Vista Previa › Archivo › Exportar › Filtro de cuarzo "Reducir tamaño").<br><br>Un manual de 80 MB suele quedar en 10–20 MB.</div></div>';n='<b>C. Achicar el PDF</b><ul><li>No hay que cambiar nada en el app si el PDF queda en menos de 10 MB.</li><li>Se puede hacer junto con la A.</li></ul>';}
+   return par(a,d,n+'<br><span class="reco">Te recomiendo la A</span> (y la C si el tuyo pesa más de 50 MB). ¿Cuánto pesa tu manual?');}}
+];
+let t=0,o={};
+function pinta(){
+  document.getElementById('tabs').innerHTML=T.map((x,i)=>'<button class="tab'+(i===t?' on':'')+'" data-i="'+i+'">'+(i+1)+'. '+x.t+'</button>').join('');
+  document.querySelectorAll('#tabs .tab').forEach(b=>b.onclick=()=>{t=+b.dataset.i;pinta();});
+  const d=T[t];const sel=o[t]||d.def;
+  document.getElementById('ops').innerHTML=(d.ops||[]).map(x=>'<button class="chip'+(x[0]===sel?' on':'')+'" data-o="'+x[0]+'">'+x[1]+'</button>').join('');
+  document.querySelectorAll('#ops .chip').forEach(b=>b.onclick=()=>{o[t]=b.dataset.o;pinta();});
+  document.getElementById('vista').innerHTML=d.f(sel);
+  const ib=document.getElementById('ibtn');if(ib)ib.onclick=()=>{o[t]=o[t]==='info'?'cerrado':'info';pinta();};
+  ['cerrarH','veloH'].forEach(id=>{const el=document.getElementById(id);if(el)el.onclick=()=>{o[t]='cerrado';pinta();};});
+}
+pinta();
+}
+</script>
+</body></html>

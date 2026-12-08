@@ -29,6 +29,8 @@ export const runtime = "nodejs";
 
 const resumen = (e) => ({
   id: e.id,
+  // V120 (maqueta V124, "26"): para saber si ya tiene el curso del link.
+  cursoId: e.cursoId || null,
   curso: e.curso,
   escuela: e.escuela,
   fechaInicio: e.fechaInicio,

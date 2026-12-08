@@ -12,6 +12,13 @@ import { useState } from "react";
 // reemplaza los <PlaceholderShot /> de abajo por <img src="/changelog/..." />.
 const ENTRADAS = [
   {
+    version: "V120",
+    fecha: "8 de diciembre, 2026",
+    titulo: "Botones rojos en los links, la \"i\" de Nitrox y no dejar registrarse dos veces",
+    descripcion:
+      "Abajo de cada pantalla queda solo \"Versión V120 · fecha\" (sin \"Ver los cambios\"; los cambios siguen en el Changelog). En los links de interesados y de cursos, los botones principales van en el rojo del correo y los blancos con letra azul oscuro; en el curso, la etiqueta (\"Buceo básico\") va en azul clarito, las rayitas de arriba en azul mar y \"Agregar Nitrox\" en verde suave con una \"i\" que enseña qué es Nitrox y sus beneficios. El itinerario se queda amarillo. Al registrarse ya no sale \"Te escribiremos por WhatsApp para coordinar\", y el Nitrox dice \"una clase extra de teoría en un día que acordamos contigo\". Si alguien que ya está registrado en ese curso vuelve a abrir el link, al confirmar su celular le sale \"Ya estás registrado en…\" y no deja registrarse otra vez. En la ficha del estudiante, el No. de factura va dentro de \"Registrar pago\" (cada pago con el suyo). En el link de cursos, el paso del celular dice \"Escribe tu celular, el que termina en…\". El manual del curso puede pesar hasta 50 MB (antes 10 MB) y, si no se puede subir, dice por qué. Necesita SQL: migration_107.sql.",
+  },
+  {
     version: "V119",
     fecha: "7 de diciembre, 2026",
     titulo: "La versión del app abajo de cada pantalla, pantallas que se actualizan solas y cambios en el link de interesados",

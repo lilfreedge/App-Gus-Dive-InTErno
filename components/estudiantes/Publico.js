@@ -232,6 +232,49 @@ function extraDe(cursos, c) {
   const par = PAREJAS.find(([a]) => a.test(String(c.nombre || "").trim()));
   return par ? cursos.find((x) => par[1].test(String(x.nombre || "").trim())) || null : null;
 }
+// V120 (maqueta V124, "24": "agregar una 'i' en la parte del Nitrox y que cuando le
+// den aparezca la info sobre Nitrox, o sea sus beneficios"). Los mismos del app Gus Dive.
+const NITROX_BENEFICIOS = [
+  ["Más tiempo en el fondo.", "Al respirar menos nitrógeno, puedes quedarte más tiempo a la misma profundidad."],
+  ["Menos espera entre buceos.", "El descanso en la superficie puede ser más corto."],
+  ["Más buceos en un mismo día.", "Ideal para viajes y fines de semana de buceo."],
+  ["Te sirve en todas partes.", "La mayoría de los centros de buceo ofrecen Nitrox."],
+];
+function InfoNitrox({ cerrar }) {
+  return (
+    <div className="ce-info-fondo" onClick={cerrar}>
+      <div className="ce-info" onClick={(e) => e.stopPropagation()}>
+        <button type="button" className="ce-info-x" onClick={cerrar} aria-label="Cerrar">
+          ×
+        </button>
+        <b className="ce-info-t">Nitrox</b>
+        <div className="pb-h" style={{ margin: "2px 0 4px" }}>
+          Es aire enriquecido: lleva más oxígeno y menos nitrógeno que el aire normal.
+        </div>
+        <ul className="ce-nx-lista">
+          {NITROX_BENEFICIOS.map(([t, x]) => (
+            <li key={t}>
+              <IconCheck size={16} />
+              <span>
+                <b>{t}</b> {x}
+              </span>
+            </li>
+          ))}
+        </ul>
+        <button className="pb-btn" onClick={cerrar}>
+          Cerrar
+        </button>
+      </div>
+    </div>
+  );
+}
+function BotonInfoNitrox({ abrir }) {
+  return (
+    <button type="button" className="ce-nx-i" aria-label="Qué es Nitrox" onClick={(e) => (e.preventDefault(), e.stopPropagation(), abrir())}>
+      i
+    </button>
+  );
+}
 function InfoCurso({ c, cerrar, escoger }) {
   const i = c.info || {};
   const filas = [
@@ -324,6 +367,7 @@ export default function EstudiantePublico({ cursos, tienda, conFechas = false, f
   // V119 (maqueta V123, "290"): con el app Gus Dive apagada no sale "¿Qué
   // quieres hacer?" (ni Mis documentos): va directo a registrarse en un curso.
   const appActiva = useAppGusActiva();
+  const [infoNx, setInfoNx] = useState(false); // V120: la "i" de Nitrox
   const [tipoDoc, setTipoDoc] = useState("cedula");
   const [avisoDni, setAvisoDni] = useState(false);
   const [adelanto, setAdelanto] = useState(false); // V61: subió documentos desde la lista de espera
@@ -390,6 +434,32 @@ export default function EstudiantePublico({ cursos, tienda, conFechas = false, f
       setBuzo(r.encontrado ? r : null);
       ir(menor ? "tutor" : r.encontrado ? (appActiva === false ? "cel" : "hola") : "datos");
     });
+  // V120 (maqueta V124, "26": "me está dejando registrarme otra vez y no debe de
+  // ser"): con el link de un curso, al confirmar el celular se revisa si ya
+  // tiene ese curso abierto; si lo tiene, se le dice ahí mismo y no sigue. Se
+  // revisa después del celular (no con la cédula sola), para no enseñar si otra
+  // persona está registrada.
+  const seguirCel = () => {
+    if (paso === "cel-estado") return verEstado();
+    if (menor || !fijoCurso || !buzo?.tieneCel) return ir("datos");
+    return correr(async () => {
+      // Si no se puede revisar (p. ej. el celular no coincide), sigue igual que antes.
+      const r = await api({ accion: "estado", tipoDoc, doc, cel }).catch(() => null);
+      if (!r) return ir("datos");
+      const e = (r.estudios || []).find((x) => x.cursoId === fijoCurso.id && !["entregada", "avisado", "cancelado"].includes(x.estado));
+      if (!e) return ir("datos");
+      setRes({
+        ya: true,
+        temprano: true,
+        primer: r.primer || buzo.primer,
+        curso: e.curso,
+        fecha: e.fechaInicio || null,
+        grupo: e.grupo || "",
+        itinerario: (e.dias || []).filter((d) => d.fecha || d.cuadrar).map((d) => ({ fecha: d.fecha, t: d.texto, hora: d.hora, cuadrar: d.cuadrar })),
+      });
+      ir("listo");
+    });
+  };
   const verEstado = (p) =>
     correr(async () => {
       const q = p || { tipoDoc, doc, cel };
@@ -606,7 +676,7 @@ export default function EstudiantePublico({ cursos, tienda, conFechas = false, f
                 {buzo.tieneCel ? ` · celular que termina en ${String(buzo.cel).slice(-4)}` : ""}
               </div>
             )}
-                <div className="pb-h">{buzo.tieneCel ? `Para confirmar que eres tú, escribe tu celular (el que termina en ${String(buzo.cel).slice(-4)}).` : "Escribe tu celular. Por ahí te escribimos."}</div>
+                <div className="pb-h">{buzo.tieneCel ? `Escribe tu celular, el que termina en ${String(buzo.cel).slice(-4)}.` : "Escribe tu celular. Por ahí te escribimos."}</div>
               </>
             ) : (
               <>
@@ -696,15 +766,16 @@ export default function EstudiantePublico({ cursos, tienda, conFechas = false, f
         {(paso === "cel" || paso === "cel-estado") && (
           <div className="pb-card">
             <div className="pb-t">Tu celular</div>
-            <div className="pb-h">{buzo?.tieneCel ? `Para confirmar que eres tú, escribe tu celular (el que termina en ${String(buzo.cel).slice(-4)}).` : "Escribe tu celular. Por ahí te escribimos."}</div>
+            {/* V120 (maqueta V124, "23. 4"): sin paréntesis. */}
+            <div className="pb-h">{buzo?.tieneCel ? `Escribe tu celular, el que termina en ${String(buzo.cel).slice(-4)}.` : "Escribe tu celular. Por ahí te escribimos."}</div>
             <CampoCel
               className="pb-input"
               value={cel}
               onChange={setCel}
-              onKeyDown={(e) => e.key === "Enter" && !cargando && celValido(cel) && (paso === "cel-estado" ? verEstado() : ir("datos"))}
+              onKeyDown={(e) => e.key === "Enter" && !cargando && celValido(cel) && seguirCel()}
             />
             {error && <div className="pb-error">{error}</div>}
-            <button className="pb-btn" disabled={cargando || !celValido(cel)} onClick={() => (paso === "cel-estado" ? verEstado() : ir("datos"))}>
+            <button className="pb-btn" disabled={cargando || !celValido(cel)} onClick={seguirCel}>
               {cargando ? "Un momento…" : "Seguir"}
             </button>
             <button className="pb-btn sec" onClick={() => ir(appActiva === false ? "doc" : "hola")}>
@@ -863,13 +934,14 @@ export default function EstudiantePublico({ cursos, tienda, conFechas = false, f
                             })}
                           </div>
                           {extra && (
-                            <label className="ce-op-extra ce-bc-extra">
+                            <label className={`ce-op-extra ce-bc-extra${esNitrox(extra.nombre) ? " con-i" : ""}`}>
                               <input type="checkbox" checked={tambien[c.id] === extra.id} onChange={(e) => setTambien({ ...tambien, [c.id]: e.target.checked ? extra.id : null })} />
                               <span>
                                 Agregar {extra.nombre}
                                 {extra.precio != null ? ` (+${rd(extra.precio)})` : ""}
                                 {esOwd(c.nombre) && esNitrox(extra.nombre) && <small className="ce-op-extra-sub">{TEXTO_NITROX_JUNTO}</small>}
                               </span>
+                              {esNitrox(extra.nombre) && <BotonInfoNitrox abrir={() => setInfoNx(true)} />}
                             </label>
                           )}
                           {fv && (
@@ -992,13 +1064,14 @@ export default function EstudiantePublico({ cursos, tienda, conFechas = false, f
                   <Semana inicio={fijoFecha.inicio} semana={fijoCurso.semana} itinerario={fijoFecha.itinerario} plantilla={fijoCurso.info?.itinerario} />
                 </div>
                 {fijoExtra && (
-                  <label className="ce-op-extra ce-fijo-extra">
+                  <label className={`ce-op-extra ce-fijo-extra${esNitrox(fijoExtra.nombre) ? " con-i" : ""}`}>
                     <input type="checkbox" checked={tambien[fijoCurso.id] === fijoExtra.id} onChange={(e) => setTambien({ ...tambien, [fijoCurso.id]: e.target.checked ? fijoExtra.id : null })} />
                     <span>
                       Agregar {fijoExtra.nombre}
                       {fijoExtra.precio != null ? ` (+${rd(fijoExtra.precio)})` : ""}
                       {esOwd(fijoCurso.nombre) && esNitrox(fijoExtra.nombre) && <small className="ce-op-extra-sub">{TEXTO_NITROX_JUNTO}</small>}
                     </span>
+                    {esNitrox(fijoExtra.nombre) && <BotonInfoNitrox abrir={() => setInfoNx(true)} />}
                   </label>
                 )}
               </>
@@ -1121,10 +1194,10 @@ export default function EstudiantePublico({ cursos, tienda, conFechas = false, f
 
         {paso === "listo" && res && (
           <div className={`pb-card${res.espera && !res.ya ? " ce-fin-espera" : ""}`} style={{ textAlign: "center" }}>
-            <div className="pb-ok">
+            <div className={`pb-ok${res.temprano ? " ce-ya-ok" : ""}`}>
               <IconCheck size={res.espera && !res.ya ? 40 : 34} />
             </div>
-            <div className="pb-t">{res.menor ? `¡Listo! ${res.primer} quedó ${res.espera && !res.ya ? "anotado" : "registrado"}.` : `¡Listo, ${res.primer}!`}</div>
+            <div className="pb-t">{res.menor ? `¡Listo! ${res.primer} quedó ${res.espera && !res.ya ? "anotado" : "registrado"}.` : res.temprano ? `¡Hola, ${res.primer}!` : `¡Listo, ${res.primer}!`}</div>
             {/* V66 ("303. B", maqueta V65): la de lista de espera es sencilla y
                 grande: el visto, "¡Listo, Juanito!" y una frase. */}
             {/* V54: sin lo del pago ni lo de la certificación (nota 1-nov: "porque
@@ -1142,15 +1215,18 @@ export default function EstudiantePublico({ cursos, tienda, conFechas = false, f
                 )
               ) : (
                 <>
-                  {res.menor ? (res.ya ? `Ya teníamos a ${res.primer} en ` : `Registraste a ${res.primer} en `) : res.ya ? "Ya te teníamos en " : "Te registraste en "}
+                  {res.menor ? (res.ya ? `Ya teníamos a ${res.primer} en ` : `Registraste a ${res.primer} en `) : res.temprano ? "Ya estás registrado en " : res.ya ? "Ya te teníamos en " : "Te registraste en "}
                   <b>{res.curso}</b>
                   {res.fecha ? (
                     <>
                       , que empieza el <b>{fechaLarga(res.fecha)}</b>
                     </>
                   ) : null}
-                  {". "}
-                  {res.grupo ? "Entra a nuestro grupo de WhatsApp para estar al tanto de todo." : "Te escribiremos por WhatsApp para coordinar."}
+                  {"."}
+                  {/* V120 (maqueta V124, "25"): sin "Te escribiremos por WhatsApp para coordinar."
+                      "26": si ya estaba registrado, se le dice al confirmar el celular. */}
+                  {res.temprano ? " No hace falta que te registres otra vez." : ""}
+                  {res.grupo ? " Entra a nuestro grupo de WhatsApp para estar al tanto de todo." : ""}
                 </>
               )}
             </div>
@@ -1167,11 +1243,12 @@ export default function EstudiantePublico({ cursos, tienda, conFechas = false, f
                 {/* V107 (maqueta V111, "A"): el otro curso (p. ej. Oxygen Provider con BLS)
                     ya no se menciona aquí; sigue quedando anotado. */}
                 <>
-                  También quedaste en <b>{res.tambien}</b>: la teoría de {res.tambien} la cuadras con tu instructor.
+                  {/* V120 (maqueta V124, "25"): con el mismo texto de la pantalla del curso. */}
+                  También quedaste en <b>{res.tambien}</b>: una clase extra de teoría en un día que acordamos contigo.
                 </>
               </div>
             )}
-            {res.fecha && res.semana && (
+            {res.fecha && (res.semana || res.itinerario?.length > 0) && (
               <div style={{ textAlign: "left" }}>
                 <Semana inicio={res.fecha} semana={res.semana} itinerario={res.itinerario} />
               </div>
@@ -1199,6 +1276,7 @@ export default function EstudiantePublico({ cursos, tienda, conFechas = false, f
           </div>
         )}
 
+        {infoNx && <InfoNitrox cerrar={() => setInfoNx(false)} />}
         {paso === "estado" && estado && <MisDocumentos estado={estado} setEstado={setEstado} id={id} tipoDoc={tipoDoc} doc={doc} cel={cel} setCel={setCel} tienda={tienda} wa={wa} ir={ir} />}
         {/* V81 (maqueta V81/V82): la tarjeta para instalar App Gus. */}
         {((paso === "listo" && res) || (paso === "estado" && estado)) && <VolverInicio />}
