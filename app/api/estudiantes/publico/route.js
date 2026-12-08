@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { limpiarDeclaracion } from "@/lib/estudiantes/declaracion";
 import { limpiarTallas } from "@/lib/tallas";
 import { createServiceClient } from "@/lib/supabase/service";
 import { buzoAFila, filaABuzo, nuevoId } from "@/lib/viajes/datos";
@@ -378,6 +379,9 @@ export async function POST(request) {
     estado: espera ? "espera" : "curso",
     via: "link",
   };
+  // V121 (maqueta V126, "3"): la declaración aceptada y el cuestionario de salud.
+  const declaracion = limpiarDeclaracion(body.declaracion);
+  if (declaracion) fila.etapas = { declaracion };
   const { error: eEst } = await s.from("est_estudiantes").insert(fila);
   if (eEst) return NextResponse.json({ error: "No se pudo registrar el curso. Intenta de nuevo." }, { status: 500 });
   // Se resuelve el interesado reconocido (ver arriba, acción "interesado");
@@ -402,7 +406,7 @@ export async function POST(request) {
         if (buzo.foto && pasosT.foto === "pendiente") pasosT.foto = "listo";
         if (buzo.docFoto && pasosT.identificacion === "pendiente") pasosT.identificacion = "listo";
         const junto = !!fecha && esOwd(curso.nombre) && esNitrox(t.nombre);
-        const filaT = { id: nuevoId(), buzo_id: buzo.id, curso_id: t.id, curso: t.nombre, escuela: t.escuelas?.[0] || null, fecha_inicio: junto ? fecha.inicio : null, pasos: pasosT, examen: t.llevaExamen ? "pendiente" : "na", precio: t.precio, estado: junto ? "curso" : "espera", via: "link" };
+        const filaT = { id: nuevoId(), buzo_id: buzo.id, curso_id: t.id, curso: t.nombre, escuela: t.escuelas?.[0] || null, fecha_inicio: junto ? fecha.inicio : null, pasos: pasosT, examen: t.llevaExamen ? "pendiente" : "na", precio: t.precio, estado: junto ? "curso" : "espera", via: "link" , ...(declaracion ? { etapas: { declaracion } } : {}) };
         const { error: eT } = await s.from("est_estudiantes").insert(filaT);
         if (!eT) {
           tambienNombre = t.nombre;

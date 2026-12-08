@@ -12,6 +12,13 @@ import { useState } from "react";
 // reemplaza los <PlaceholderShot /> de abajo por <img src="/changelog/..." />.
 const ENTRADAS = [
   {
+    version: "V121",
+    fecha: "8 de diciembre, 2026",
+    titulo: "Leer y aceptar la declaración al registrarse, el cuestionario de salud y la copia sola en el Drive",
+    descripcion:
+      "En el link de cursos, después de escoger el curso salen dos pasos nuevos. \"Antes de seguir\": lo importante de la declaración en 4 puntos, \"Leer la declaración completa\" (riesgos, salud, normas, responsabilidad y menores) y \"Leí y acepto la declaración de riesgos y responsabilidad\" (si es un menor, acepta el padre o tutor en su nombre); sin marcarlo no deja seguir. \"Tu salud\": \"Marca lo que te aplique.\" con la lista del récord de SNSI, la parte \"Importante para respirar aire comprimido\" y \"Otro problema médico\" (escribe cuál); aparte, \"Estoy en buena forma física para bucear.\"; y \"Declaro que lo que marqué es verdad.\" (obligatorio). En la ficha del estudiante sale la tarjeta \"Declaración y salud\" con la fecha en que aceptó y lo que marcó; si marcó algo, o no marcó lo de la buena forma física, dice \"Pedir certificado médico antes de entrar al agua\" con el botón \"Certificado recibido\". La ficha también cambió arriba: una sola línea con el curso y la fecha y el botón \"Cambiar\" (para cambiar el curso, la fecha o el instructor); ya no salen la tarjeta \"Datos del curso\" ni \"Seguimiento de contacto\" (lo anotado sigue en la bitácora). En \"2. Pendiente procesar\" ya no están \"Lo recibí\" ni \"Lo subí al Drive\": queda el No. de certificación, y abajo la línea \"Copia en el Drive\" (al día, con \"Abrir carpeta\"). Esa copia la hace el app sola, sin botón: cada vez que el estudiante se registra o sube algo (foto, cédula, firma, comprobante), y cuando alguien del equipo lo sube en la ficha, pone sus documentos en el Drive › Estudiantes, en su carpeta \"NOMBRE (AAAA-MM-DD)\", con la declaración y el cuestionario en PDF. Si un archivo cambia, el viejo no se borra: queda como \"(antes fecha)\". Para que funcione hay que poner el script en el Gmail de la tienda y dos datos en Vercel (los pasos están en el chat). Necesita SQL: migration_108.sql (o todo_v121_una_sola_vez.sql, que trae también la 107).",
+  },
+  {
     version: "V120",
     fecha: "8 de diciembre, 2026",
     titulo: "Botones rojos en los links, la \"i\" de Nitrox y no dejar registrarse dos veces",

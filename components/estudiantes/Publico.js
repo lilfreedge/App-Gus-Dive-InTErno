@@ -8,11 +8,12 @@ import FechaNacimiento from "@/components/FechaNacimiento";
 import { numeroWhatsApp } from "@/lib/whatsapp-tecnico";
 import { CampoCel } from "@/components/viajes/Piezas";
 import { IconCheck, IconLock, IconCamera } from "@/components/icons";
-import { subirArchivo } from "@/lib/estudiantes/subir";
+import { subirArchivo, avisarDrive } from "@/lib/estudiantes/subir";
 import { leerPersona, guardarPersona } from "@/lib/app-gus";
 import InstalarApp, { VolverInicio, useAppGusActiva } from "@/components/InstalarApp";
 import { fechaCortaItinerario, horaBonita, itinerarioDeCatalogo } from "@/lib/estudiantes/itinerario";
 import { esOwd, esNitrox } from "@/lib/estudiantes/junto";
+import { DECLARACION_RESUMEN, DECLARACION_COMPLETA, SALUD_LISTA, SALUD_AIRE, SALUD_OTRO } from "@/lib/estudiantes/declaracion";
 
 // Control Estudiantes -- el link de registro del estudiante (público, sin
 // cuenta). Reemplaza el formulario de Google. Opción D de la maqueta:
@@ -196,7 +197,8 @@ export function Privacidad() {
   );
 }
 
-const PROGRESO = ["datos", "curso", "docs"];
+// V121: "declara" y "salud" (leer y aceptar, maqueta V126 "3") entre el curso y los documentos.
+const PROGRESO = ["datos", "curso", "declara", "salud", "docs"];
 
 // V59: las nacionalidades más comunes de quienes vienen a la tienda.
 export const NACIONALIDADES = ["Estados Unidos", "España", "Venezuela", "Haití", "Colombia", "Puerto Rico", "Canadá", "Italia", "Francia", "Alemania", "Argentina", "Cuba", "México", "Reino Unido", "Otra"];
@@ -368,6 +370,14 @@ export default function EstudiantePublico({ cursos, tienda, conFechas = false, f
   // quieres hacer?" (ni Mis documentos): va directo a registrarse en un curso.
   const appActiva = useAppGusActiva();
   const [infoNx, setInfoNx] = useState(false); // V120: la "i" de Nitrox
+  // V121: leer y aceptar (declaración) y el cuestionario de salud.
+  const [pendiente, setPendiente] = useState(null);
+  const [acepta, setAcepta] = useState(false);
+  const [verDecl, setVerDecl] = useState(false);
+  const [salud, setSalud] = useState([]);
+  const [saludOtro, setSaludOtro] = useState("");
+  const [forma, setForma] = useState(false);
+  const [verdad, setVerdad] = useState(false);
   const [tipoDoc, setTipoDoc] = useState("cedula");
   const [avisoDni, setAvisoDni] = useState(false);
   const [adelanto, setAdelanto] = useState(false); // V61: subió documentos desde la lista de espera
@@ -510,7 +520,14 @@ export default function EstudiantePublico({ cursos, tienda, conFechas = false, f
       setCursoSel(curso.id);
       ir("espera");
     });
-  const registrar = (extra = {}) =>
+  // V121 (maqueta V126, "3. ok": "necesito que los estudiantes lean eso"): antes
+  // de registrar, la declaración y el cuestionario de salud. "Registrarme"
+  // guarda a qué curso iba y pasa a "declara"; al terminar "salud" se registra.
+  const registrar = (extra = {}) => {
+    setPendiente(extra);
+    ir("declara");
+  };
+  const registrarYa = (extra = {}) =>
     correr(async () => {
       // V59: el contacto de emergencia se guarda como "Nombre · 809-000-0000".
       const emergencia = [String(d.emergenciaNombre || "").trim(), String(d.emergenciaCel || "").trim()].filter(Boolean).join(" · ") || d.emergencia;
@@ -519,6 +536,8 @@ export default function EstudiantePublico({ cursos, tienda, conFechas = false, f
         ? await api({ accion: "registrar", tipoDoc, doc, cel, tutorNombre, menor: m, datos: {}, buceos, cursoId: extra.cursoId || cursoId, fechaInicio, tambien: tambien[extra.cursoId || cursoId] || null, ...extra })
         : await api({ accion: "registrar", tipoDoc, doc, cel, datos: { ...d, emergencia, ...(nac ? { nacionalidad: nac } : {}) }, buceos, cursoId: extra.cursoId || cursoId, fechaInicio, tambien: tambien[extra.cursoId || cursoId] || null, interesadoId: interesado?.interesadoId || (pre ? marcaInteresado : null), ...extra });
       setRes(r);
+      // V121: la declaración (y lo que ya tenga) va al Drive.
+      if (!r.ya) avisarDrive(r.menor ? { buzoId: r.buzoId, token: r.token } : { tipoDoc, doc, cel });
       if (!menor) guardarPersona({ tipoDoc, doc, cel, primer: primerNombre(d.nombre) || buzo?.primer || "" });
       // V61 ("201"): si queda en lista de espera, va directo a "¡Listo!"; los
       // documentos son opcionales ("¿Quieres adelantar?").
@@ -1189,6 +1208,98 @@ export default function EstudiantePublico({ cursos, tienda, conFechas = false, f
                 </>
               );
             })()}
+          </div>
+        )}
+
+        {/* V121 (maqueta V126, "3"): paso 1, la declaración. */}
+        {paso === "declara" && (
+          <div className="pb-card">
+            <div className="pb-t">Antes de seguir</div>
+            <div className="pb-h">Lee y acepta la declaración del curso.</div>
+            <div className="ce-decl-resumen">
+              <b>Lo importante:</b>
+              <ul>
+                {DECLARACION_RESUMEN.map((t) => (
+                  <li key={t}>{t}</li>
+                ))}
+              </ul>
+              <button type="button" className="pb-link" style={{ margin: "4px 0 0" }} onClick={() => setVerDecl(true)}>
+                Leer la declaración completa ›
+              </button>
+            </div>
+            <label className="ce-decl-ck">
+              <input type="checkbox" checked={acepta} onChange={(e) => setAcepta(e.target.checked)} />
+              <span>{menor ? `Leí y acepto la declaración en nombre de ${primerNombre(m.nombre) || "mi representado"}.` : "Leí y acepto la declaración de riesgos y responsabilidad."}</span>
+            </label>
+            <button className="pb-btn" disabled={!acepta} onClick={() => ir("salud")}>
+              Seguir
+            </button>
+            <button className="pb-btn sec" onClick={() => ir("curso")}>
+              Atrás
+            </button>
+          </div>
+        )}
+        {verDecl && (
+          <div className="ce-info-fondo" onClick={() => setVerDecl(false)}>
+            <div className="ce-info" onClick={(e) => e.stopPropagation()}>
+              <button type="button" className="ce-info-x" onClick={() => setVerDecl(false)} aria-label="Cerrar">
+                ×
+              </button>
+              <b className="ce-info-t">Declaración del curso</b>
+              {DECLARACION_COMPLETA.map(([t, x]) => (
+                <div key={t} className="ce-decl-sec">
+                  <b>{t}</b>
+                  <p>{x}</p>
+                </div>
+              ))}
+              <button className="pb-btn" onClick={() => setVerDecl(false)}>
+                Cerrar
+              </button>
+            </div>
+          </div>
+        )}
+        {/* V121 (maqueta V126, "3": "Marca lo que te aplique"): paso 2, la salud. */}
+        {paso === "salud" && (
+          <div className="pb-card">
+            <div className="pb-t">Tu salud</div>
+            <div className="pb-h">{menor ? `Marca lo que le aplique a ${primerNombre(m.nombre) || "tu representado"}.` : "Marca lo que te aplique."}</div>
+            <div className="ce-salud">
+              {SALUD_LISTA.map((t) => (
+                <label key={t} className="ce-salud-ck">
+                  <input type="checkbox" checked={salud.includes(t)} onChange={(e) => setSalud((x) => (e.target.checked ? [...x, t] : x.filter((y) => y !== t)))} />
+                  <span>{t}</span>
+                </label>
+              ))}
+              <div className="ce-salud-t">Importante para respirar aire comprimido</div>
+              {[...SALUD_AIRE, SALUD_OTRO].map((t) => (
+                <label key={t} className="ce-salud-ck">
+                  <input type="checkbox" checked={salud.includes(t)} onChange={(e) => setSalud((x) => (e.target.checked ? [...x, t] : x.filter((y) => y !== t)))} />
+                  <span>{t === SALUD_OTRO ? "Otro problema médico (escribe cuál)" : t}</span>
+                </label>
+              ))}
+              {salud.includes(SALUD_OTRO) && <input className="pb-input" style={{ marginTop: 6 }} value={saludOtro} maxLength={200} onChange={(e) => setSaludOtro(e.target.value)} placeholder="¿Cuál?" />}
+            </div>
+            {/* "Estoy en buena forma física" va aparte (él: "ahora mismo parece parte de lo demás"). */}
+            <label className="ce-decl-ck ce-salud-forma">
+              <input type="checkbox" checked={forma} onChange={(e) => setForma(e.target.checked)} />
+              <span>{menor ? "Está en buena forma física para bucear." : "Estoy en buena forma física para bucear."}</span>
+            </label>
+            <label className="ce-decl-ck">
+              <input type="checkbox" checked={verdad} onChange={(e) => setVerdad(e.target.checked)} />
+              <span>Declaro que lo que marqué es verdad.</span>
+            </label>
+            <div className={salud.length > 0 ? "ce-salud-aviso" : "ce-salud-nota"}>Si marcas alguno, te vamos a pedir un certificado médico antes de entrar al agua.</div>
+            {error && <div className="pb-error">{error}</div>}
+            <button
+              className="pb-btn"
+              disabled={cargando || !verdad || (salud.includes(SALUD_OTRO) && !saludOtro.trim())}
+              onClick={() => registrarYa({ ...(pendiente || {}), declaracion: { acepta, verdad, forma, salud, otro: saludOtro, porTutor: !!menor } })}
+            >
+              {cargando ? "Un momento…" : "Seguir"}
+            </button>
+            <button className="pb-btn sec" onClick={() => ir("declara")}>
+              Atrás
+            </button>
           </div>
         )}
 

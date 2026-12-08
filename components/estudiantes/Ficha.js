@@ -40,6 +40,8 @@ import { cursoDe, buzoDe, nitroxJuntoDe, owdJuntoDe } from "./Inicio";
 import { nuevoId } from "@/lib/estudiantes/datos";
 import { TambienParaOtros, otrosParaPaso } from "./PasosGrupo";
 import FechaNacimiento from "@/components/FechaNacimiento";
+import { pideCertificado, SALUD_OTRO } from "@/lib/estudiantes/declaracion";
+import { createClient } from "@/lib/supabase/client";
 
 // V60 ("164"): los intereses abiertos de esta persona (por su ficha de buzo o
 // por el mismo documento).
@@ -151,6 +153,113 @@ function Hecho({ titulo, sello, extra, deshacer, pregunta, aviso }) {
   );
 }
 
+// V121 (maqueta V126, "4"): "Copia en el Drive: al día · Abrir carpeta". La
+// copia la hace el app sola (lib/estudiantes/drive.js); aquí solo se ve.
+function CopiaDrive({ buzoId, est, ops, ver }) {
+  const [r, setR] = useState(undefined);
+  const [otra, setOtra] = useState(false);
+  useEffect(() => {
+    let vivo = true;
+    createClient()
+      .from("est_drive")
+      .select("url, en, error")
+      .eq("buzo_id", buzoId)
+      .maybeSingle()
+      .then(({ data, error }) => vivo && setR(error ? null : data || false));
+    return () => {
+      vivo = false;
+    };
+  }, [buzoId, ver]);
+  if (r === undefined || r === null) return null; // cargando, o falta el SQL
+  const reintentar = async () => {
+    setOtra(true);
+    const x = await ops.copiaDrive(est);
+    setOtra(false);
+    if (x?.apagado) return setR({ ...r, error: "El Drive no está conectado todavía." });
+    const { data } = await createClient().from("est_drive").select("url, en, error").eq("buzo_id", buzoId).maybeSingle();
+    setR(data || false);
+  };
+  return (
+    <div className="ce-dato ce-drive">
+      <span>Copia en el Drive</span>
+      <span>
+        {!r ? (
+          "Todavía no"
+        ) : r.error ? (
+          <span className="ce-drive-mal">No se pudo copiar</span>
+        ) : (
+          <>Al día · {fechaCorta(String(r.en).slice(0, 10))}</>
+        )}
+        {r?.url && !r.error && (
+          <>
+            {" · "}
+            <a href={r.url} target="_blank" rel="noreferrer">
+              Abrir carpeta
+            </a>
+          </>
+        )}
+        {(!r || r.error) && (
+          <button type="button" className="ce-deshacer" disabled={otra} onClick={reintentar}>
+            {otra ? "Copiando…" : r ? "Reintentar" : "Copiar ahora"}
+          </button>
+        )}
+      </span>
+    </div>
+  );
+}
+
+// V121 (maqueta V126, "3"): la declaración y el cuestionario de salud del link.
+function DeclaracionSalud({ est, etapas, puede, marcar }) {
+  const dc = etapas.declaracion;
+  if (!dc) {
+    // Los que se registraron antes (o los que se anotaron desde la tienda).
+    return (
+      <div className="ce-etapa">
+        <h4>Declaración y salud</h4>
+        <div className="hint-text" style={{ margin: 0 }}>
+          {est.via === "link" ? "Se registró antes de la declaración." : "No la ha llenado: se anotó desde la tienda."}
+        </div>
+      </div>
+    );
+  }
+  const marco = dc.salud.map((s) => (s === SALUD_OTRO && dc.otro ? `Otro: ${dc.otro}` : s));
+  const pide = pideCertificado(dc);
+  return (
+    <div className="ce-etapa">
+      <h4>Declaración y salud</h4>
+      <div className="ce-dato">
+        <span>Declaración</span>
+        <span>
+          Aceptada · {fechaCorta(String(dc.en).slice(0, 10))}
+          {dc.porTutor ? " · por su tutor" : ""}
+        </span>
+      </div>
+      <div className="ce-dato">
+        <span>Cuestionario de salud</span>
+        <span>{marco.length ? `Marcó: ${marco.join(", ")}` : "No marcó nada"}</span>
+      </div>
+      <div className="ce-dato">
+        <span>En buena forma física</span>
+        <span>{dc.forma ? "Sí" : "No lo marcó"}</span>
+      </div>
+      {pide &&
+        (etapas.certMedico ? (
+          <Hecho titulo="Certificado médico recibido" sello={etapas.certMedico} />
+        ) : (
+          <>
+            <div className="ce-salud-aviso">Pedir certificado médico antes de entrar al agua.</div>
+            {puede && (
+              <button type="button" className="btn secondary vj-mini" style={{ marginTop: 8 }} onClick={marcar}>
+                Certificado recibido
+              </button>
+            )}
+          </>
+        ))}
+      {!pide && <div className="hint-text" style={{ margin: "6px 0 0" }}>Todo en orden.</div>}
+    </div>
+  );
+}
+
 export function Ficha({ db, p, yo, ops, ir, avisar, id }) {
   const est = db.estudiantes.find((x) => x.id === id);
   const b = buzoDe(db, est);
@@ -172,6 +281,7 @@ export function Ficha({ db, p, yo, ops, ir, avisar, id }) {
   const [ofrecerManual, setOfrecerManual] = useState(false);
   const [confManual, setConfManual] = useState(false);
   const [mandandoManual, setMandandoManual] = useState(false);
+  const [driveVer, setDriveVer] = useState(0); // V121: para volver a leer la copia del Drive
 
   const cambiar = (cambios, texto, antes, despues) => ops.cambiarEst(est, cambios, `${texto}: ${b.nombre}`, antes, despues);
   const etapas = est.etapas || {};
@@ -268,6 +378,8 @@ export function Ficha({ db, p, yo, ops, ir, avisar, id }) {
       await ops.cambiarBuzo(b, tipo === "foto" ? { foto: ruta } : { docFoto: ruta }, `Subió ${tipo === "foto" ? "la foto" : "la cédula"}: ${b.nombre}`);
       if (((est.pasos || {})[tipo === "foto" ? "foto" : "identificacion"] || "pendiente") === "pendiente") marcarPaso(tipo === "foto" ? "foto" : "identificacion", "listo");
     }
+    // V121: la copia en el Drive, sola (un momento después, cuando ya está guardado).
+    setTimeout(() => ops.copiaDrive(est).then(() => setDriveVer((n) => n + 1)), 1500);
   }
   function avisarWA() {
     window.open(linkWhatsApp(b.cel, mensajeCertificacion(est, b)), "_blank", "noopener");
@@ -289,10 +401,26 @@ export function Ficha({ db, p, yo, ops, ir, avisar, id }) {
           <IconoWA /> {formatoCel(b.cel)}
         </a>
       )}
-      {!enEspera && (
-        <div className="hint-text" style={{ fontSize: 14 }}>
-          {[est.curso, est.escuela, est.instructor, !owdJunto && est.fechaInicio ? `${est.fechaInicio > hoyISO() ? "empieza" : "empezó"} el ${fechaCorta(est.fechaInicio)}` : ""].filter(Boolean).join(" · ")}
-          {est.via === "link" ? " · se registró por el link" : ""}
+      {/* V121 (maqueta V126, "1. A"): una sola línea con el curso y el día, y "Cambiar"
+          (lo que hacía "Editar" de la tarjeta "Datos del curso", que ya no sale). Sin la
+          escuela (siempre SNSI) ni "se registró por el link". */}
+      {!enEspera && !editCurso && (
+        <div className="ce-curso-linea">
+          <span>
+            <b>{est.curso}</b>
+            {fecha ? ` · ${fechaCursoCorta(fecha.inicio)}` : owdJunto ? "" : est.fechaInicio ? ` · ${fechaCorta(est.fechaInicio)}` : ""}
+          </span>
+          {p.estudiantes && (["curso", "espera"].includes(est.estado) || yo.esTitular) && (
+            <button type="button" className="btn secondary vj-mini" onClick={() => setEditCurso(true)}>
+              Cambiar
+            </button>
+          )}
+        </div>
+      )}
+      {editCurso && (
+        <div className="ce-etapa" style={{ marginTop: 10 }}>
+          <h4>Cambiar curso, fecha o instructor</h4>
+          <EditarCurso db={db} est={est} cambiar={cambiar} cerrar={() => setEditCurso(false)} />
         </div>
       )}
       {owdJunto && (
@@ -395,6 +523,9 @@ export function Ficha({ db, p, yo, ops, ir, avisar, id }) {
         </div>}
         </>
       )}
+
+      {/* V121 (maqueta V126, "3. ok"): lo que aceptó y marcó en el link al registrarse. */}
+      <DeclaracionSalud est={est} etapas={etapas} puede={p.estudiantes} marcar={() => cambiar({ etapas: { ...etapas, certMedico: sello } }, "Recibió el certificado médico", "Pendiente", "Recibido")} />
 
       {/* V57 ("122. ok"): en lista de espera no salen los pasos del curso; la ficha es como un perfil. */}
       {!enEspera && (<>
@@ -661,30 +792,15 @@ export function Ficha({ db, p, yo, ops, ir, avisar, id }) {
           2. Pendiente procesar {idx > 1 && <IconCheck size={16} />}
         </h4>
         {idx < 1 ? (
-          <div className="hint-text">Recibido · Subido al Drive · Procesado (No. de certificación)</div>
+          <div className="hint-text">Procesado (No. de certificación)</div>
         ) : (
           <>
-            {etapas.recibido ? (
-              <Hecho titulo="Recibido para procesar" sello={etapas.recibido} deshacer={deshacerDe("recibido")} />
-            ) : (
-              p.almacen && (
-                <button className="btn btn-primary vj-btn" onClick={() => cambiar({ etapas: { ...etapas, recibido: sello } }, "Lo recibieron para procesar")}>
-                  Lo recibí
-                </button>
-              )
-            )}
-            {etapas.recibido &&
-              (etapas.drive ? (
-                <Hecho titulo="Subido al Drive" sello={etapas.drive} deshacer={deshacerDe("drive")} />
-              ) : (
-                p.almacen && (
-                  <button className="btn secondary vj-btn" style={{ marginTop: 8 }} onClick={() => cambiar({ etapas: { ...etapas, drive: sello } }, "Lo subió al Drive")}>
-                    Lo subí al Drive
-                  </button>
-                )
-              ))}
-            {etapas.drive &&
-              (etapas.procesado ? (
+            {/* V121 (maqueta V126, "4. ok": "todo el proceso en el app"): sin "Lo recibí" ni
+                "Lo subí al Drive"; queda el No. de certificación. La copia en el Drive la
+                hace el app sola. Lo que ya estaba marcado se sigue viendo. */}
+            {etapas.recibido && <Hecho titulo="Recibido para procesar" sello={etapas.recibido} />}
+            {etapas.drive && <Hecho titulo="Subido al Drive" sello={etapas.drive} />}
+            {etapas.procesado ? (
                 <Hecho titulo="Procesado" sello={etapas.procesado} extra={est.numeroCert ? `No. ${est.numeroCert}` : ""} deshacer={deshacerDe("procesado")} aviso="Vuelve a quedar pendiente; el No. de certificación se queda escrito." />
               ) : (
                 p.almacen && (
@@ -706,7 +822,7 @@ export function Ficha({ db, p, yo, ops, ir, avisar, id }) {
                     </span>
                   </div>
                 )
-              ))}
+              )}
             {etapas.procesado && est.estado === "almacen" && p.almacen && (
               <button className="btn btn-primary vj-btn" style={{ marginTop: 8 }} onClick={() => cambiar({ estado: "certificacion", etapas: { ...etapas, cert: sello } }, "Llegó la certificación", "Pendiente procesar", "Certificación")}>
                 Llegó la certificación
@@ -714,6 +830,7 @@ export function Ficha({ db, p, yo, ops, ir, avisar, id }) {
             )}
           </>
         )}
+        <CopiaDrive buzoId={b.id} est={est} ops={ops} ver={driveVer} />
       </div>
 
       {/* ---------------------------------------------------- 3-5 */}
@@ -775,7 +892,8 @@ export function Ficha({ db, p, yo, ops, ir, avisar, id }) {
       {/* V65 ("292"): "Seguimiento de contacto", como el de Interesados: en qué va
           (sale solo de lo último), la historia, y para anotar: qué pasó, un
           comentario y cuándo volver a escribirle. Sin los mensajes rápidos. */}
-      <SeguimientoContacto est={est} yo={yo} puede={puedeAlgo} cambiar={cambiar} />
+      {/* V121 (maqueta V126, "2. ok": "no pinta nada dentro del estudiante"): ya no sale en la
+          ficha del estudiante; se queda en Interesados. Lo anotado sigue en la bitácora. */}
 
       {/* ---------------------------------------------------- Sus datos */}
       <div className="ce-etapa">
@@ -879,40 +997,6 @@ export function Ficha({ db, p, yo, ops, ir, avisar, id }) {
             </button>
           )}
         </div>
-      </div>
-
-      {/* ---------------------------------------------------- El curso (datos) */}
-      <div className="ce-etapa">
-        <h4>
-          Datos del curso
-          {p.estudiantes && !editCurso && (["curso", "espera"].includes(est.estado) || yo.esTitular) && (
-            <button className="btn secondary vj-mini" onClick={() => setEditCurso(true)}>
-              <IconEdit size={14} /> Editar
-            </button>
-          )}
-        </h4>
-        {editCurso ? (
-          <EditarCurso db={db} est={est} cambiar={cambiar} cerrar={() => setEditCurso(false)} />
-        ) : (
-          <>
-            <div className="ce-dato">
-              <span>Curso</span>
-              <span>{est.curso}</span>
-            </div>
-            <div className="ce-dato">
-              <span>Escuela</span>
-              <span>{est.escuela || "—"}</span>
-            </div>
-            <div className="ce-dato">
-              <span>Instructor</span>
-              <span>{est.instructor || "—"}</span>
-            </div>
-            <div className="ce-dato">
-              <span>Fecha</span>
-              <span>{est.estado === "espera" ? "Lista de espera" : fecha ? `${fechaCursoCorta(fecha.inicio)} · ${textoCupo(db, fecha)}` : owdJunto ? `Con el ${owdJunto.curso}${inicioOwd ? ` · ${fechaCursoCorta(inicioOwd)}` : ""}` : est.fechaInicio ? fechaCorta(est.fechaInicio) : "—"}</span>
-            </div>
-          </>
-        )}
       </div>
 
       {/* ---------------------------------------------------- Cancelar / borrar */}

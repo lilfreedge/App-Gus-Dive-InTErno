@@ -557,6 +557,16 @@ export default function EstudiantesApp({ p, yo, personas }) {
         return null;
       }
     },
+    // V121 (maqueta V126, "4"): la copia en el Drive (sola, después de subir algo
+    // en la ficha; y "Reintentar"). Devuelve lo que contestó el servidor.
+    async copiaDrive(est) {
+      try {
+        const r = await fetch("/api/estudiantes/drive", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ estudianteId: est.id }), keepalive: true });
+        return await r.json().catch(() => ({}));
+      } catch {
+        return { error: "Sin internet" };
+      }
+    },
     async subirArchivo(est, original, tipo) {
       // V54: las fotos grandes se achican antes, y el tipo de un HEIC o un
       // PDF se saca del nombre si el navegador no lo dice (lib/estudiantes/subir.js).

@@ -1,0 +1,157 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Maqueta V126 por decidir</title>
+<style>
+:root{color-scheme:light dark;--pg:light-dark(#e9eef2,#11181f);--pgink:light-dark(#1a2733,#e6edf2)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--pg);color:var(--pgink);overflow-x:clip}
+.maq{background:#1a2733;color:#fff;padding:12px max(16px,env(safe-area-inset-right,0px)) 12px max(16px,env(safe-area-inset-left,0px));font-size:13px;line-height:1.5}
+.wrap{max-width:1100px;margin:0 auto;padding:14px max(16px,env(safe-area-inset-right,0px)) 40px max(16px,env(safe-area-inset-left,0px))}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}
+.tab{border:1px solid #d5dee5;background:#fff;border-radius:999px;padding:8px 12px;font-size:12.5px;font-weight:700;color:#5c6b78;cursor:pointer;font-family:inherit}
+.tab.on{background:#0a3d62;color:#fff;border-color:#0a3d62}
+.sub{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}
+.chip{border:1.5px solid #cfd8de;background:#fff;border-radius:999px;padding:7px 12px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;color:#1a2733}
+.chip.on{border-color:#cd3b28;background:#fdecea;color:#8a1f12}
+.fila{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start}
+.col{display:flex;flex-direction:column;gap:6px;flex:0 0 auto;max-width:100%}
+.et{font-size:12px;font-weight:800;letter-spacing:.04em;color:#5c6b78;text-transform:uppercase}
+.et.d{color:#1f8f4e}
+.cel{width:340px;max-width:100%;background:#f4f8fb;border:1px solid #cfd8df;border-radius:22px;overflow:hidden;color:#1a2733;position:relative}
+.cab{display:grid;grid-template-columns:1fr auto 1fr;align-items:start;background:#4ebae8}
+.cab img.g{height:24px;width:auto;display:block;margin:14px 10px}
+.cab .der{display:flex;justify-content:flex-end}
+.cab .tag{background:#f6ce46;padding:7px 11px 8px 13px;border-radius:0 0 0 14px}
+.cab .tag img{height:14px;width:auto;display:block}
+.pbody{padding:12px}
+.pcard{background:#fff;border:1px solid #e3eaef;border-radius:16px;padding:14px;box-shadow:0 2px 10px rgba(10,61,98,.05);margin-bottom:10px}
+.pt{font-size:17px;font-weight:800;margin-bottom:4px}
+.ph{color:#5c6b78;font-size:13.5px;margin:2px 0 8px;line-height:1.4}
+.lab{display:block;font-size:12.5px;font-weight:700;color:#5c6b78;margin:6px 0 4px}
+.in{border:1.5px solid #cfd8de;border-radius:12px;padding:11px;font-size:15px;margin:0 0 8px;background:#fff;color:#9aa6b0}
+.in.v{color:#1a2733}
+.btn{display:block;width:100%;border:none;border-radius:12px;padding:13px;font-size:15.5px;font-weight:800;color:#fff;margin-top:8px;text-align:center}
+.oro{background:#8a6a00}.rojo{background:#cd3b28}
+.btn.sec{background:#fff;border:1.5px solid #cfd8de}
+.sec.oro-t{color:#5c4700}.sec.azul-t{color:#06324f}
+.banda{border-radius:12px;padding:10px 12px;margin-bottom:10px;font-size:13px;line-height:1.4}
+.banda b{display:block;font-size:15px}
+.az{background:#e6f6fd;border:1px solid #a9def5;color:#1b7fae}.az b{color:#06324f}
+.am{background:#fdf3cf;color:#5c4700}.am b{color:#2b2200}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:#eef2f5;border-radius:12px;padding:4px;margin-bottom:8px}
+.seg span{text-align:center;padding:8px;font-weight:800;font-size:13.5px;color:#5c6b78;border-radius:9px}.seg span.on{background:#fff}
+.menor{border:1.5px dashed #cfd8de;border-radius:14px;padding:12px;margin-top:10px;background:#f8fafb;font-weight:700;font-size:14px}
+.prog{display:flex;gap:4px;margin:0 0 10px}.prog i{flex:1;height:5px;border-radius:3px;background:#e3eaef}
+.badge{font-size:11px;font-weight:800;border-radius:999px;padding:2px 8px;margin-left:6px;vertical-align:2px}
+.itin{border-radius:12px;padding:5px 11px;font-size:13px}
+.itin div{display:flex;justify-content:space-between;padding:5px 0}
+.itin.am{background:#fdf3cf}.itin.am div{border-bottom:1px dashed #ecd88f}.itin.am b{color:#2b2200}
+.itin.az{background:#e6f6fd;border:1px solid #a9def5}.itin.az div{border-bottom:1px dashed #a9def5;color:#06324f}.itin div:last-child{border:0}
+.sujeto{font-size:12px;color:#5c6b78;margin:6px 2px 0}
+.nx{border-radius:12px;padding:10px 12px;margin-top:10px;display:flex;gap:10px;align-items:flex-start;font-size:13.5px;position:relative}
+.nx.am{background:#fdf3cf}.nx.az{background:#e6f6fd;border:1px solid #a9def5}.nx.vd{background:#e8f6ee;border:1px solid #bfe3cc}.nx.vd small{color:#1f8f4e}.nx.vd b{color:#1f6b44}.nx.vd .ibtn{border-color:#1f8f4e;color:#1f8f4e}
+.nx .ck{width:20px;height:20px;border-radius:5px;background:#3a7bf0;color:#fff;flex:0 0 auto;display:flex;align-items:center;justify-content:center;font-size:13px;margin-top:2px}
+.nx small{display:block;color:#1f6b9a;font-weight:700;font-size:12px}
+.ibtn{position:absolute;right:10px;top:10px;width:24px;height:24px;border-radius:50%;border:1.5px solid #1b7fae;color:#1b7fae;font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center;cursor:pointer;background:#fff;font-style:italic;font-family:Georgia,serif}
+.hoja{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:18px 18px 0 0;box-shadow:0 -6px 24px rgba(0,0,0,.18);padding:16px;font-size:13.5px;line-height:1.45}
+.velo{position:absolute;inset:0;background:rgba(6,34,46,.35)}
+.hoja ul{padding-left:0;list-style:none;margin:8px 0}.hoja li{display:flex;gap:8px;margin-bottom:7px}.hoja li i{color:#1f8f4e;font-style:normal;font-weight:800}
+.ok{width:52px;height:52px;border-radius:26px;background:#1f8f4e;color:#fff;display:flex;align-items:center;justify-content:center;margin:0 auto 8px;font-size:26px}
+.c{text-align:center}
+.wa{background:#1f8f4e}
+.pie{text-align:center;font-size:13px;color:#8a97a3;padding:26px 10px;background:#f7f9fb;border:1px solid #e3eaef;border-radius:12px;width:340px;max-width:100%}
+.pie a{color:#8a97a3}
+.adm{background:#fff;border:1px solid #cfd8df;border-radius:14px;padding:14px;width:420px;max-width:100%;color:#1a2733}
+.tres{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:10px}
+.tres div{background:#eef2f5;border-radius:10px;padding:10px 6px;text-align:center;font-size:12px;color:#5c6b78;font-weight:700}.tres b{display:block;font-size:15px;color:#1a2733}.tres .r b{color:#c0392b}
+.fl{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.mini{border:1.5px solid #dfe6ea;border-radius:10px;padding:8px 10px;font-size:12.5px;color:#8a97a3;background:#fff}
+.bo{background:#8a6a00;color:#fff;border-radius:10px;padding:10px 14px;font-weight:800;font-size:13.5px}
+.inp{border:1.5px solid #cfd8de;border-radius:10px;padding:8px 10px;font-size:13.5px;color:#9aa6b0;background:#fff}
+.lbl2{font-size:12.5px;font-weight:700;color:#5c6b78;margin:6px 0 3px}
+.dato{display:flex;justify-content:space-between;font-size:13px;padding:7px 0;border-bottom:1px solid #eef2f5}
+.err{color:#c0392b;font-size:12.5px;margin-top:6px}
+.nota{background:#fff8e1;border:1px solid #f1dd9a;color:#5c4700;border-radius:10px;padding:12px 14px;font-size:13.5px;line-height:1.55;flex:1 1 260px;max-width:420px}
+.nota b{font-size:14px}.nota ul{margin:6px 0 0;padding-left:18px}.nota li{margin-bottom:5px}
+.marca{outline:2px dashed #e0a800;outline-offset:2px;border-radius:8px}
+.reco{color:#1f8f4e;font-weight:800}
+.resumen{background:#fff;border:1px solid #d5dee5;border-radius:12px;padding:12px 14px;margin:0 0 14px;color:#1a2733;font-size:13.5px;line-height:1.55}.resumen ol{margin:6px 0 0;padding-left:20px}.resumen li{margin-bottom:3px}.resumen .ya{color:#1f8f4e;font-weight:700}
+.tab .n{display:inline-block;background:#e9eef2;color:#0a3d62;border-radius:999px;width:20px;height:20px;line-height:20px;text-align:center;margin-right:6px;font-size:12px}.tab.on .n{background:#fff}
+.guia{font-size:12.5px;color:#5c6b78;margin:-4px 0 10px}
+</style></head><body>
+<div class="maq"><b>Maqueta V126 · Lo que falta decidir</b> · Una pestaña por punto. En cada una: a la izquierda cómo está hoy (Antes) y a la derecha lo que propongo (Después). Nada de esto está programado.</div>
+<div class="wrap">
+  <div class="resumen"><span class="ya">Ya está subido (V120):</span> botones rojos, la "i" de Nitrox, "Ya estás registrado", factura dentro del pago, manual hasta 50 MB y lo demás que aprobaste.<br><b>Falta decidir estos 4 puntos:</b>
+    <ol><li>Ficha del estudiante: el curso arriba y la tarjeta "Datos del curso"</li><li>Ficha del estudiante: quitar "Seguimiento de contacto"</li><li>Link de registro: que el estudiante lea y acepte la declaración y conteste su salud</li><li>Pendiente procesar: hacerlo virtual y que el app suba los documentos al Drive</li></ol></div>
+  <div class="tabs" id="tabs"></div>
+  <div class="guia" id="guia"></div>
+  <div class="sub" id="ops"></div>
+  <div class="fila" id="vista"></div>
+</div>
+<script>
+{
+const GUS='../logo-gus-icon.png',SNSI='../logo-snsi.png';
+const CAB='<div class="cab"><span></span><img class="g" src="'+GUS+'" alt="GUS"><span class="der"><span class="tag"><img src="'+SNSI+'" alt="SNSI"></span></span></div>';
+const cel=(b,extra)=>'<div class="cel">'+CAB+'<div class="pbody">'+b+'</div>'+(extra||'')+'</div>';
+const par=(a,d,n)=>'<div class="col"><div class="et">Antes</div>'+a+'</div><div class="col"><div class="et d">Después</div>'+d+'</div>'+(n?'<div class="nota">'+n+'</div>':'');
+const ITIN=(k)=>'<div style="font-size:11.5px;font-weight:800;color:#5c6b78;letter-spacing:.06em;margin:10px 0 6px">ITINERARIO</div><div class="itin '+k+'"><div><b>lun 11 ene</b><span>Teoría 1 · 18:00</span></div><div><b>mar 12 ene</b><span>Teoría 2 · 18:00</span></div><div><b>mié 13 ene</b><span>Teoría 3 · 18:00</span></div><div><b>jue 14 ene</b><span>Examen</span></div><div><b>vie 15 ene</b><span>Práctica piscina · 17:45</span></div><div><b>sáb 16 ene</b><span>Caleta 1 · 06:45</span></div><div><b>dom 17 ene</b><span>Caleta 2 · 06:45</span></div></div><div class="sujeto">El itinerario está sujeto a cambios.</div>';
+const CELTXT=['Para confirmar que eres tú, escribe tu celular (el que termina en 0100).','Escribe tu celular para confirmar que eres tú.','Para seguir, escribe tu celular.','Confirma tu celular para seguir.','Escribe tu celular, el que termina en 0100.'];
+const NXB=[['Más tiempo en el fondo.','Al respirar menos nitrógeno, puedes quedarte más tiempo a la misma profundidad.'],['Menos espera entre buceos.','El descanso en la superficie puede ser más corto.'],['Más buceos en un mismo día.','Ideal para viajes y fines de semana de buceo.'],['Te sirve en todas partes.','La mayoría de los centros de buceo ofrecen Nitrox.']];
+const T=[
+ {t:'Ficha: curso arriba',ops:[['a','A. Una línea con "Cambiar" (te la recomiendo)'],['b','B. Quitar las dos']],def:'a',f:(o)=>{
+   const top=(linea)=>'<div style="color:#1b5e8a;font-weight:700;font-size:14px">← Estudiantes</div><div style="font-size:24px;font-weight:800;margin-top:6px">Juan Pérez</div><div style="color:#2a8a4a;font-weight:800;font-size:15px">809-555-0100</div>'+linea+'<div style="margin-top:8px"><span style="background:#dff3ee;color:#1f6b5a;font-weight:800;font-size:13px;border-radius:999px;padding:4px 10px">+ Nitrox · ver su Nitrox ›</span></div>';
+   const tarjeta='<div style="border:1px solid #e3eaef;border-radius:12px;padding:10px 12px;margin-top:12px"><b>Datos del curso</b><span class="mini" style="float:right;color:#1a2733;padding:3px 8px">Editar</span><div class="dato"><span>Curso</span><span>Open Water Diver</span></div><div class="dato"><span>Escuela</span><span>SNSI</span></div><div class="dato"><span>Instructor</span><span>—</span></div><div class="dato"><span>Fecha</span><span>lun 11 ene · 2 de 6</span></div></div>';
+   const antes='<div class="adm" style="width:440px">'+top('<div style="color:#5c6b78;font-size:14px;margin-top:4px">Open Water Diver · SNSI · empieza el 11 ene · se registró por el link</div>')+'<div style="font-size:12px;color:#8a97a3;margin:10px 0 0">… más abajo:</div>'+tarjeta+'</div>';
+   let d,n;
+   if(o==='a'){d='<div class="adm" style="width:440px">'+top('<div class="marca" style="color:#1a2733;font-size:14.5px;margin-top:4px;display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span><b>Open Water Diver</b> · lun 11 ene</span><span class="mini" style="color:#1b5e8a;padding:2px 8px">Cambiar</span></div>')+'<div style="font-size:12px;color:#8a97a3;margin-top:10px">… y ya no sale la tarjeta "Datos del curso".</div></div>';
+     n='<b>A. Una sola línea arriba (te la recomiendo)</b><ul><li>Arriba queda corto: el curso y el día que empieza, con un botoncito "Cambiar" (lo mismo que hacía "Editar": pasarlo a otra fecha o a otro curso, o ponerle instructor).</li><li>Se quita la tarjeta "Datos del curso".</li><li>Se quitan "SNSI" (siempre es SNSI) y "se registró por el link".</li><li>El instructor ya sale abajo, en "Pago al instructor".</li></ul>';}
+   else {d='<div class="adm" style="width:440px">'+top('')+'<div style="font-size:12px;color:#8a97a3;margin-top:10px">… y tampoco sale "Datos del curso".</div></div>';
+     n='<b>B. Quitar las dos</b><ul><li>No queda en ningún lado de la ficha qué curso es ni qué día empieza.</li><li>Se pierde el botón para pasarlo a otra fecha o a otro curso.</li><li>Por eso no te la recomiendo.</li></ul>';}
+   return par(antes,d,n);}},
+ {t:'Seguimiento de contacto',f:()=>{
+   const seg='<div class="adm" style="margin-bottom:8px"><b>Seguimiento de contacto</b><div style="background:#eef2f5;border-radius:10px;padding:10px;margin-top:8px"><div style="font-size:12.5px;color:#5c6b78">¿Qué pasó?</div><div class="fl" style="margin:6px 0"><span class="mini" style="color:#1a2733">Le escribí</span><span class="mini" style="color:#1a2733">Le llamé</span><span class="mini" style="color:#1a2733">No contesta</span><span class="mini" style="color:#1a2733">Confirmó</span></div><div class="inp">Comentario (opcional)</div><div class="lbl2">Volver a escribirle el (opcional)</div><div class="inp" style="width:150px">dd/mm/aaaa</div><div style="margin-top:8px"><span class="bo" style="opacity:.6">Guardar</span></div></div></div>';
+   const datos='<div class="adm"><b>Sus datos</b><div class="dato"><span>Celular</span><span>809-555-0100</span></div></div>';
+   return par('<div>'+seg+datos+'</div>','<div>'+datos+'</div>','<b>Quitar "Seguimiento de contacto" de la ficha del estudiante</b><ul><li>Se queda solo en Interesados, que es donde sirve.</li><li>Lo que ya hayan anotado no se borra: se sigue viendo en la bitácora del estudiante.</li></ul>');}},
+ {t:'Registro: leer y aceptar',ops:[['decl','Paso 1: la declaración'],['full','"Leer la declaración completa"'],['salud','Paso 2: tu salud'],['ficha','Lo que ves en la ficha']],def:'decl',f:(o)=>{
+   const antes=cel('<div class="prog"><i style="background:#4ebae8"></i><i style="background:#4ebae8"></i><i style="background:#4ebae8"></i><i></i></div><div class="pcard"><div class="pt">Documentos</div><div class="ph">Una foto tuya y tu cédula.</div><div class="in">Subir mi foto</div><div class="in">Subir mi cédula</div><div class="btn rojo">Seguir</div></div><div style="font-size:12px;color:#5c6b78;text-align:center">Hoy: después de escoger el curso pasa directo a los documentos y la firma. No lee ni acepta nada.</div>');
+   const SI='<span style="display:inline-flex;gap:4px"><span class="mini" style="padding:3px 9px;color:#1a2733">Sí</span><span class="mini" style="padding:3px 9px;background:#06324f;color:#fff;border-color:#06324f">No</span></span>';
+   let d,n;
+   if(o==='decl'){d=cel('<div class="prog"><i style="background:#4ebae8"></i><i style="background:#4ebae8"></i><i style="background:#4ebae8"></i><i></i><i></i></div><div class="pcard"><div class="pt">Antes de seguir</div><div class="ph">Lee y acepta la declaración del curso.</div><div style="background:#f4f8fb;border-radius:10px;padding:10px 12px;font-size:13.5px;line-height:1.5"><b>Lo importante:</b><br>• El buceo tiene riesgos. Tu instructor te enseña a manejarlos.<br>• Sigues siempre sus instrucciones y las normas de seguridad.<br>• Nos dices la verdad sobre tu salud.<br>• Si no sigues las instrucciones, la responsabilidad es tuya.<div style="color:#1b7fae;font-weight:700;margin-top:6px">Leer la declaración completa ›</div></div><div style="display:flex;gap:8px;align-items:flex-start;margin-top:12px;font-size:13.5px"><span style="width:20px;height:20px;border-radius:5px;background:#3a7bf0;color:#fff;display:flex;align-items:center;justify-content:center;flex:0 0 auto">✓</span><span>Leí y acepto la declaración de riesgos y responsabilidad.</span></div><div class="btn rojo">Seguir</div></div>');
+     n='<b>Paso 1: la declaración</b><ul><li>Un paso nuevo en el link de registro, después de escoger el curso y antes de los documentos.</li><li>Arriba, lo importante en 4 puntos. Con "Leer la declaración completa" se abre el texto entero.</li><li>"Seguir" no se puede tocar hasta marcar "Leí y acepto…".</li><li>Si registra a un menor, acepta el padre o tutor.</li><li>La firma que ya se pide al final firma también esto.</li></ul>';}
+   if(o==='full'){d=cel('<div class="pcard" style="max-height:540px;overflow:auto;font-size:13px;line-height:1.5"><div class="pt">Declaración del curso</div><b>Riesgos del buceo</b><p style="margin:4px 0 10px">El buceo es emocionante, pero tiene riesgos, como cualquier actividad en el agua: lesiones por presión, enfermedad de descompresión y, en casos graves, la muerte. El curso existe para que aprendas a prevenirlos y a manejarlos, siempre con tu instructor.</p><b>Tu salud</b><p style="margin:4px 0 10px">Para bucear hay que estar en buena salud. Debes decirnos la verdad sobre tus condiciones médicas y tus medicamentos. Si tienes alguna, te pediremos un certificado médico antes de entrar al agua.</p><b>Normas y seguridad</b><p style="margin:4px 0 10px">Te comprometes a seguir las instrucciones de tu instructor, a no separarte del grupo y a avisar si no te sientes bien.</p><b>Responsabilidad</b><p style="margin:4px 0 10px">Entiendes que Gus Dive Center, SNSI y sus instructores no responden por lo que pase si no sigues las instrucciones o si no dijiste la verdad sobre tu salud.</p><b>Menores de edad</b><p style="margin:4px 0 0">Si el estudiante es menor de edad, su padre, madre o tutor acepta en su nombre.</p><div class="btn rojo">Cerrar</div></div>');
+     n='<b>"Leer la declaración completa"</b><ul><li>Una ventana con el texto entero, por partes y fácil de leer.</li><li>Lo escribí nuevo (no es el papel copiado), con lo mismo que trae el récord de SNSI: riesgos, salud, normas, responsabilidad y menores.</li><li>Antes de usarlo, conviene que alguien de leyes o SNSI le dé un vistazo; yo no soy abogado. Si SNSI les pide su texto exacto, lo ponemos aquí.</li></ul>';}
+   if(o==='salud'){const f=(t)=>'<div class="dato" style="align-items:center"><span style="padding-right:8px">'+t+'</span>'+SI+'</div>';
+     d=cel('<div class="pcard"><div class="pt">Tu salud</div><div class="ph">¿Tienes o has tenido alguno de estos?</div>'+f('Corazón o presión arterial')+f('Asma, pulmones o bronquitis')+f('Oídos, sinusitis o vértigo')+f('Epilepsia, convulsiones o desmayos')+f('Cirugía o accidente grave')+f('Espalda o hernia')+f('Embarazo')+f('Fumas')+f('Otra condición o medicamento')+'<div style="font-size:12.5px;color:#5c6b78;margin-top:8px">Si marcas algún "Sí", te vamos a pedir un certificado médico antes de entrar al agua.</div><div style="display:flex;gap:8px;align-items:flex-start;margin-top:10px;font-size:13.5px"><span style="width:20px;height:20px;border-radius:5px;background:#3a7bf0;color:#fff;display:flex;align-items:center;justify-content:center;flex:0 0 auto">✓</span><span>Declaro que lo que contesté es verdad.</span></div><div class="btn rojo">Seguir</div></div>');
+     n='<b>Paso 2: tu salud</b><ul><li>El cuestionario médico del récord, en preguntas de Sí / No, agrupadas para que sea rápido.</li><li>Si contesta "Otra condición o medicamento: Sí", le sale un espacio para escribir cuál.</li><li>Si marca algún "Sí", se le avisa que le pediremos un certificado médico.</li><li>Luego sigue igual que hoy: documentos y firma.</li></ul>';}
+   if(o==='ficha'){d='<div class="adm"><b>Declaración y salud</b><div class="dato"><span>Declaración</span><span style="color:#1f8f4e;font-weight:800">Aceptada · 8 dic</span></div><div class="dato"><span>Cuestionario de salud</span><span style="color:#b26b00;font-weight:800">Marcó: Asma</span></div><div style="background:#fff4dc;border:1px solid #f0d39a;color:#7a4b00;border-radius:10px;padding:8px 10px;font-size:13px;margin-top:8px">Pedir certificado médico antes de entrar al agua.</div><div class="fl" style="margin-top:8px"><span class="mini" style="color:#1a2733">Ver respuestas</span><span class="mini" style="color:#1a2733">Certificado recibido</span></div></div>';
+     n='<b>En la ficha del estudiante</b><ul><li>Una tarjeta con la fecha en que aceptó y cómo contestó.</li><li>Si marcó algún "Sí", sale el aviso para pedir el certificado médico, y un botón para marcar que ya lo trajo.</li><li>Las respuestas de salud solo las ve quien tiene acceso a la ficha.</li><li>Esto después va en el PDF del récord que se sube al Drive.</li></ul>';}
+   return par(antes,d,n);}},
+ {t:'Procesar con el Drive',ops:[['a','A. Botón "Subir al Drive"'],['b','B. Se sube solo'],['c','C. Sin Drive: descargar todo'],['drive','Así se ve en el Drive']],def:'a',f:(o)=>{
+   const ok='<span style="color:#1f8f4e;font-weight:800">✓</span>';
+   const antes='<div class="adm"><b style="font-size:16px">2. Pendiente procesar</b><div style="margin-top:8px"><span class="bo">Lo recibí</span></div><div style="font-size:12.5px;color:#5c6b78;margin-top:8px">Después: "Lo subí al Drive" (alguien escanea el récord de papel y lo sube a mano) → No. de certificación → "Procesado".</div></div>';
+   const docs='<div class="lbl2" style="font-size:13px">Documentos del estudiante</div><div class="dato"><span>Foto</span>'+ok+'</div><div class="dato"><span>Cédula</span>'+ok+'</div><div class="dato"><span>Firma</span>'+ok+'</div><div class="dato"><span>Comprobantes de pago</span>'+ok+'</div><div class="dato"><span>Récord de entrenamiento</span><span style="color:#1b7fae;font-weight:800">Subir escaneo</span></div>';
+   let d,n;
+   if(o==='a'){d='<div class="adm"><b style="font-size:16px">2. Pendiente procesar</b>'+docs+'<div style="margin-top:10px"><span class="bo" style="background:#cd3b28">Subir al Drive</span></div><div style="font-size:12.5px;color:#5c6b78;margin-top:8px">Al tocarlo, el app crea la carpeta del estudiante en el Drive y sube todo. Queda: "Subido al Drive · 8 dic · Pipe · Abrir carpeta".</div><div class="lbl2" style="margin-top:12px">No. de certificación</div><div class="fl"><span class="inp">OWD2139…</span><span class="bo">Procesado</span></div></div>';
+     n='<b>A. Botón "Subir al Drive" (te la recomiendo)</b><ul><li>Ya no hace falta "Lo recibí": los documentos están en el app (foto, cédula, firma, pagos).</li><li>El récord de entrenamiento (tu PDF de SNSI: datos, declaración, cuestionario médico y las clases) es lo principal que se sube. Mientras sea de papel, se escanea y se sube aquí; cuando lo hagamos en el app, el app arma ese PDF solo, con los datos, las respuestas, las clases con fecha e instructor y las firmas, y es el que se sube al Drive.</li><li>Una persona toca "Subir al Drive" y el app arma la carpeta y sube todo. Queda el link para abrir la carpeta.</li><li>Después, igual que hoy: No. de certificación y "Procesado".</li></ul>';}
+   if(o==='b'){d='<div class="adm"><b style="font-size:16px">2. Pendiente procesar</b>'+docs+'<div class="dato" style="margin-top:8px"><span>Subido al Drive</span><span style="color:#1b7fae;font-weight:800">8 dic · solo · Abrir carpeta</span></div><div class="lbl2" style="margin-top:12px">No. de certificación</div><div class="fl"><span class="inp">OWD2139…</span><span class="bo">Procesado</span></div></div>';
+     n='<b>B. Se sube solo</b><ul><li>Igual que la A, pero sin botón: el app sube la carpeta sola cuando se marca "Mandado a procesar" (y están todos los documentos).</li><li>Menos trabajo, pero si falta algo o se corrige un documento, hay que volver a subirlo.</li></ul>';}
+   if(o==='c'){d='<div class="adm"><b style="font-size:16px">2. Pendiente procesar</b>'+docs+'<div style="margin-top:10px"><span class="bo" style="background:#cd3b28">Descargar todo (ZIP)</span></div><div style="font-size:12.5px;color:#5c6b78;margin-top:8px">Baja un archivo con todos los documentos del estudiante, para subirlo a mano al Drive o mandarlo a SNSI.</div><div class="lbl2" style="margin-top:12px">No. de certificación</div><div class="fl"><span class="inp">OWD2139…</span><span class="bo">Procesado</span></div></div>';
+     n='<b>C. Sin conectar el Drive</b><ul><li>No hay que configurar nada en Google.</li><li>Pero alguien tiene que bajar el archivo y subirlo a mano.</li></ul>';}
+   if(o==='drive'){d='<div class="adm"><div style="font-size:12.5px;color:#5c6b78">Google Drive › Certificaciones SNSI › 2027 › Open Water Diver · 11 ene</div><b style="display:block;margin:8px 0">Juan Pérez</b><div class="dato"><span>foto.jpg</span></div><div class="dato"><span>cedula.jpg</span></div><div class="dato"><span>firma.png</span></div><div class="dato"><span>pagos.pdf</span></div><div class="dato"><span>record-entrenamiento.pdf</span></div></div>';
+     n='<b>Así quedaría en el Drive</b><ul><li>Una carpeta por curso y una por estudiante, con sus documentos.</li><li>Los nombres de las carpetas los ajustamos a como ya las tienen ustedes.</li></ul>';}
+   return par(antes,d,n+'<br><b>Para la A y la B</b> hay que conectar el app con tu Google Drive una sola vez (Google Cloud). Lo haces tú con pasos que te paso; yo no entro a tu cuenta. Es la misma conexión que sirve para el Google Calendar que quedó pendiente.');}},
+];
+const GUIA=['Toca "A" o "B" para ver cada opción.','','Toca cada botón para ver los pasos nuevos, uno por uno.','Toca A, B o C para ver cada opción, y "Así se ve en el Drive".'];
+let t=0,o={};
+function pinta(){
+  document.getElementById('tabs').innerHTML=T.map((x,i)=>'<button class="tab'+(i===t?' on':'')+'" data-i="'+i+'"><span class="n">'+(i+1)+'</span>'+x.t+'</button>').join('');
+  document.querySelectorAll('#tabs .tab').forEach(b=>b.onclick=()=>{t=+b.dataset.i;pinta();});
+  const d=T[t];const sel=o[t]||d.def;
+  document.getElementById('guia').textContent=GUIA[t]||'';
+  document.getElementById('ops').innerHTML=(d.ops||[]).map(x=>'<button class="chip'+(x[0]===sel?' on':'')+'" data-o="'+x[0]+'">'+x[1]+'</button>').join('');
+  document.querySelectorAll('#ops .chip').forEach(b=>b.onclick=()=>{o[t]=b.dataset.o;pinta();});
+  document.getElementById('vista').innerHTML=d.f(sel);
+}
+pinta();
+}
+</script>
+</body></html>
