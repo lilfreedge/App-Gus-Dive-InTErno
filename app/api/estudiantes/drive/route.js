@@ -5,6 +5,7 @@ import { getProfileYUser } from "@/lib/roles";
 import { permisosEst } from "@/lib/estudiantes/modelo";
 import { buscarPorDoc, celCoincide, tokenMenorValido } from "@/lib/estudiantes/servidor";
 import { copiarPersona, driveActivo } from "@/lib/estudiantes/drive";
+import { origenDe } from "@/lib/direccion";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -31,7 +32,7 @@ export async function POST(request) {
     // Con la sesión de quien lo pide: si no puede ver ese estudiante, no sale.
     const { data: est } = await supabase.from("est_estudiantes").select("buzo_id").eq("id", String(body.estudianteId)).maybeSingle();
     if (!est?.buzo_id) return NextResponse.json({ error: "No se encontró el estudiante." }, { status: 404 });
-    const r = await copiarPersona(s, est.buzo_id);
+    const r = await copiarPersona(s, est.buzo_id, origenDe(request));
     return NextResponse.json(r, { status: r.error ? 500 : 200 });
   }
 
@@ -43,6 +44,6 @@ export async function POST(request) {
     if (b && celCoincide(b, body.cel)) buzoId = b.id;
   }
   if (!buzoId) return NextResponse.json({ error: "No pudimos confirmar los datos." }, { status: 400 });
-  const r = await copiarPersona(s, buzoId);
+  const r = await copiarPersona(s, buzoId, origenDe(request));
   return NextResponse.json({ ok: !r.error });
 }

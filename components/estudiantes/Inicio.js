@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { Buscar, IconoWA } from "@/components/viajes/Piezas";
 import { IconHistory, IconPlus, IconCatalog, IconEdit, IconChart, IconLink, IconUsers, IconMail } from "@/components/icons";
-import { listoParaAlmacen, pagoInstructorPendiente, debe, pagoListo, rd, avance, faltaDe, fechaCorta, hoyISO, nombreEtapa, soloDigitos, fechasDe, textoCupo, fechaCursoCorta, ocupados, quedan, linkWhatsApp } from "@/lib/estudiantes/modelo";
+import { listoParaAlmacen, pagoInstructorPendiente, debe, pagoListo, rd, avance, faltaDe, fechaCorta, hoyISO, nombreEtapa, soloDigitos, fechasDe, textoCupo, fechaCursoCorta, ocupados, quedan, linkWhatsApp, leTocaPaso, hechoPaso } from "@/lib/estudiantes/modelo";
 import { nuevoId } from "@/lib/estudiantes/datos";
 import CompartirLink, { svgQr, urlCompleta, VentanaQr } from "@/components/CompartirLink";
 import MenuMas from "@/components/MenuMas";
@@ -12,13 +12,16 @@ import { urlPrincipal } from "@/lib/direccion";
 import InteresadosCurso, { interesadosDeCurso } from "./InteresadosCurso";
 import { ElegirCurso } from "./Interesados";
 import QrEntrega from "./QrEntrega";
-import { MarcarEnGrupo } from "./PasosGrupo";
+import { TablaPasos } from "./PasosGrupo";
+import { itinerarioDe } from "@/lib/estudiantes/itinerario";
+import { pideCertificado } from "@/lib/estudiantes/declaracion";
 import { PedirPresupuesto, PedidosGuardados } from "./PresupuestoHoja";
 import { ConfirmarItinerario, TarjetaItinerario } from "./Itinerario";
 import { esOwd, esNitrox, owdDeNitrox, nitroxDeOwd } from "@/lib/estudiantes/junto";
 import { createClient } from "@/lib/supabase/client";
 import SeccionColapsable from "@/components/SeccionColapsable";
 import CorreosAlmacen from "@/app/admin/usuarios/correos-almacen-client";
+import OpcionesCursos from "./OpcionesCursos";
 
 // Pantallas de Control Estudiantes: Inicio, la lista, Más y la Bitácora.
 
@@ -142,6 +145,8 @@ export function DetalleCurso({ db, p, yo, ops, ir, avisar, fechaId, avisarDeEntr
   // V98 (maqueta V99): el pedido del presupuesto ("nuevo" | "otro" | false).
   const [pedir, setPedir] = useState(false);
   const [qr, setQr] = useState(false);
+  // V122 (maqueta V134): el QR del link de registro, desde el menú ···.
+  const [qrLink, setQrLink] = useState(false);
   const f = (db.fechas || []).find((x) => x.id === fechaId);
   // V113: "Deshacer" sale 2 minutos después de "Marcar como recibido".
   const VENTANA_DESHACER = 2 * 60 * 1000;
@@ -203,11 +208,36 @@ export function DetalleCurso({ db, p, yo, ops, ir, avisar, fechaId, avisarDeEntr
     const ok = await ops.borrarFecha({ id: f.id, inicio: f.inicio }, c);
     if (ok !== false) ir("cursos");
   }
+  // V122 (maqueta V136, fotos 1 y 2): cómo va el presupuesto, primero en la línea.
+  const necesitaQr = c?.info?.qr_instructor !== false;
+  const presAv = !f.presupuestoPedidoEn
+    ? { t: "Pendiente solicitar presupuesto", c: "a" }
+    : !f.presupuestoRealizadoEn
+      ? { t: "Presupuesto solicitado", c: "" }
+      : necesitaQr && !f.presupuestoEntregadoEn
+        ? { t: "Presupuesto por entregar", c: "a" }
+        : { t: necesitaQr ? "Presupuesto entregado" : "Presupuesto recibido", c: "v" };
+  // Los que todavía no tienen el récord de entrenamiento (en el paso 1).
+  const sinRecord = gente.filter((e) => e.estado === "curso" && leTocaPaso(e, c, "record") && !hechoPaso(e, "record"));
+  const rutaLink = `/estudiante?curso=${encodeURIComponent(f.id)}`;
+  function copiarLink() {
+    const url = urlCompleta(rutaLink);
+    try {
+      navigator.clipboard
+        .writeText(url)
+        .then(() => avisar("Link copiado"))
+        .catch(() => avisar(url));
+    } catch {
+      avisar(url);
+    }
+  }
   const tabs = [
     { k: "estudiantes", t: "Estudiantes", n: gente.length },
     { k: "interesados", t: "Interesados", n: espera.length + intsCurso.length },
-    // V113: "cambia datos por 'info de curso'".
-    { k: "datos", t: "Info de curso" },
+    { k: "itinerario", t: "Itinerario" },
+    { k: "presupuesto", t: "Presupuesto", punto: presAv.c === "a" },
+    // V113: "cambia datos por 'info de curso'". V122: "Info".
+    { k: "datos", t: "Info" },
   ];
   return (
     <>
@@ -224,33 +254,65 @@ export function DetalleCurso({ db, p, yo, ops, ir, avisar, fechaId, avisarDeEntr
             {[f.instructor || "Instructor por definir", `del ${fechaCursoCorta(f.inicio)} al ${fechaCursoCorta(fin)}`].join(" · ")}
           </div>
         </div>
+        {/* V122 (maqueta V134, A): Compartir link, Editar y lo demás, en ···. */}
+        <span className="ce-cab-mas">
+          <MenuMas
+            opciones={[
+              { t: "Copiar link de registro", d: "El link de este curso, para pegarlo donde quieras.", onClick: copiarLink },
+              { t: "Código QR del link", d: "Para imprimir y ponerlo en la tienda.", onClick: () => setQrLink(true) },
+              p.cursos && { t: "Editar", d: "Fecha, cupo, instructor, nota y grupo de WhatsApp.", onClick: () => (form ? setForm(null) : abrirEditar()) },
+              { t: "Ver en el calendario", d: "Los cursos y los buceos de la semana.", onClick: () => ir("calendario") },
+              p.cursos && { t: "Borrar este curso", d: gente.length ? "Sus estudiantes ya no salen en el curso (quedan en la base)." : "No tiene estudiantes.", onClick: borrar, peligro: true },
+            ]}
+          />
+        </span>
       </div>
 
-      {/* V100 (maqueta V102, "56. C + casilla"): el itinerario de este curso. */}
-      <TarjetaItinerario f={f} c={c} ops={ops} nitrox={llevaTeoriaNitrox(db, c)} gente={gente.map((e) => ({ id: e.id, nombre: buzoDe(db, e).nombre, cel: buzoDe(db, e).cel }))} />
-
-      {/* V111 (maqueta V112, "169. A"): Presupuesto y cupos una al lado de la otra
-          (en el celular, una debajo de la otra). */}
-      <div className="ce-curso-res">
-      {/* V111 ("169. A… quítale el 'quedan 5', el 'pagaron' e 'interesado'. Solo
-          dejemos los que deben"). */}
-      <div className="card pg-res ce-res-cupos">
-        <div className="pg-res-top">
-          <b>{f.cupo == null ? `${gente.length} estudiante${gente.length === 1 ? "" : "s"}` : `${gente.length} de ${f.cupo} cupos`}</b>
-          {p.montos && <span className={deben ? "ce-res-debe" : "ce-res-debe cero"}>{deben} {deben === 1 ? "debe" : "deben"}</span>}
+      {/* V122 (maqueta V134, "vamos con el A"; V136): la línea de avisos. El
+          presupuesto va primero; cada aviso lleva a su pestaña. */}
+      <div className="ce-linea">
+        <button type="button" className={`ce-av ${presAv.c}`} onClick={() => setTab("presupuesto")}>
+          {presAv.t}
+        </button>
+        <button type="button" className="ce-av" onClick={() => setTab("estudiantes")}>
+          {f.cupo == null ? `${gente.length} estudiante${gente.length === 1 ? "" : "s"}` : `${gente.length} de ${f.cupo} cupos`}
+        </button>
+        {p.montos && (
+          <button type="button" className={`ce-av${deben ? " r" : ""}`} onClick={() => setTab("estudiantes")}>
+            {deben} {deben === 1 ? "debe" : "deben"}
+          </button>
+        )}
+        {sinRecord.length > 0 && (
+          <button type="button" className="ce-av a" onClick={() => setTab("estudiantes")}>
+            {sinRecord.length} con récord de entrenamiento pendiente
+          </button>
+        )}
+      </div>
+      {form && (
+        <div className="card">
+          <FormCurso db={db} form={form} setForm={setForm} yo={yo} ops={ops} avisar={avisar} />
         </div>
-        {f.cupo != null && (
-          <div className="pg-barra">
-            <i style={{ width: `${Math.min(100, Math.round((gente.length / Math.max(1, f.cupo)) * 100))}%` }} />
-          </div>
-        )}
-        {/* V112 ("183. a"): documentos pendientes (foto o cédula). */}
-        {gente.length > 0 && (
-          <div className={`ce-res-docs${sinDocs.length ? "" : " ok"}`} title={sinDocs.map((e) => buzoDe(db, e).nombre).join(", ")}>
-            {sinDocs.length ? `${sinDocs.length} con documentos pendientes (foto o cédula)` : "Documentos completos"}
-          </div>
-        )}
+      )}
+      {qrLink && <VentanaQr url={urlCompleta(rutaLink)} titulo={`Regístrate: ${c?.nombre || "curso"}`} onCerrar={() => setQrLink(false)} />}
+
+      <div className="vj-tabs ce-tabs-curso">
+        {tabs.map((t) => (
+          <button key={t.k} className={`vj-tab${tab === t.k ? " sel" : ""}`} onClick={() => setTab(t.k)}>
+            {t.t}
+            {t.n != null && <span className="pg-tab-n">{t.n}</span>}
+            {t.punto && <i className="ce-tab-punto" aria-label="Hay algo que hacer" />}
+          </button>
+        ))}
       </div>
+
+      {/* V100 (maqueta V102): el itinerario de este curso; V122: en su pestaña. */}
+      {tab === "itinerario" && (
+        <TarjetaItinerario f={f} c={c} ops={ops} abiertaInicial nitrox={llevaTeoriaNitrox(db, c)} gente={gente.map((e) => ({ id: e.id, nombre: buzoDe(db, e).nombre, cel: buzoDe(db, e).cel }))} />
+      )}
+      {tab === "itinerario" && f.conItinerario !== false && !(itinerarioDe(f, c) || []).length && <div className="card hint-text">Este curso no tiene itinerario. Se arma en Catálogo de cursos › el curso › Editar.</div>}
+
+      {/* V111 / V122: el presupuesto, en su pestaña. */}
+      {tab === "presupuesto" && (
       <div className="card ce-res-pres">
         <div className="pg-res-top">
           <b>Presupuesto</b>
@@ -304,45 +366,12 @@ export function DetalleCurso({ db, p, yo, ops, ir, avisar, fechaId, avisarDeEntr
         )}
         {qr && <QrEntrega fechaId={f.id} curso={c?.nombre} fecha={`${fechaCursoCorta(f.inicio)}`} ops={ops} onCerrar={() => setQr(false)} />}
       </div>
-
-      </div>
-
-      <div className="pg-acciones">
-        {/* V62 ("249"): Compartir link (copiar, WhatsApp o código QR). */}
-        {/* V66 ("313. ok"): el link de este curso; el estudiante no escoge curso. */}
-        {/* V113 ("quita la opción de mandar por WhatsApp"): aquí solo Copiar link y el QR. */}
-        <CompartirLink ruta={`/estudiante?curso=${encodeURIComponent(f.id)}`} etiqueta="Compartir link" mensaje={`Hola, aquí te dejo el link para registrarte en ${c?.nombre || "el curso"}, que empieza el ${fechaLarga(f.inicio)}:`} tituloQr={`Regístrate: ${c?.nombre || "curso"}`} avisar={avisar} sinWhatsApp />
-        {p.cursos && (
-          <button className="btn secondary vj-btn" onClick={() => (form ? setForm(null) : abrirEditar())}>
-            <IconEdit size={16} /> Editar
-          </button>
-        )}
-        <MenuMas
-          opciones={[
-            { t: "Ver en el calendario", d: "Los cursos y los buceos de la semana.", onClick: () => ir("calendario") },
-            p.cursos && { t: "Borrar este curso", d: gente.length ? "Sus estudiantes ya no salen en el curso (quedan en la base)." : "No tiene estudiantes.", onClick: borrar, peligro: true },
-          ]}
-        />
-      </div>
-      {form && (
-        <div className="card">
-          <FormCurso db={db} form={form} setForm={setForm} yo={yo} ops={ops} avisar={avisar} />
-        </div>
       )}
-
-      <div className="vj-tabs">
-        {tabs.map((t) => (
-          <button key={t.k} className={`vj-tab${tab === t.k ? " sel" : ""}`} onClick={() => setTab(t.k)}>
-            {t.t}
-            {t.n != null && <span className="pg-tab-n">{t.n}</span>}
-          </button>
-        ))}
-      </div>
 
       {tab === "estudiantes" && (
         <>
-          {/* V95 (maqueta v95, aprobada): marcar pasos a varios estudiantes a la vez. */}
-          {p.estudiantes && <MarcarEnGrupo db={db} c={c} gente={gente} ops={ops} />}
+          {/* V95: marcar pasos a varios a la vez. V122 (maqueta V136/V137, "opción 2"):
+              la tabla de pasos, debajo de la lista. */}
           {/* V101 (maqueta V105): cuántos agregaron Nitrox (su teoría la cuadran con el instructor). */}
           {conNitrox > 0 && (
             <div className="hint-text" style={{ margin: "0 0 8px" }}>
@@ -360,6 +389,7 @@ export function DetalleCurso({ db, p, yo, ops, ir, avisar, fechaId, avisarDeEntr
               Todavía no tiene estudiantes. Mándales el link de registro o avísales a los interesados.
             </div>
           )}
+          {p.estudiantes && <TablaPasos db={db} c={c} gente={gente} ops={ops} />}
         </>
       )}
 
@@ -427,6 +457,13 @@ function FilaDeCurso({ db, est, ir, espera, p, nitrox = false }) {
   const a = avance(est, c);
   const falta = est.estado === "curso" ? faltaDe(est, c) : [];
   const d = debe(est);
+  // V122 (maqueta V136, foto 3): lo que le falta, cada cosa en su etiqueta.
+  const avisosEst = [
+    !b.foto && "Falta foto",
+    !b.docFoto && "Falta cédula",
+    est.estado === "curso" && leTocaPaso(est, c, "record") && !hechoPaso(est, "record") && "Récord de entrenamiento pendiente",
+    pideCertificado(est.etapas?.declaracion) && !est.etapas?.certMedico && "Necesita certificado médico",
+  ].filter(Boolean);
   const sub = espera
     ? `Se anotó${est.creadoEn ? ` el ${fechaCorta(String(est.creadoEn).slice(0, 10))}` : ""} · esperando cupo`
     : est.estado === "curso"
@@ -447,6 +484,14 @@ function FilaDeCurso({ db, est, ir, espera, p, nitrox = false }) {
         {!espera && est.estado === "curso" && (
           <span className="ce-barra">
             <i style={{ width: `${a.pct}%` }} />
+          </span>
+        )}
+        {/* V122 (maqueta V136): los avisos de cada estudiante. */}
+        {!espera && avisosEst.length > 0 && (
+          <span className="ce-avisos-est">
+            {avisosEst.map((t) => (
+              <i key={t}>{t}</i>
+            ))}
           </span>
         )}
       </span>
@@ -907,13 +952,8 @@ function FormCurso({ db, form, setForm, yo, ops, avisar, alCrear }) {
           Curso
           <select value={form.cursoId} disabled={!!form.id} onChange={(e) => setForm({ ...form, cursoId: e.target.value })}>
             <option value="">Escoge…</option>
-            {db.cursos
-              .filter((x) => x.activo || x.id === form.cursoId)
-              .map((x) => (
-                <option key={x.id} value={x.id}>
-                  {x.nombre}
-                </option>
-              ))}
+            {/* V122 (maqueta V130, "6"): con el título de cada categoría. */}
+            <OpcionesCursos cursos={db.cursos.filter((x) => x.activo || x.id === form.cursoId)} categorias={db.categorias} />
           </select>
         </label>
         {/* V80 (notas del 13-nov: 'Quita el "siempre lunes". y escribe el

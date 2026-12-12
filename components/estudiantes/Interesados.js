@@ -9,6 +9,7 @@ import { formatoCel } from "@/lib/viajes/modelo";
 import { nuevoId } from "@/lib/estudiantes/datos";
 import CompartirLink, { urlCompleta } from "@/components/CompartirLink";
 import { cursoDe } from "./Inicio";
+import OpcionesCursos from "./OpcionesCursos";
 
 // Interesados (1-nov-2026: "Me interesa poder tener un listado de
 // interesados también"): los que preguntan por un curso y todavía no se
@@ -122,7 +123,7 @@ export function Interesados({ db, p, yo, ops, ir, avisar, abrirId = null }) {
           {/* V80 (notas del 13-nov, con foto: "Quitar Escribirle de nuevo
               el"): al agregar ya no se pone la fecha; se pone en el
               seguimiento ("Próximo seguimiento"). */}
-          <FormInteresado f={nuevo} setF={setNuevo} cursos={cursos} sinRecordar />
+          <FormInteresado f={nuevo} setF={setNuevo} cursos={cursos} categorias={db.categorias} cursosObj={db.cursos.filter((c) => c.activo)} sinRecordar />
           <div style={{ display: "flex", gap: 8, marginTop: 8 }}>
             <button className="btn btn-primary vj-btn" onClick={guardarNuevo}>
               Guardar
@@ -213,7 +214,7 @@ export function Interesados({ db, p, yo, ops, ir, avisar, abrirId = null }) {
   );
 }
 
-function FormInteresado({ f, setF, cursos, sinRecordar }) {
+function FormInteresado({ f, setF, cursos, categorias, cursosObj, sinRecordar }) {
   const set = (k, v) => setF((x) => ({ ...x, [k]: v }));
   return (
     <div className="ce-form">
@@ -232,9 +233,9 @@ function FormInteresado({ f, setF, cursos, sinRecordar }) {
           Curso que le interesa
           <select value={f.curso} onChange={(e) => set("curso", e.target.value)}>
             <option value="">No sabe todavía</option>
-            {cursos.map((c) => (
-              <option key={c}>{c}</option>
-            ))}
+            {/* V122 (maqueta V130, "6"): con el título de cada categoría. */}
+            {cursosObj ? <OpcionesCursos cursos={cursosObj} categorias={categorias} porNombre /> : cursos.map((c) => <option key={c}>{c}</option>)}
+            {f.curso && !cursos.includes(f.curso) && <option value={f.curso}>{f.curso}</option>}
           </select>
         </label>
         <label>
@@ -396,7 +397,7 @@ function DetalleInteresado({ x, db, p, yo, ops, ir, cursos, cerrar, avisar }) {
 
       {editando && (
         <div className="ce-etapa" style={{ marginTop: 10 }}>
-          <FormInteresado f={f} setF={setF} cursos={cursos} sinRecordar />
+          <FormInteresado f={f} setF={setF} cursos={cursos} categorias={db.categorias} cursosObj={db.cursos.filter((c) => c.activo)} sinRecordar />
           <div style={{ display: "flex", gap: 8, marginTop: 8 }}>
             <button
               className="btn btn-primary vj-btn"

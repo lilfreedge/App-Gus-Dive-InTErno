@@ -1,0 +1,135 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Maqueta V130 categorías</title>
+<style>
+:root{--pg:#e9eef2;--ink:#1a2733;--sub:#5c6b78;--card:#fff;--line:#d5dee5}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--pg:#11181f;--ink:#e6edf2;--sub:#9fb0bd;--card:#1a242d;--line:#2e3b46}}
+:root[data-theme="dark"]{--pg:#11181f;--ink:#e6edf2;--sub:#9fb0bd;--card:#1a242d;--line:#2e3b46}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--pg);color:var(--ink);overflow-x:clip}
+.maq{background:#1a2733;color:#fff;padding:14px 16px;font-size:14px;line-height:1.5}
+.maq b{font-size:16px}
+.wrap{max-width:900px;margin:0 auto;padding:16px 16px 48px}
+.sec{margin:0 0 30px}
+.sec h2{font-size:19px;margin:0 0 4px}
+.sec p.d{margin:0 0 12px;color:var(--sub);font-size:14px;line-height:1.5}
+.par{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:700px){.par{grid-template-columns:1fr}}
+.lab{font-size:13px;font-weight:800;letter-spacing:.05em;margin:0 0 6px;text-transform:uppercase}
+.lab.h{color:#8a97a3}.lab.n{color:#1f8f4e}
+.scr{background:#f4f6f8;border:1px solid #cfd8df;border-radius:18px;padding:12px;color:#1a2733;font-size:14px}
+.bar{background:#f6ce46;color:#2b2200;font-weight:800;border-radius:10px;padding:8px 10px;margin:-2px -2px 10px;font-size:13px}
+.bar.az{background:#4ebae8;color:#fff}
+.cc{background:#fff;border:1px solid #e3eaef;border-radius:12px;padding:10px 12px;margin-bottom:8px}
+.top{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.ch{display:inline-block;border-radius:999px;padding:2px 8px;font-size:11px;font-weight:800;margin-left:4px;background:#fdf3cf;color:#5c4700}
+.ed{border:1px solid #cfd8de;background:#fff;border-radius:8px;padding:4px 9px;font-size:12px;font-weight:700;color:#06324f}
+.pz{display:flex;flex-wrap:wrap;gap:4px;margin-top:7px}
+.pz span{background:#fdf3cf;color:#3d3000;border-radius:999px;padding:2px 7px;font-size:11px;font-weight:700}
+.pz span.na{background:#eef2f5;color:#9aa6b0;text-decoration:line-through}
+.gt{font-size:11.5px;font-weight:800;letter-spacing:.06em;color:#06324f;text-transform:uppercase;margin:12px 2px 6px;padding:4px 8px;background:#e6f6fd;border-radius:6px;display:inline-block}
+.gt:first-of-type{margin-top:0}
+.mas{color:#9aa6b0;font-size:12px;text-align:center;margin:-2px 0 6px}
+.nuevo{outline:2.5px solid #1f8f4e;outline-offset:2px;border-radius:10px;position:relative}
+.tag{display:inline-block;background:#1f8f4e;color:#fff;font-size:10.5px;font-weight:800;border-radius:6px;padding:1px 6px;margin-left:6px;vertical-align:2px;letter-spacing:.03em}
+.campo{margin-bottom:10px}.campo label{display:block;font-size:12.5px;font-weight:700;color:#5c6b78;margin-bottom:4px}
+.in{border:1.5px solid #cfd8de;border-radius:10px;padding:9px 11px;background:#fff;font-size:14px}
+.in.sel{display:flex;justify-content:space-between}
+.ios{background:#fff;border:1px solid #e3eaef;border-radius:14px;overflow:hidden;font-size:15px}
+.ios div{padding:9px 14px;border-bottom:1px solid #eef2f5}
+.ios .h{font-size:11.5px;color:#06324f;font-weight:800;padding:10px 14px 4px;border-bottom:none;text-transform:uppercase;letter-spacing:.05em;background:#f4fbff}
+.tabs{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
+.tabs span{border:1px solid #cfd8de;border-radius:999px;padding:5px 10px;font-size:12px;font-weight:700;background:#fff;color:#5c6b78}
+.tabs span.on{background:#8a6a00;color:#fff;border-color:#8a6a00}
+.mg{display:flex;gap:6px;align-items:center;padding:7px 0;border-bottom:1px solid #eef2f5}
+.mg .in{flex:1;padding:7px 10px}
+.mb{border:1px solid #cfd8de;background:#fff;border-radius:8px;padding:5px 8px;font-size:12px;font-weight:700;color:#06324f}
+.cnt{font-size:12px;color:#6b7a87;white-space:nowrap}
+.btnp{display:inline-block;background:#8a6a00;color:#fff;border-radius:10px;padding:8px 12px;font-weight:800;font-size:13px;margin-top:10px}
+.agc{background:#fff;border:1px solid #e3eaef;border-radius:14px;padding:11px 12px;margin-bottom:8px}
+.agc b{font-size:15px}.niv{font-size:11px;font-weight:800;background:#fdf1cf;color:#5c4700;border-radius:999px;padding:2px 8px;margin-left:4px}
+.agl{display:flex;justify-content:space-between;color:#5c6b78;font-size:12.5px;margin-top:4px}
+.vacio{color:#6b7a87;font-size:14px;line-height:1.5;background:#fff;border:1px dashed #cfd8de;border-radius:12px;padding:14px;text-align:center}
+.fin{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;font-size:14.5px;line-height:1.6}
+</style>
+</head><body>
+<div class="maq"><b>Maqueta V130 · Cursos separados por categorías</b><br>Hoy todos los cursos salen en una sola lista. La idea: separarlos en <b style="font-size:14px">Cursos de buceo</b>, <b style="font-size:14px">Primeros auxilios</b> y <b style="font-size:14px">Especialidades</b>, en todas partes, y que tú puedas cambiar las categorías. Lo nuevo está marcado en verde.</div>
+<div class="wrap">
+
+<div class="sec"><h2>1. Catálogo de cursos</h2><p class="d">Los cursos salen debajo de un título con su categoría.</p>
+<div class="par">
+<div><div class="lab h">Hoy</div><div class="scr"><div class="bar">Catálogo de cursos</div>
+<div class="cc"><div class="top"><span><b>Open Water Diver</b><span class="ch">RD$29,500</span></span><span class="ed">Editar</span></div><div class="pz"><span>Teoría 1</span><span>Teoría 2</span><span>Piscina</span><span>Caleta 1</span></div></div>
+<div class="cc"><div class="top"><span><b>BLS</b><span class="ch">Sin precio</span></span><span class="ed">Editar</span></div><div class="pz"><span>Teoría 1</span><span class="na">Teoría 2</span><span class="na">Piscina</span></div></div>
+<div class="cc"><div class="top"><span><b>OXY</b><span class="ch">Sin precio</span></span><span class="ed">Editar</span></div><div class="pz"><span>Teoría 1</span><span class="na">Teoría 2</span><span class="na">Piscina</span></div></div>
+<div class="cc"><div class="top"><span><b>Nitrox</b><span class="ch">RD$7,200</span></span><span class="ed">Editar</span></div><div class="pz"><span>Teoría 1</span><span class="na">Teoría 2</span><span class="na">Piscina</span></div></div>
+<div class="cc"><div class="top"><span><b>Buceo nocturno</b><span class="ch">Sin precio</span></span><span class="ed">Editar</span></div><div class="pz"><span>Teoría 1</span><span>Caleta 1</span></div></div>
+<div class="mas">… todos seguidos, sin separar</div></div></div>
+<div><div class="lab n">Después</div><div class="scr"><div class="bar">Catálogo de cursos</div>
+<span class="gt nuevo">Cursos de buceo</span>
+<div class="cc"><div class="top"><span><b>Open Water Diver</b><span class="ch">RD$29,500</span></span><span class="ed">Editar</span></div><div class="pz"><span>Teoría 1</span><span>Teoría 2</span><span>Piscina</span><span>Caleta 1</span></div></div>
+<div class="mas">… Advanced, Rescue, Divemaster, Instructor</div>
+<span class="gt nuevo">Primeros auxilios</span>
+<div class="cc"><div class="top"><span><b>BLS</b><span class="ch">Sin precio</span></span><span class="ed">Editar</span></div><div class="pz"><span>Teoría 1</span><span class="na">Teoría 2</span><span class="na">Piscina</span></div></div>
+<div class="cc"><div class="top"><span><b>OXY</b><span class="ch">Sin precio</span></span><span class="ed">Editar</span></div><div class="pz"><span>Teoría 1</span><span class="na">Teoría 2</span><span class="na">Piscina</span></div></div>
+<span class="gt nuevo">Especialidades</span>
+<div class="cc"><div class="top"><span><b>Nitrox</b><span class="ch">RD$7,200</span></span><span class="ed">Editar</span></div><div class="pz"><span>Teoría 1</span><span class="na">Teoría 2</span><span class="na">Piscina</span></div></div>
+<div class="cc"><div class="top"><span><b>Buceo nocturno</b><span class="ch">Sin precio</span></span><span class="ed">Editar</span></div><div class="pz"><span>Teoría 1</span><span>Caleta 1</span></div></div>
+<div class="mas">… Flotabilidad, Navegación, Boat &amp; Drift, Deep, Pez León</div></div></div>
+</div></div>
+
+<div class="sec"><h2>2. Editar un curso: tú escoges su categoría</h2><p class="d">En "Editar" hay un campo nuevo, "Categoría". Si lo cambias, el curso se mueve a esa parte de la lista.</p>
+<div class="par">
+<div><div class="lab h">Hoy</div><div class="scr"><div class="cc"><b>Editar: Buceo nocturno</b><div style="height:8px"></div>
+<div class="campo"><label>Nombre</label><div class="in">Buceo nocturno</div></div>
+<div class="campo"><label>Precio con ITBIS incluidos (RD$)</label><div class="in" style="color:#9aa6b0">Sin precio</div></div>
+<div class="mas" style="text-align:left">… pasos, itinerario, manual (igual)</div></div></div></div>
+<div><div class="lab n">Después</div><div class="scr"><div class="cc"><b>Editar: Buceo nocturno</b><div style="height:8px"></div>
+<div class="campo"><label>Nombre</label><div class="in">Buceo nocturno</div></div>
+<div class="campo"><label>Precio con ITBIS incluidos (RD$)</label><div class="in" style="color:#9aa6b0">Sin precio</div></div>
+<div class="campo nuevo" style="padding:4px"><label>Categoría <span class="tag">NUEVO</span></label><div class="in sel"><span>Especialidades</span><span>▾</span></div></div>
+<div class="mas" style="text-align:left">… pasos, itinerario, manual (igual)</div></div></div></div>
+</div></div>
+
+<div class="sec"><h2>3. Cambiar las categorías</h2><p class="d">Una pestaña nueva en el Catálogo, al lado de Instructores. Ahí les cambias el nombre, el orden (↑ ↓) o agregas una nueva. Una categoría solo se puede quitar si no tiene cursos.</p>
+<div class="par">
+<div><div class="lab h">Hoy</div><div class="scr"><div class="bar">Catálogo de cursos</div><div class="tabs"><span class="on">Cursos</span><span>Instructores</span></div><div class="vacio">No existe. Las categorías no se pueden cambiar desde el app.</div></div></div>
+<div><div class="lab n">Después</div><div class="scr"><div class="bar">Catálogo de cursos</div><div class="tabs"><span>Cursos</span><span class="on nuevo">Categorías</span><span>Instructores</span></div>
+<div class="cc">
+<div class="mg"><span class="in">Cursos de buceo</span><span class="mb">↑</span><span class="mb">↓</span><span class="cnt">5 cursos</span></div>
+<div class="mg"><span class="in">Primeros auxilios</span><span class="mb">↑</span><span class="mb">↓</span><span class="cnt">2 cursos</span></div>
+<div class="mg"><span class="in">Especialidades</span><span class="mb">↑</span><span class="mb">↓</span><span class="cnt">7 cursos</span></div>
+<span class="btnp">+ Nueva categoría</span></div></div></div>
+</div></div>
+
+<div class="sec"><h2>4. Link de interesados</h2><p class="d">Al tocar "¿Qué curso te interesa?", la lista sale con los títulos. Los títulos no se pueden escoger; solo separan.</p>
+<div class="par">
+<div><div class="lab h">Hoy</div><div class="scr"><div class="bar az">Registro de interesado</div><b>¿Qué curso te interesa?</b><div style="height:6px"></div><div class="ios"><div>Open Water Diver · Buceo básico</div><div>Advanced OWD · Buceo avanzado</div><div>Rescue Diver</div><div>BLS</div><div>OXY</div><div>Nitrox · Aire enriquecido</div><div>Flotabilidad</div><div>Buceo nocturno</div><div style="color:#9aa6b0">…</div></div></div></div>
+<div><div class="lab n">Después</div><div class="scr"><div class="bar az">Registro de interesado</div><b>¿Qué curso te interesa?</b><div style="height:6px"></div><div class="ios"><div class="h nuevo">Cursos de buceo</div><div>Open Water Diver · Buceo básico</div><div>Advanced OWD · Buceo avanzado</div><div>Rescue Diver</div><div class="h nuevo">Primeros auxilios</div><div>BLS</div><div>OXY</div><div class="h nuevo">Especialidades</div><div>Nitrox · Aire enriquecido</div><div>Flotabilidad</div><div>Buceo nocturno</div><div style="color:#9aa6b0">…</div></div></div></div>
+</div></div>
+
+<div class="sec"><h2>5. App Gus Dive › Cursos</h2><p class="d">El catálogo que ven los clientes, separado igual.</p>
+<div class="par">
+<div><div class="lab h">Hoy</div><div class="scr"><div style="font-size:20px;font-weight:800;margin-bottom:8px">Cursos</div>
+<div class="agc"><b>Open Water Diver</b><span class="niv">Buceo básico</span><div class="agl"><span>Próximo: lun 11 ene</span><span><b style="font-size:13px">RD$29,500</b> ›</span></div></div>
+<div class="agc"><b>BLS</b><div class="agl"><span>Sin fecha todavía</span><span>›</span></div></div>
+<div class="agc"><b>Nitrox</b><span class="niv">Aire enriquecido</span><div class="agl"><span>Sin fecha todavía</span><span><b style="font-size:13px">RD$7,200</b> ›</span></div></div>
+<div class="mas">… todos seguidos</div></div></div>
+<div><div class="lab n">Después</div><div class="scr"><div style="font-size:20px;font-weight:800;margin-bottom:8px">Cursos</div>
+<span class="gt nuevo">Cursos de buceo</span>
+<div class="agc"><b>Open Water Diver</b><span class="niv">Buceo básico</span><div class="agl"><span>Próximo: lun 11 ene</span><span><b style="font-size:13px">RD$29,500</b> ›</span></div></div>
+<span class="gt nuevo">Primeros auxilios</span>
+<div class="agc"><b>BLS</b><div class="agl"><span>Sin fecha todavía</span><span>›</span></div></div>
+<span class="gt nuevo">Especialidades</span>
+<div class="agc"><b>Nitrox</b><span class="niv">Aire enriquecido</span><div class="agl"><span>Sin fecha todavía</span><span><b style="font-size:13px">RD$7,200</b> ›</span></div></div>
+<div class="mas">…</div></div></div>
+</div></div>
+
+<div class="sec"><h2>6. Dentro del app: "Crear curso" y "Agregar interesado"</h2><p class="d">Donde el personal escoge el curso, la lista sale con los mismos títulos.</p>
+<div class="par">
+<div><div class="lab h">Hoy</div><div class="scr"><div class="bar">Crear curso</div><div class="campo"><label>Curso</label></div><div class="ios"><div>Open Water Diver</div><div>Advanced OWD</div><div>BLS</div><div>OXY</div><div>Nitrox</div><div>Buceo nocturno</div><div style="color:#9aa6b0">…</div></div></div></div>
+<div><div class="lab n">Después</div><div class="scr"><div class="bar">Crear curso</div><div class="campo"><label>Curso</label></div><div class="ios"><div class="h nuevo">Cursos de buceo</div><div>Open Water Diver</div><div>Advanced OWD</div><div class="h nuevo">Primeros auxilios</div><div>BLS</div><div>OXY</div><div class="h nuevo">Especialidades</div><div>Nitrox</div><div>Buceo nocturno</div><div style="color:#9aa6b0">…</div></div></div></div>
+</div></div>
+
+<div class="fin"><b>7. Link de cursos:</b> ya sale separado así desde antes. No cambia, solo que ahora usa los nombres y el orden que pongas en "Categorías".</div>
+</div>
+</body></html>

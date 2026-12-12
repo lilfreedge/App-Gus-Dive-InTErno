@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import { textoCalzado } from "@/lib/tallas";
 import { useRouter } from "next/navigation";
 import { CampoCel, IconoWA } from "@/components/viajes/Piezas";
@@ -9,6 +9,7 @@ import { leerPersona, guardarPersona, olvidarPersona, enApp, leerInicio, guardar
 import InstalarApp from "@/components/InstalarApp";
 import { IconHome, IconEstudiantes, IconDivingMask, IconCalendar, IconUser, IconMapPin, IconBell, IconArrowLeft, IconInstagram, IconGlobe, IconCheck, IconInfo } from "@/components/icons";
 import { horaBonita } from "@/lib/estudiantes/itinerario";
+import { agruparCursos } from "@/lib/estudiantes/categorias";
 
 // V81 -- "App Gus" (maqueta V82 aprobada: "1. app gus", "2. ok"; y "¿hay
 // manera de que la gente pueda poner su cédula una vez y que quede guardado
@@ -301,7 +302,7 @@ const NITROX_BENEFICIOS = [
 ];
 
 // ------------------------------------------------------------ cursos
-function Cursos({ catalogo, cursos, mensaje = "" }) {
+function Cursos({ catalogo, cursos, categorias = null, mensaje = "" }) {
   const [abierto, setAbierto] = useState(null);
   const c = abierto ? catalogo.find((x) => x.id === abierto) : null;
   if (c) {
@@ -396,7 +397,11 @@ function Cursos({ catalogo, cursos, mensaje = "" }) {
           {mensaje}
         </div>
       ) : null}
-      {catalogo.map((x) => {
+      {/* V122 (maqueta V130, "5"): los cursos debajo del título de su categoría. */}
+      {agruparCursos(catalogo, categorias).map((g) => (
+        <Fragment key={g.id}>
+          <div className="ag-cat-t">{g.nombre}</div>
+      {g.lista.map((x) => {
         const prox = cursos.find((f) => f.cursoId === x.id);
         return (
           <button key={x.id} className="ag-curso-cat" onClick={() => (setAbierto(x.id), window.scrollTo(0, 0))}>
@@ -411,6 +416,8 @@ function Cursos({ catalogo, cursos, mensaje = "" }) {
           </button>
         );
       })}
+        </Fragment>
+      ))}
       {!catalogo.length && <div className="pb-card pb-h">Pronto publicamos los cursos.</div>}
       <a className="ag-link" href="/me-interesa">
         ¿No hay tu curso? Avísanos que te interesa
@@ -659,7 +666,7 @@ function LoQueSaleEnInicio({ ver, cambiar }) {
   );
 }
 
-export default function AppGus({ cursos, catalogo = [], buceos, whatsapp = "", mensaje = "" }) {
+export default function AppGus({ cursos, catalogo = [], categorias = null, buceos, whatsapp = "", mensaje = "" }) {
   const [tab, setTabEstado] = useState("inicio");
   const [listo, setListo] = useState(false); // ya leyó lo guardado en el celular
   const [persona, setPersona] = useState(null);
@@ -930,7 +937,7 @@ export default function AppGus({ cursos, catalogo = [], buceos, whatsapp = "", m
         )}
 
         {/* ---------- Cursos ---------- */}
-        {tab === "cursos" && <Cursos catalogo={catalogo} cursos={cursos} mensaje={mensaje} />}
+        {tab === "cursos" && <Cursos catalogo={catalogo} cursos={cursos} categorias={categorias} mensaje={mensaje} />}
 
         {/* ---------- Buceos ---------- */}
         {tab === "buceos" && (

@@ -10,6 +10,7 @@ import AsignarOrden from "@/components/AsignarOrden";
 import { nombreCorto } from "@/lib/tecnicos";
 import BotonAvisarWhatsApp from "@/components/BotonAvisarWhatsApp";
 import { textoAvisado } from "@/lib/avisos-tecnicos";
+import { estaAfuera, salioATaller } from "@/lib/ordenes-estado";
 
 const BADGE_ESTADO = {
   "Pendiente por trabajar": "badge-rojo",
@@ -80,11 +81,11 @@ const CRITERIOS = {
   // propia pestaña, no acá también.
   por_trabajar: (o) =>
     (o.estado === "Pendiente por trabajar" || o.estado === "En proceso") &&
-    !((o.fecha_envio || o.fecha_envio_hidrostatica) && !o.fecha_retorno_tienda),
+    !estaAfuera(o),
   por_entregar: (o) => o.estado === "Pendiente por despachar",
   en_hold: (o) => o.en_espera,
   hidrostatica: (o) => o.fecha_envio_hidrostatica && !o.fecha_retorno_tienda,
-  reparacion: (o) => o.fecha_envio && !o.fecha_retorno_tienda,
+  reparacion: (o) => salioATaller(o) && !o.fecha_retorno_tienda,
   // V34: las abiertas que todavía no tienen técnico (solo la ve quien puede
   // asignar).
   sin_asignar: (o) => !o.tecnico_asignado_id,
@@ -274,7 +275,7 @@ export default function RegistroClient({
                   derecha, uno junto al otro. */}
               <div style={{ flex: 1, minWidth: 0 }}>
               <Link
-                href={`/app-clientes/ordenes/${o.id}`}
+                href={`/app-clientes/ordenes/${o.id}?desde=registro`}
                 style={{ display: "block", textDecoration: "none", color: "inherit" }}
               >
                 <span className="list-item-title">

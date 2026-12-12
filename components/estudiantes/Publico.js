@@ -13,6 +13,7 @@ import { leerPersona, guardarPersona } from "@/lib/app-gus";
 import InstalarApp, { VolverInicio, useAppGusActiva } from "@/components/InstalarApp";
 import { fechaCortaItinerario, horaBonita, itinerarioDeCatalogo } from "@/lib/estudiantes/itinerario";
 import { esOwd, esNitrox } from "@/lib/estudiantes/junto";
+import { agruparCursos } from "@/lib/estudiantes/categorias";
 import { DECLARACION_RESUMEN, DECLARACION_COMPLETA, SALUD_LISTA, SALUD_AIRE, SALUD_OTRO } from "@/lib/estudiantes/declaracion";
 
 // Control Estudiantes -- el link de registro del estudiante (público, sin
@@ -198,24 +199,16 @@ export function Privacidad() {
 }
 
 // V121: "declara" y "salud" (leer y aceptar, maqueta V126 "3") entre el curso y los documentos.
-const PROGRESO = ["datos", "curso", "declara", "salud", "docs"];
+const PROGRESO = ["datos", "curso", "declara", "salud", "firma", "docs"];
 
 // V59: las nacionalidades más comunes de quienes vienen a la tienda.
 export const NACIONALIDADES = ["Estados Unidos", "España", "Venezuela", "Haití", "Colombia", "Puerto Rico", "Canadá", "Italia", "Francia", "Alemania", "Argentina", "Cuba", "México", "Reino Unido", "Otra"];
 
 // V65 ("286"): los grupos del link y la información de cada curso.
-const GRUPOS_CURSO = [
-  { k: "buceo", t: "Cursos de buceo" },
-  { k: "primeros_auxilios", t: "Primeros auxilios" },
-  { k: "especialidad", t: "Especialidades" },
-  { k: "otros", t: "Otros" },
-];
-function gruposCursos(cursos) {
-  if (!cursos.some((c) => c.grupo)) return [{ k: "todos", t: "", lista: cursos }];
-  const conocidos = GRUPOS_CURSO.map((g) => ({ ...g, lista: cursos.filter((c) => (c.grupo || "buceo") === g.k) }));
-  const resto = cursos.filter((c) => c.grupo && !GRUPOS_CURSO.some((g) => g.k === c.grupo));
-  if (resto.length) conocidos[3].lista.push(...resto);
-  return conocidos.filter((g) => g.lista.length);
+// V122 (maqueta V130, "7"): las categorías salen del Catálogo (nombre y
+// orden que pone la tienda; lib/estudiantes/categorias.js).
+function gruposCursos(cursos, categorias) {
+  return agruparCursos(cursos, categorias).map((g) => ({ k: g.id, t: g.nombre, lista: g.lista }));
 }
 // V103 (maqueta V106, "así es que lo quiero", "no en paréntesis"): la etiqueta
 // corta del curso junto al nombre, igual que en el app Gus Dive (info.nivel).
@@ -342,7 +335,7 @@ const celDePre = (x) => {
   return dg ? (dg.length === 10 ? formatoCel(dg) : `+${dg}`) : "";
 };
 
-export default function EstudiantePublico({ cursos, tienda, conFechas = false, fijo = "", noAbierto = false, marcaInteresado = "", preInicial = null, mis = false }) {
+export default function EstudiantePublico({ cursos, categorias = null, tienda, conFechas = false, fijo = "", noAbierto = false, marcaInteresado = "", preInicial = null, mis = false }) {
   // V79 (maqueta V79, "3. A"): si el link trae la marca de un interesado,
   // avisa que lo abrió (queda en su seguimiento).
   useEffect(() => {
@@ -378,6 +371,25 @@ export default function EstudiantePublico({ cursos, tienda, conFechas = false, f
   const [saludOtro, setSaludOtro] = useState("");
   const [forma, setForma] = useState(false);
   const [verdad, setVerdad] = useState(false);
+  // V122 (maqueta V138): la firma en el registro (dibujada o subida en una imagen).
+  const [firmaOk, setFirmaOk] = useState(false);
+  const [firmaError, setFirmaError] = useState("");
+  const [subiendoFirma, setSubiendoFirma] = useState(false);
+  async function subirFirma(ev) {
+    const archivo = ev.target.files?.[0];
+    ev.target.value = "";
+    if (!archivo) return;
+    if (!/^image\/(png|jpeg)$/.test(archivo.type)) return setFirmaError("Sube la firma en una imagen PNG o JPG.");
+    setFirmaError("");
+    setSubiendoFirma(true);
+    try {
+      await subirArchivo(id, "firma", archivo, res?.estudianteId);
+      setFirmaOk(true);
+    } catch (e) {
+      setFirmaError(e.message);
+    }
+    setSubiendoFirma(false);
+  }
   const [tipoDoc, setTipoDoc] = useState("cedula");
   const [avisoDni, setAvisoDni] = useState(false);
   const [adelanto, setAdelanto] = useState(false); // V61: subió documentos desde la lista de espera
@@ -541,7 +553,9 @@ export default function EstudiantePublico({ cursos, tienda, conFechas = false, f
       if (!menor) guardarPersona({ tipoDoc, doc, cel, primer: primerNombre(d.nombre) || buzo?.primer || "" });
       // V61 ("201"): si queda en lista de espera, va directo a "¡Listo!"; los
       // documentos son opcionales ("¿Quieres adelantar?").
-      ir(r.espera && !r.ya ? "listo" : "docs");
+      // V122 (maqueta V137/V138, "1. B"): recién registrado, firma aquí mismo
+      // (va en su récord de entrenamiento). Si ya estaba registrado, sigue como antes.
+      ir(r.ya ? "docs" : "firma");
     });
   // V76 (maqueta V78 "OK"): mientras escribe su celular en "Tus datos" (solo
   // cuando no lo encontramos por su cédula), se busca si ya estaba anotado
@@ -913,7 +927,7 @@ export default function EstudiantePublico({ cursos, tienda, conFechas = false, f
                 con "Avísame". */}
             {(() => {
               const avisar = (c) => (setCursoSel(c.id), setCursoId(c.id), setFechaVista(""), ir("espera"));
-              return gruposCursos(cursos).map((g) => (
+              return gruposCursos(cursos, categorias).map((g) => (
                 <div key={g.k}>
                   {g.t && <div className="ce-op-grupo">{g.t}</div>}
                     {g.lista.filter((c) => c.fechas.length).map((c) => {
@@ -1299,6 +1313,39 @@ export default function EstudiantePublico({ cursos, tienda, conFechas = false, f
             </button>
             <button className="pb-btn sec" onClick={() => ir("declara")}>
               Atrás
+            </button>
+          </div>
+        )}
+
+        {/* V122 (maqueta V137/V138): la firma, después de la salud. Se guarda en su
+            curso y sale sola en su récord de entrenamiento, en cada clase. */}
+        {paso === "firma" && res && (
+          <div className="pb-card">
+            <div className="pb-t">{res.menor || menor ? "Firma del padre, madre o tutor" : "Tu firma"}</div>
+            <div className="pb-h">Firma con el dedo. Con tu firma aceptas la declaración y confirmas lo que marcaste en tu salud. Va en tu récord de entrenamiento.</div>
+            {firmaOk ? (
+              <div className="ce-pub-foto ok">
+                <IconCheck size={18} />
+                <span>
+                  <b>Firma guardada ✓</b>
+                </span>
+              </div>
+            ) : (
+              <>
+                <Firma id={id} estudianteId={res.estudianteId} alFirmar={() => setFirmaOk(true)} />
+                <div className="ce-firma-subir">
+                  <b>¿Ya tienes tu firma en una imagen?</b>
+                  <label className="pb-btn sec" style={{ display: "block", textAlign: "center", cursor: "pointer" }}>
+                    {subiendoFirma ? "Subiendo…" : "Subir mi firma (PNG o JPG)"}
+                    <input type="file" accept="image/png,image/jpeg" hidden disabled={subiendoFirma} onChange={subirFirma} />
+                  </label>
+                  <small>Mejor con fondo blanco o transparente.</small>
+                </div>
+              </>
+            )}
+            {firmaError && <div className="pb-error">{firmaError}</div>}
+            <button className="pb-btn" disabled={!firmaOk} onClick={() => ir(res.espera ? "listo" : "docs")}>
+              Seguir
             </button>
           </div>
         )}

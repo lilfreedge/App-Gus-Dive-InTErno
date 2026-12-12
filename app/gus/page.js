@@ -8,6 +8,7 @@ import { fechasProximas } from "@/lib/estudiantes/fechas-servidor";
 import { TIENDA } from "@/lib/viajes/servidor";
 import AppGus from "@/components/AppGus";
 import { metaClientes, APP_CLIENTES } from "@/lib/metadata-clientes";
+import { cargarCategorias } from "@/lib/estudiantes/categorias";
 
 export const dynamic = "force-dynamic";
 // V81 -- "App Gus" (maqueta V82 aprobada): la app de los clientes. V83: se
@@ -33,7 +34,8 @@ export default async function AppGusPage() {
   const { data: cs } = await s.from("est_cursos").select("*").eq("activo", true).order("orden").order("nombre");
   // V88 (maqueta V89): el mensaje de arriba de la lista de cursos. V103 ("quitemos esa
   // sección de poner un mensaje para los cursos"): ya no sale ninguno.
-  const cursosLink = (cs || []).filter((c) => c.en_link !== false);
+  // V122: todos los del catálogo, igual que en los links (sin ninguno escondido).
+  const cursosLink = cs || [];
   const { conFechas, porCurso } = await fechasProximas(s, cursosLink.map((c) => c.id));
   const cursos = conFechas
     ? cursosLink
@@ -65,5 +67,7 @@ export default async function AppGusPage() {
   }));
   // V105 ("110. C. Quita alquileres de equipo"): el Inicio ya no enseña los
   // precios de alquiler, así que ya no se piden (la tabla no se tocó).
-  return <AppGus cursos={cursos} catalogo={catalogo} buceos={buceos} whatsapp={TIENDA.whatsapp} />;
+  // V122 (maqueta V130, "5"): el catálogo por categorías.
+  const categorias = await cargarCategorias(s);
+  return <AppGus cursos={cursos} catalogo={catalogo} categorias={categorias} buceos={buceos} whatsapp={TIENDA.whatsapp} />;
 }

@@ -1,0 +1,205 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Maqueta V143 órdenes del cliente</title>
+<style>
+:root{--pg:#e9eef2;--ink:#1a2733;--sub:#5c6b78;--card:#fff;--line:#d5dee5}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--pg:#11181f;--ink:#e6edf2;--sub:#9fb0bd;--card:#1a242d;--line:#2e3b46}}
+:root[data-theme="dark"]{--pg:#11181f;--ink:#e6edf2;--sub:#9fb0bd;--card:#1a242d;--line:#2e3b46}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--pg);color:var(--ink);overflow-x:clip}
+.maq{background:#1a2733;color:#fff;padding:14px 16px;font-size:14px;line-height:1.5}.maq b{font-size:16px}
+.wrap{max-width:1000px;margin:0 auto;padding:16px 16px 48px}
+.sec{margin:0 0 36px}.sec h2{font-size:19px;margin:0 0 4px}.sec p.d{margin:0 0 12px;color:var(--sub);font-size:14px;line-height:1.55}
+.par{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+.tres{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;align-items:start}
+@media (max-width:820px){.par,.tres{grid-template-columns:1fr}}
+.lab{font-size:13px;font-weight:800;letter-spacing:.05em;margin:0 0 6px;text-transform:uppercase}.lab.h{color:#8a97a3}.lab.n{color:#1f8f4e}
+.scr{background:#f4f6f8;border:1px solid #cfd8df;border-radius:16px;overflow:hidden;color:#1a2733;font-size:13.5px}
+.bar{background:#0a3d62;color:#fff;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:13px}
+.bar .ic{display:flex;gap:10px;align-items:center}
+.bell{position:relative;width:20px;height:20px;display:inline-block}
+.bell svg{width:20px;height:20px}
+.bell i{position:absolute;top:-5px;right:-7px;background:#cd3b28;color:#fff;font-style:normal;font-size:10px;font-weight:800;border-radius:999px;padding:0 5px;line-height:15px}
+.in{padding:12px}
+.ord{background:#fff;border:1px solid #e3eaef;border-radius:12px;overflow:hidden}
+.o{display:flex;justify-content:space-between;gap:8px;padding:9px 11px;border-bottom:1px solid #eef2f5;align-items:center}
+.o:last-child{border-bottom:none}
+.o b{font-size:13px}.o small{display:block;color:#c0392b;font-size:11.5px;font-weight:600}
+.o .no{color:#6b7a87;font-weight:600}
+.o .f{font-weight:800;color:#0a3d62;font-size:12.5px;white-space:nowrap}
+.chip{display:inline-block;border-radius:999px;padding:2px 8px;font-size:11px;font-weight:800;margin-left:4px;vertical-align:1px}
+.chip.nota{background:#fff1c9;color:#7a4b00;border:1px solid #f0d39a}
+.chip.nota:before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:#e08a00;margin-right:5px;vertical-align:1px}
+.chip.ep{background:#fdf1e2;color:#a35a00}
+.ht{font-size:12px;font-weight:800;color:#0a3d62;margin:2px 2px 8px}
+.ficha{background:#fff;border:1px solid #e3eaef;border-radius:12px;padding:11px}
+.ficha .k{font-size:11px;color:#6b7a87}.ficha .v{font-weight:800;margin-bottom:6px}
+.ni{background:#eef3f7;border:1px solid #e3eaef;border-radius:12px;padding:9px;margin-top:8px}
+.ni .t{font-size:11px;font-weight:800;color:#5c6b78;letter-spacing:.04em;text-transform:uppercase;margin-bottom:6px}
+.nota{background:#fff;border:1px solid #e3eaef;border-radius:10px;padding:8px 9px;font-size:13px}
+.nota.new{border:2px solid #e3a500;background:#fffaf0}
+.nota .m{display:flex;justify-content:space-between;font-size:11.5px;color:#6b7a87;margin-bottom:3px;gap:6px}
+.nota .m .q{color:#c0392b;font-weight:700}
+.nueva{background:#e3a500;color:#fff;border-radius:6px;font-size:10px;font-weight:800;padding:1px 6px;margin-left:5px}
+.leida{margin-top:6px;font-size:12px;color:#1f6b44;font-weight:700}
+.leida.no{color:#8a97a3}
+.btok{display:inline-block;margin-top:7px;background:#0a3d62;color:#fff;border-radius:8px;padding:6px 10px;font-weight:800;font-size:12.5px}
+.add{display:flex;gap:6px;margin-top:8px}.add span{flex:1;border:1px solid #cfd8de;border-radius:8px;padding:6px 8px;color:#9aa6b0;background:#fff;font-size:12.5px}.add b{background:#8395a7;color:#fff;border-radius:8px;padding:6px 10px;font-size:12.5px}
+.camp{background:#fff;border:1px solid #cfd8de;border-radius:12px;box-shadow:0 8px 22px rgba(0,0,0,.12);margin:8px 12px 12px auto;width:92%}
+.camp .h{font-weight:800;padding:9px 11px;border-bottom:1px solid #eef2f5;font-size:13px}
+.camp .it{padding:9px 11px;border-bottom:1px solid #eef2f5;font-size:12.5px;line-height:1.4}.camp .it:last-child{border-bottom:none}
+.camp .it small{display:block;color:#8a97a3;font-size:11px}
+.camp .it.nl{background:#f4f9ff}
+.toast{margin:10px 12px 0;background:#fff;border:1px solid #cfd8de;border-left:5px solid #1f8f4e;border-radius:12px;box-shadow:0 8px 22px rgba(0,0,0,.14);padding:10px 11px;display:flex;gap:10px;align-items:center;font-size:13px}
+.toast b{display:block}.toast small{color:#6b7a87;font-size:12px}
+.toast .ver{margin-left:auto;background:#0a3d62;color:#fff;border-radius:8px;padding:5px 9px;font-weight:800;font-size:12px;white-space:nowrap}
+.toast .x{color:#8a97a3;font-weight:800;padding:0 2px}
+.ops{display:flex;gap:7px;flex-wrap:wrap;margin:0 0 12px}
+.op{border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:8px 13px;font-size:13.5px;font-weight:800;cursor:pointer;font-family:inherit;color:var(--ink)}
+.op.on{border-color:#cd3b28;background:#fdecea;color:#8a1f12}
+.nota2{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;font-size:14px;line-height:1.55;margin-top:12px}
+.nota2 p{margin:0 0 6px}
+.cl{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px}
+@media (max-width:700px){.cl{grid-template-columns:1fr}}
+.ci{display:flex;gap:8px;align-items:flex-start;padding:8px;border:1px solid var(--line);border-radius:10px;cursor:pointer;font-size:13.5px;line-height:1.35;background:var(--card)}
+.ci input{margin-top:2px;width:16px;height:16px;flex:0 0 auto}
+.ci small{display:block;color:var(--sub);font-size:12px}
+.back{color:#1e6091;font-weight:700;font-size:13px;margin-bottom:4px;display:block}
+.miga{font-size:12px;color:#5c6b78;margin-bottom:6px}.miga b{color:#1e6091}
+.flecha{font-size:13px;line-height:1.7;background:#fff;border:1px solid #e3eaef;border-radius:12px;padding:10px 12px}
+.flecha .ok{color:#1f6b44;font-weight:800}.flecha .mal{color:#c0392b;font-weight:800}
+
+.chip.esp{background:#efe9fb;color:#5b3aa6;border:1px solid #d6c8f3}
+.chip.ya{background:#e8f6ee;color:#1f6b44;border:1px solid #bfe3cc}
+.chip.ll{background:#e6f1fb;color:#1e6091}
+.box{background:#f5f1fd;border:1.5px solid #d6c8f3;border-radius:12px;padding:10px;margin-top:8px;font-size:13px;color:#3f2a78}
+.box b{display:block;margin-bottom:2px}
+.box .bt2{display:inline-block;margin-top:7px;border:1px solid #cfd8de;background:#fff;color:#0a3d62;border-radius:8px;padding:5px 9px;font-weight:800;font-size:12px}
+.pick{background:#fff;border:1px solid #cfd8de;border-radius:12px;margin-top:8px;overflow:hidden}
+.pick .h{padding:8px 10px;font-weight:800;font-size:12.5px;border-bottom:1px solid #eef2f5}
+.pick .r{padding:9px 10px;border-bottom:1px solid #eef2f5;font-size:13px;display:flex;justify-content:space-between;gap:6px}
+.pick .r:last-child{border-bottom:none}.pick .r.on{background:#f5f1fd;font-weight:700}
+.pick small{color:#6b7a87}
+.btn1{display:inline-block;background:#0a3d62;color:#fff;border-radius:9px;padding:8px 12px;font-weight:800;font-size:13px}
+.btn2{display:inline-block;background:#fff;color:#0a3d62;border:1px solid #cfd8de;border-radius:9px;padding:8px 12px;font-weight:800;font-size:13px}
+.lista{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 16px;font-size:14px;line-height:1.6}
+.lista ol{margin:0;padding-left:20px}
+.q{background:#fff8e1;border:1.5px solid #f3d27a;border-radius:14px;padding:12px 16px;font-size:14.5px;line-height:1.6;color:#3d2c00}
+.q ol{margin:0;padding-left:20px}
+
+.reglas{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+@media (max-width:820px){.reglas{grid-template-columns:1fr 1fr}}
+@media (max-width:460px){.reglas{grid-template-columns:1fr}}
+.regla{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;font-size:14px;line-height:1.45}
+.regla .n{display:inline-flex;width:24px;height:24px;border-radius:50%;background:#0a3d62;color:#fff;font-weight:800;font-size:13px;align-items:center;justify-content:center;margin-bottom:6px}
+.regla b{display:block;margin-bottom:4px}
+.regla small{display:inline-block;font-size:12px;font-weight:800;border-radius:999px;padding:1px 8px}
+.regla small.tu{background:#e6eef5;color:#0a3d62}
+.regla small.yo{background:#e8f6ee;color:#1f6b44}
+.ej{background:var(--card);border:1px dashed var(--line);border-radius:14px;padding:12px 14px;font-size:14px;line-height:1.55;margin-top:12px}
+.rec{display:inline-block;font-size:11px;font-weight:800;color:#1f6b44;background:#e8f6ee;border-radius:999px;padding:1px 7px;margin-left:4px}
+.chip.ya:before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:#1f8f4e;margin-right:5px;vertical-align:1px}
+.boxv{background:#eef8f2;border:1.5px solid #bfe3cc;border-radius:12px;padding:10px;margin-top:8px;font-size:13px;color:#1f5a3a}
+.boxv b{display:block;margin-bottom:2px}
+.gr,.o small.gr{color:#6b7a87;font-weight:600}
+.o .f{flex-shrink:0}
+.tec{background:#fff;border:1px solid #e3eaef;border-radius:12px;padding:10px 11px;margin-bottom:8px}
+.tec .t{font-size:16px;font-weight:800}
+.tec .s{font-size:12.5px;color:#5c6b78;margin-top:3px}
+.pill{display:inline-block;margin-left:6px;font-size:11.5px;font-weight:800;border-radius:999px;padding:2px 8px;vertical-align:2px;white-space:nowrap}
+.pill.r{color:#c0392b;background:#fdecea}
+.pill.m{color:#5b3aa6;background:#efe9fb}
+.donde{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 16px;font-size:14px;line-height:1.6;margin-bottom:12px}
+.donde ol{margin:0;padding-left:20px}
+
+.mk{outline:2.5px solid #cd3b28;outline-offset:2px;border-radius:6px}
+.mkv{outline:2.5px solid #1f8f4e;outline-offset:2px;border-radius:6px}
+.flecha{font-size:12px;font-weight:800;margin-top:6px}.flecha.r{color:#cd3b28}.flecha.v{color:#1f8f4e}
+.chip.cnt{background:#e6eef5;color:#0a3d62;border:1px solid #c9d8e6}
+.grupo{border:1.5px solid #c9d8e6;border-radius:12px;margin:8px;overflow:hidden;background:#fbfdff}
+.grupo .gh{background:#e6eef5;color:#0a3d62;font-weight:800;font-size:12px;padding:6px 10px}
+.boxc{background:#f3f7fb;border:1.5px solid #c9d8e6;border-radius:12px;padding:10px;margin-top:8px;font-size:13px;color:#0a3d62}
+.boxc b{display:block;margin-bottom:4px}
+.boxc .li{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-top:1px solid #dde7ef;font-size:12.5px}
+.boxc .li:first-of-type{border-top:none}
+.boxc .li u{color:#1e6091;text-decoration:none;font-weight:800}
+.tabla{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;font-size:13.5px}
+.tabla th,.tabla td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+.tabla th{font-size:12px;color:var(--sub);text-transform:uppercase;letter-spacing:.04em}
+.tabla td.n{font-weight:800;color:var(--sub);width:28px}
+.tabla td.w{color:var(--sub);width:30%}
+.tabla tr:last-child td{border-bottom:none}
+.tabla .sm{display:block;color:var(--sub);font-size:12.5px;margin-top:2px}
+@media (max-width:640px){.tabla td.w{width:auto}.tabla thead{display:none}.tabla tr{display:block;border-bottom:1px solid var(--line);padding:6px 0}.tabla td{display:block;border:none;padding:3px 10px}.tabla td.n{display:inline-block}}
+.perm{background:#fff;border:1px solid #e3eaef;border-radius:12px;overflow:hidden}
+.perm .r{display:flex;justify-content:space-between;align-items:center;padding:9px 11px;border-bottom:1px solid #eef2f5;font-size:13px;gap:8px}
+.perm .r:last-child{border-bottom:none}
+.perm .r.nuevo{background:#eef8f2}
+.sw{width:34px;height:20px;border-radius:999px;background:#cfd8de;position:relative;flex:0 0 auto}
+.sw:after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff}
+.sw.on{background:#1f8f4e}.sw.on:after{left:16px}
+.nv{font-size:10.5px;font-weight:800;color:#fff;background:#1f8f4e;border-radius:5px;padding:1px 5px;margin-left:6px}
+.conf{background:#fff;border:1px solid #cfd8de;border-radius:12px;padding:10px;margin-top:8px;font-size:13px;box-shadow:0 6px 16px rgba(0,0,0,.08)}
+
+.chip.cnt b{font-weight:900}
+.tarj{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.tj{border:1.5px solid #c9d8e6;background:#fff;border-radius:10px;padding:6px 8px;font-size:12px;line-height:1.3;min-width:0;flex:1 1 30%}
+.tj b{display:block;color:#0a3d62;font-size:12.5px}
+.tj.esta{border-color:#0a3d62;background:#e6eef5}
+.tj small{color:#5c6b78}
+.pt{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:0}
+.pt.g{background:#1f8f4e}.pt.s{background:#9aa6b0}.pt.m{background:#7a5bd0}
+.prog{height:7px;border-radius:999px;background:#dde7ef;overflow:hidden;margin:6px 0 4px}.prog i{display:block;height:100%;width:33%;background:#1f8f4e}
+</style>
+</head><body>
+<div class="maq"><b>Maqueta V143 · Las órdenes del cliente</b><br>Tus respuestas a la V142: 1 A con otro texto, 2 otra opción, 3 ok, 4 muéstrame. Nombres de prueba.</div>
+<div class="wrap">
+
+<div class="sec"><h2>1. Qué dice la etiqueta en el Inicio</h2>
+<p class="d">En vez de "3 órdenes del cliente", que diga los números. Toca a, b o c.</p>
+<div class="ops" id="e-ops"></div>
+<div class="par">
+<div><div class="lab h">Hoy</div><div class="scr"><div class="in"><div class="ht">Órdenes pendientes por trabajar (8)</div><div class="ord"><div class="o"><span><span class="no">No. 2217</span> <b>Fundación Ejemplo — Regulador</b><small>Atrasada — lleva 19 días en tienda</small></span><span class="f">21/11/2026</span></div><div class="o"><span><span class="no">No. 2219</span> <b>Fundación Ejemplo — BC</b><small>Atrasada — lleva 19 días en tienda</small></span><span class="f">21/11/2026</span></div><div class="o"><span><span class="no">No. 2220</span> <b>Ana Ruiz — Regulador</b></span><span class="f">28/11/2026</span></div></div><div class="ht" style="margin-top:14px">Órdenes en prueba hidrostáticas (1)</div><div class="ord"><div class="o"><span><span class="no">No. 2218</span> <b>Fundación Ejemplo — Tanque</b></span><span class="f">22/11/2026</span></div></div></div></div></div>
+<div><div class="lab n" id="e-lab"></div><div class="scr"><div class="in"><div id="e-desp"></div><div style="font-size:12px;color:#6b7a87;margin-top:8px" id="e-n"></div></div></div></div>
+</div>
+</div>
+
+<div class="sec"><h2>2. La caja dentro de la orden</h2>
+<p class="d">La 1 es la de la V142. Toca 2 y 3 para ver las otras.</p>
+<div class="ops" id="k-ops"></div>
+<div class="par">
+<div><div class="lab h">Hoy · orden 2217</div><div class="scr"><div class="in"><div class="ficha"><div class="k">No. de orden</div><div class="v">2217 — Fundación Ejemplo</div><div class="k">Equipo</div><div class="v">Regulador</div></div><div style="font-size:12px;color:#6b7a87;margin:0 12px 12px">Hay que buscar al cliente para saber qué más trajo.</div></div></div></div>
+<div><div class="lab n" id="k-lab"></div><div class="scr"><div class="in"><div id="k-desp"></div><div style="font-size:12px;color:#6b7a87;margin-top:8px" id="k-n"></div></div></div></div>
+</div>
+</div>
+
+<div class="sec"><h2>3. Tu punto 4, mostrado</h2>
+<p class="d">La pregunta era si dejamos fuera la <b>nota morada de espera</b> que te enseñé en la V141. Así se ve cada cosa en la orden 2217:</p>
+<div class="par">
+<div><div class="lab h">Lo que te enseñé antes (V141): con nota de espera</div><div class="scr"><div class="in"><div class="ord"><div class="o" style="background:#faf7ff"><span><span class="no">No. 2217</span> <b>Fundación Ejemplo — Regulador</b><br><span class="chip esp" style="margin-left:0">Esperando que llegue la orden 2218</span><small class="gr">Tanque en prueba hidrostática desde el 22/11</small></span><span class="f">21/11/2026</span></div></div><div class="ficha" style="margin-top:10px"><div class="k">Dentro de la orden 2217</div><div class="box"><b>Esperando que llegue la orden 2218 para trabajar</b>Tanque · en prueba hidrostática desde el 22/11.<br><span class="bt2">No necesita esperar</span></div></div><div style="font-size:12px;color:#6b7a87;margin-top:8px">Nota morada que dice que la orden <b>espera</b> al tanque, aunque a veces la trabajan igual. Se quita "Atrasada" y hace falta el botón y el permiso.</div></div></div></div>
+<div><div class="lab n">Lo que propongo ahora: sin nota de espera</div><div class="scr"><div class="in"><div class="ord"><div class="o"><span><span class="no">No. 2217</span> <b>Fundación Ejemplo — Regulador</b><br><span class="chip cnt" style="margin-left:0">Órdenes del cliente: <b>2217</b> · 2218 · 2219</span><small>Atrasada — lleva 19 días en tienda</small></span><span class="f">21/11/2026</span></div></div><div class="ficha" style="margin-top:10px"><div class="k">Dentro de la orden 2217</div><div class="boxc"><b>Este cliente tiene 3 órdenes abiertas</b><div class="li"><u>No. 2218</u><span>Tanque · en prueba hidrostática desde el 22/11</span></div><div class="li"><u>No. 2219</u><span>BC · pendiente por trabajar</span></div></div></div><div style="font-size:12px;color:#6b7a87;margin-top:8px">Sin nota morada: solo se ve qué más trajo el cliente y dónde está. Ustedes deciden si la trabajan ya o esperan. "Atrasada" sigue igual que hoy.</div></div></div></div>
+</div>
+</div>
+
+<div class="sec"><h2>Preguntas</h2>
+<div class="q"><ol>
+<li><b>Etiqueta en el Inicio:</b> ¿a, b o c? Yo prefiero la c, porque además dice cuál está fuera.</li>
+<li><b>Caja dentro de la orden:</b> ¿1, 2 o 3? Yo prefiero la 3, porque ayuda a entregar todo junto.</li>
+<li><b>Punto 4:</b> ¿nos quedamos con "ahora", sin la nota morada de espera?</li>
+</ol></div>
+</div>
+
+</div>
+<script>
+{
+const $=id=>document.getElementById(id);
+function tog(D,ops,lab,desp,n,pref,ini){
+ let k=ini;
+ const p=()=>{$(ops).innerHTML=Object.entries(D).map(([x,v])=>'<button class="op'+(x===k?' on':'')+'" data-k="'+x+'">'+v.t+'</button>').join('');
+  $(lab).textContent='Después · '+pref+' '+k;$(desp).innerHTML=D[k].d;$(n).textContent=D[k].n;};
+ $(ops).addEventListener('click',e=>{const x=e.target.dataset.k;if(x){k=x;p();}});p();
+}
+tog({"a": {"t": "a) Con la 2218 y la 2219", "d": "<div class=\"ht\">\u00d3rdenes pendientes por trabajar (8)</div><div class=\"ord\"><div class=\"o\"><span><span class=\"no\">No. 2217</span> <b>Fundaci\u00f3n Ejemplo \u2014 Regulador</b><br><span class=\"chip cnt\" style=\"margin-left:0\">Con la 2218 y la 2219</span><small>Atrasada \u2014 lleva 19 d\u00edas en tienda</small></span><span class=\"f\">21/11/2026</span></div><div class=\"o\"><span><span class=\"no\">No. 2219</span> <b>Fundaci\u00f3n Ejemplo \u2014 BC</b><br><span class=\"chip cnt\" style=\"margin-left:0\">Con la 2217 y la 2218</span><small>Atrasada \u2014 lleva 19 d\u00edas en tienda</small></span><span class=\"f\">21/11/2026</span></div><div class=\"o\"><span><span class=\"no\">No. 2220</span> <b>Ana Ruiz \u2014 Regulador</b></span><span class=\"f\">28/11/2026</span></div></div><div class=\"ht\" style=\"margin-top:14px\">\u00d3rdenes en prueba hidrost\u00e1ticas (1)</div><div class=\"ord\"><div class=\"o\"><span><span class=\"no\">No. 2218</span> <b>Fundaci\u00f3n Ejemplo \u2014 Tanque</b><br><span class=\"chip cnt\" style=\"margin-left:0\">Con la 2217 y la 2219</span></span><span class=\"f\">22/11/2026</span></div></div>", "n": "Dice las otras \u00f3rdenes del cliente."}, "b": {"t": "b) \u00d3rdenes del cliente: 2217 \u00b7 2218 \u00b7 2219", "d": "<div class=\"ht\">\u00d3rdenes pendientes por trabajar (8)</div><div class=\"ord\"><div class=\"o\"><span><span class=\"no\">No. 2217</span> <b>Fundaci\u00f3n Ejemplo \u2014 Regulador</b><br><span class=\"chip cnt\" style=\"margin-left:0\">\u00d3rdenes del cliente: <b>2217</b> \u00b7 2218 \u00b7 2219</span><small>Atrasada \u2014 lleva 19 d\u00edas en tienda</small></span><span class=\"f\">21/11/2026</span></div><div class=\"o\"><span><span class=\"no\">No. 2219</span> <b>Fundaci\u00f3n Ejemplo \u2014 BC</b><br><span class=\"chip cnt\" style=\"margin-left:0\">\u00d3rdenes del cliente: 2217 \u00b7 2218 \u00b7 <b>2219</b></span><small>Atrasada \u2014 lleva 19 d\u00edas en tienda</small></span><span class=\"f\">21/11/2026</span></div><div class=\"o\"><span><span class=\"no\">No. 2220</span> <b>Ana Ruiz \u2014 Regulador</b></span><span class=\"f\">28/11/2026</span></div></div><div class=\"ht\" style=\"margin-top:14px\">\u00d3rdenes en prueba hidrost\u00e1ticas (1)</div><div class=\"ord\"><div class=\"o\"><span><span class=\"no\">No. 2218</span> <b>Fundaci\u00f3n Ejemplo \u2014 Tanque</b><br><span class=\"chip cnt\" style=\"margin-left:0\">\u00d3rdenes del cliente: 2217 \u00b7 <b>2218</b> \u00b7 2219</span></span><span class=\"f\">22/11/2026</span></div></div>", "n": "Dice todas; la de esa fila va en negrita. Es lo m\u00e1s parecido a lo que dijiste."}, "c": {"t": "c) Con 2218 (en PH) y 2219", "d": "<div class=\"ht\">\u00d3rdenes pendientes por trabajar (8)</div><div class=\"ord\"><div class=\"o\"><span><span class=\"no\">No. 2217</span> <b>Fundaci\u00f3n Ejemplo \u2014 Regulador</b><br><span class=\"chip cnt\" style=\"margin-left:0\">Con 2218 (en PH) y 2219</span><small>Atrasada \u2014 lleva 19 d\u00edas en tienda</small></span><span class=\"f\">21/11/2026</span></div><div class=\"o\"><span><span class=\"no\">No. 2219</span> <b>Fundaci\u00f3n Ejemplo \u2014 BC</b><br><span class=\"chip cnt\" style=\"margin-left:0\">Con 2217 y 2218 (en PH)</span><small>Atrasada \u2014 lleva 19 d\u00edas en tienda</small></span><span class=\"f\">21/11/2026</span></div><div class=\"o\"><span><span class=\"no\">No. 2220</span> <b>Ana Ruiz \u2014 Regulador</b></span><span class=\"f\">28/11/2026</span></div></div><div class=\"ht\" style=\"margin-top:14px\">\u00d3rdenes en prueba hidrost\u00e1ticas (1)</div><div class=\"ord\"><div class=\"o\"><span><span class=\"no\">No. 2218</span> <b>Fundaci\u00f3n Ejemplo \u2014 Tanque</b><br><span class=\"chip cnt\" style=\"margin-left:0\">Con 2217 y 2219</span></span><span class=\"f\">22/11/2026</span></div></div>", "n": "Dice las otras y, si alguna est\u00e1 fuera, d\u00f3nde est\u00e1 (PH, taller o Hold)."}},'e-ops','e-lab','e-desp','e-n','opción','a');
+tog({"1": {"t": "1. Lista (la de la V142)", "d": "<div class=\"ficha\"><div class=\"k\">No. de orden</div><div class=\"v\">2217 \u2014 Fundaci\u00f3n Ejemplo</div><div class=\"k\">Equipo</div><div class=\"v\">Regulador</div><div class=\"boxc\"><b>Este cliente tiene 3 \u00f3rdenes abiertas</b><div class=\"li\"><u>No. 2218</u><span>Tanque \u00b7 en prueba hidrost\u00e1tica desde el 22/11</span></div><div class=\"li\"><u>No. 2219</u><span>BC \u00b7 pendiente por trabajar</span></div></div></div>", "n": "Una l\u00ednea por cada otra orden."}, "2": {"t": "2. Tarjeticas", "d": "<div class=\"ficha\"><div class=\"k\">No. de orden</div><div class=\"v\">2217 \u2014 Fundaci\u00f3n Ejemplo</div><div class=\"k\">Equipo</div><div class=\"v\">Regulador</div><div style=\"margin-top:8px;font-size:12px;font-weight:800;color:#0a3d62\">\u00d3rdenes del cliente</div><div class=\"tarj\"><div class=\"tj esta\"><b>2217</b>Regulador<br><small>esta orden</small></div><div class=\"tj\"><b>2218</b>Tanque<br><small>en PH desde el 22/11</small></div><div class=\"tj\"><b>2219</b>BC<br><small>por trabajar</small></div></div></div>", "n": "Las tres una al lado de la otra, esta marcada. Se toca una para abrirla."}, "3": {"t": "3. Con cu\u00e1ntas est\u00e1n listas", "d": "<div class=\"ficha\"><div class=\"k\">No. de orden</div><div class=\"v\">2217 \u2014 Fundaci\u00f3n Ejemplo</div><div class=\"k\">Equipo</div><div class=\"v\">Regulador</div><div class=\"boxc\"><b>Para entregarle todo junto: 1 de 3 listas</b><div class=\"prog\"><i></i></div><div class=\"li\"><span><span class=\"pt s\"></span><u>No. 2217</u> Regulador</span><span>esta orden \u00b7 por trabajar</span></div><div class=\"li\"><span><span class=\"pt m\"></span><u>No. 2218</u> Tanque</span><span>en PH desde el 22/11</span></div><div class=\"li\"><span><span class=\"pt g\"></span><u>No. 2219</u> BC</span><span>lista para entregar</span></div></div></div>", "n": "Pone el foco en entregar todo junto: dice cu\u00e1ntas est\u00e1n listas, con un punto de color por orden (verde lista, morado fuera, gris por trabajar). En este ejemplo la 2219 ya est\u00e1 lista."}},'k-ops','k-lab','k-desp','k-n','opción','1');
+}
+</script>
+</body></html>

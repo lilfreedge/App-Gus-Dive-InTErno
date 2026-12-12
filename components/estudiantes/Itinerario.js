@@ -161,11 +161,12 @@ export function ConfirmarItinerario({ f, c, ops, titulo, alTerminar, alSaltar, a
 // En la página del curso: el itinerario y si ya se confirmó.
 // `gente`: los inscritos [{ nombre, cel }]. V101 ("64. ok, no está de más"):
 // si se cambia un itinerario ya confirmado, ofrece avisarles por WhatsApp.
-export function TarjetaItinerario({ f, c, ops, gente = [], nitrox = false }) {
+export function TarjetaItinerario({ f, c, ops, gente = [], nitrox = false, abiertaInicial = false }) {
   const [editando, setEditando] = useState(false);
   const [aviso, setAviso] = useState(null); // los cambios, para avisar
   // V108 ("que el itinerario esté cerrado y que cuando uno lo abra sea tipo dropdown"): cerrada al entrar.
-  const [abierta, setAbierta] = useState(false);
+  // V122 (maqueta V134): en su propia pestaña de la página del curso sale abierta.
+  const [abierta, setAbierta] = useState(abiertaInicial);
   if (f.conItinerario === false) return null;
   const items = itinerarioDe(f, c);
   if (!items.length) return null;

@@ -16,6 +16,8 @@ import {
   pasosIniciales,
   pagado,
   debe,
+  leTocaPaso,
+  hechoPaso,
   pagoListo,
   faltaDe,
   faltaClases,
@@ -150,6 +152,47 @@ function Hecho({ titulo, sello, extra, deshacer, pregunta, aviso }) {
         </div>
       )}
     </>
+  );
+}
+
+// V122 (maqueta V135/V138): el récord de entrenamiento del estudiante: lo que
+// ya tiene y lo que falta; "Ver récord" abre el PDF (lib/estudiantes/record-pdf.js).
+const CLASES_RECORD = ["teoria1", "teoria2", "teoria3", "examen", "piscina", "caleta1", "caleta2", "caletaNocturna"];
+function RecordEntrenamiento({ db, est, b, c, fecha }) {
+  const dc = est.etapas?.declaracion;
+  const fechas = est.etapas?.pasosEn || {};
+  const clases = CLASES_RECORD.filter((k) => (k === "examen" ? c?.llevaExamen !== false : (c?.pasos || []).includes(k)));
+  const hechas = clases.filter((k) => fechas[k]).length;
+  const nombreInstr = est.instructor || fecha?.instructor || "";
+  const ins = (db.instructores || []).find((i) => i.nombre === nombreInstr);
+  const faltaDatos = [!b.nac && "nacimiento", !(b.doc || b.pasaporte) && "cédula", !b.emergencia && "contacto de emergencia"].filter(Boolean);
+  const filas = [
+    { t: "Sus datos", d: "Nombre, nacimiento, cédula y contacto de emergencia", ok: !faltaDatos.length, falta: `Falta: ${faltaDatos.join(", ")}` },
+    { t: "Declaración y salud", d: dc ? `Aceptada el ${fechaCorta(String(dc.en).slice(0, 10))}` : "La llena en el link de registro", ok: !!dc, falta: "Falta" },
+    { t: "Su firma", d: "La del link de registro", ok: !!est.firma, falta: "Falta" },
+    { t: "Clases y buceos", d: "Cada una con su fecha y las dos firmas", ok: clases.length > 0 && hechas === clases.length, falta: `${hechas} de ${clases.length}` },
+    { t: "Firma del instructor", d: nombreInstr ? `${nombreInstr}${ins?.snsi ? ` · Miembro SNSI No. ${ins.snsi}` : ""}` : "Sin instructor", ok: !!ins?.firma && !!ins?.snsi, falta: nombreInstr ? "Falta en Catálogo › Instructores" : "Falta" },
+  ];
+  const listos = filas.filter((x) => x.ok).length;
+  return (
+    <div className="ce-etapa">
+      <h4>
+        Récord de entrenamiento
+        <span className={`ce-chip ${listos === filas.length ? "ok" : "curso"}`}>{listos === filas.length ? "Completo" : "Pendiente"}</span>
+      </h4>
+      {filas.map((x) => (
+        <div key={x.t} className="ce-dato">
+          <span>
+            {x.t}
+            <small style={{ display: "block", color: "#6b7a87" }}>{x.d}</small>
+          </span>
+          <span className={x.ok ? "ce-rec-ok" : "ce-rec-falta"}>{x.ok ? "Listo" : x.falta}</span>
+        </div>
+      ))}
+      <button type="button" className="btn secondary vj-mini" style={{ marginTop: 8 }} onClick={() => window.open(`/api/estudiantes/record?id=${encodeURIComponent(est.id)}`, "_blank", "noopener")}>
+        Ver récord (PDF)
+      </button>
+    </div>
   );
 }
 
@@ -298,11 +341,24 @@ export function Ficha({ db, p, yo, ops, ir, avisar, id }) {
   const fechasLibres = c ? fechasDe(db, c.id, { soloFuturas: true }).filter((f) => quedan(db, f) !== 0) : [];
   const puedeAlgo = p.estudiantes || p.almacen || p.entregar;
   const enEspera = est.estado === "espera";
+  // V122 (maqueta V135): la misma línea de avisos de la página del curso, de este estudiante.
+  const avisosFicha = [
+    p.montos && debe(est) > 0 && [`Debe ${rd(debe(est))}`, "r"],
+    !b.foto && ["Falta foto", "a"],
+    !b.docFoto && ["Falta cédula", "a"],
+    pideCertificado(etapas.declaracion) && !etapas.certMedico && ["Necesita certificado médico", "a"],
+    est.estado === "curso" && leTocaPaso(est, c, "record") && !hechoPaso(est, "record") && ["Récord de entrenamiento pendiente", "a"],
+    nitroxJunto && ["Con Nitrox", ""],
+  ].filter(Boolean);
 
   function marcarPaso(k, v) {
     const antes = (est.pasos || {})[k] || "pendiente";
     if (antes === v) return;
-    cambiar({ pasos: { ...est.pasos, [k]: v } }, PASOS.find((x) => x.k === k)?.t || k, ESTADOS_PASO.find((x) => x.v === antes)?.t, ESTADOS_PASO.find((x) => x.v === v)?.t);
+    // V122 (maqueta V138): la fecha del paso, para el récord de entrenamiento.
+    const pasosEn = { ...(etapas.pasosEn || {}) };
+    if (v === "listo") pasosEn[k] = hoyISO();
+    else delete pasosEn[k];
+    cambiar({ pasos: { ...est.pasos, [k]: v }, etapas: { ...etapas, pasosEn } }, PASOS.find((x) => x.k === k)?.t || k, ESTADOS_PASO.find((x) => x.v === antes)?.t, ESTADOS_PASO.find((x) => x.v === v)?.t);
     setTambien(v === "listo" && otrosParaPaso(db, est, k).length ? k : null);
   }
   // V95: "Deshacer" sale solo en la última marca del camino, para no dañar el orden.
@@ -417,6 +473,16 @@ export function Ficha({ db, p, yo, ops, ir, avisar, id }) {
           )}
         </div>
       )}
+      {/* V122 (maqueta V135): los avisos de este estudiante, como en la página del curso. */}
+      {!enEspera && est.estado !== "cancelado" && avisosFicha.length > 0 && (
+        <div className="ce-linea" style={{ marginTop: 8 }}>
+          {avisosFicha.map(([t, k]) => (
+            <span key={t} className={`ce-av ${k}`} style={{ cursor: "default" }}>
+              {t}
+            </span>
+          ))}
+        </div>
+      )}
       {editCurso && (
         <div className="ce-etapa" style={{ marginTop: 10 }}>
           <h4>Cambiar curso, fecha o instructor</h4>
@@ -526,6 +592,7 @@ export function Ficha({ db, p, yo, ops, ir, avisar, id }) {
 
       {/* V121 (maqueta V126, "3. ok"): lo que aceptó y marcó en el link al registrarse. */}
       <DeclaracionSalud est={est} etapas={etapas} puede={p.estudiantes} marcar={() => cambiar({ etapas: { ...etapas, certMedico: sello } }, "Recibió el certificado médico", "Pendiente", "Recibido")} />
+      {!enEspera && est.estado !== "cancelado" && <RecordEntrenamiento db={db} est={est} b={b} c={c} fecha={fecha} />}
 
       {/* V57 ("122. ok"): en lista de espera no salen los pasos del curso; la ficha es como un perfil. */}
       {!enEspera && (<>
@@ -583,7 +650,7 @@ export function Ficha({ db, p, yo, ops, ir, avisar, id }) {
         {c?.llevaExamen !== false && (
           <div className="ce-ck">
             Examen
-            <select value={est.examen} disabled={!p.estudiantes || est.estado !== "curso"} onChange={(e) => cambiar({ examen: e.target.value }, "Examen", nombreExamen(est.examen), nombreExamen(e.target.value))}>
+            <select value={est.examen} disabled={!p.estudiantes || est.estado !== "curso"} onChange={(e) => cambiar({ examen: e.target.value, etapas: { ...etapas, pasosEn: (({ examen: _x, ...r }) => (e.target.value === "aprobado" ? { ...r, examen: hoyISO() } : r))(etapas.pasosEn || {}) } }, "Examen", nombreExamen(est.examen), nombreExamen(e.target.value))}>
               {EXAMEN.map((o) => (
                 <option key={o.v} value={o.v}>
                   {o.t}

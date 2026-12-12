@@ -5,14 +5,14 @@ import Link from "next/link";
 // todavía no está lista. `faltan` sale de ordenesQueFaltan()
 // (lib/ordenes-estado.js): [{ id, numero, donde }]. `grande` = versión de
 // la ficha de la orden.
-export default function AvisoOtraOrden({ faltan, grande = false }) {
+export default function AvisoOtraOrden({ faltan, grande = false, desde = "" }) {
   if (!faltan || faltan.length === 0) return null;
 
   const enlaces = faltan.map((o, i) => (
     <span key={o.id}>
       {i > 0 && (i === faltan.length - 1 ? " y " : ", ")}
       la{" "}
-      <Link href={`/app-clientes/ordenes/${o.id}`} className="aviso-otra-link">
+      <Link href={`/app-clientes/ordenes/${o.id}${desde ? `?desde=${desde}` : ""}`} className="aviso-otra-link">
         No. {o.numero}
       </Link>{" "}
       ({o.donde})

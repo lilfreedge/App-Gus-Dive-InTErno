@@ -464,11 +464,73 @@ export default function EstudiantesApp({ p, yo, personas }) {
       local((d) => ({ ...d, instructores: esNuevo ? [...d.instructores, i] : d.instructores.map((x) => (x.id === i.id ? i : x)) }));
       try {
         if (esNuevo) await guardar(supabase.from("est_instructores").insert({ id: i.id, nombre: i.nombre, orden: 99 }));
-        else await guardar(supabase.from("est_instructores").update({ nombre: i.nombre, activo: i.activo }).eq("id", i.id));
+        else {
+          // V122 (migration_112): también el No. SNSI y la firma (si la base ya tiene las columnas).
+          const extra = i.conSnsi ? { snsi: i.snsi || null, firma: i.firma || null } : {};
+          await guardar(supabase.from("est_instructores").update({ nombre: i.nombre, activo: i.activo, ...extra }).eq("id", i.id));
+        }
         await log(null, `${esNuevo ? "Agregó el instructor" : i.activo ? "Cambió el instructor" : "Quitó el instructor"}: ${i.nombre}`);
       } catch (e) {
         fallo(e);
       }
+    },
+    // V122 (maqueta V130, "3. Cambiar las categorías"): Catálogo › Categorías.
+    // Sin migration_110 (no existe la tabla), avisa que falta el SQL.
+    async guardarCategoria(cat, esNueva, antes) {
+      local((d) => ({ ...d, categorias: esNueva ? [...d.categorias, cat] : d.categorias.map((x) => (x.id === cat.id ? cat : x)) }));
+      try {
+        const r = esNueva
+          ? await supabase.from("est_categorias").insert({ id: cat.id, nombre: cat.nombre, orden: cat.orden }).select("id")
+          : await supabase.from("est_categorias").update({ nombre: cat.nombre }).eq("id", cat.id).select("id");
+        if (r.error) throw r.error;
+        if (!r.data?.length) {
+          avisar("No se guardó la categoría. Falta correr el SQL de la V122 en Supabase.");
+          recargar();
+          return;
+        }
+        await log(null, esNueva ? `Agregó la categoría: ${cat.nombre}` : `Cambió el nombre de una categoría: ${cat.nombre}`, esNueva ? null : antes || null, esNueva ? null : cat.nombre);
+      } catch (e) {
+        if (/est_categorias|does not exist|relation/.test(`${e?.message || ""}`)) avisar("Falta correr el SQL de la V122 (migration_110) en Supabase.");
+        else fallo(e);
+        recargar();
+      }
+    },
+    async ordenarCategorias(lista) {
+      const nuevas = lista.map((c, i) => ({ ...c, orden: i + 1 }));
+      local((d) => ({ ...d, categorias: nuevas }));
+      try {
+        for (const c of nuevas) {
+          const { error: e } = await supabase.from("est_categorias").update({ orden: c.orden }).eq("id", c.id);
+          if (e) throw e;
+        }
+        await log(null, `Cambió el orden de las categorías: ${nuevas.map((c) => c.nombre).join(", ")}`);
+      } catch (e) {
+        fallo(e);
+        recargar();
+      }
+    },
+    // Solo se puede quitar una categoría sin cursos (la pantalla no deja otra cosa).
+    async borrarCategoria(cat) {
+      local((d) => ({ ...d, categorias: d.categorias.filter((x) => x.id !== cat.id) }));
+      try {
+        const { error: e } = await supabase.from("est_categorias").delete().eq("id", cat.id);
+        if (e) throw e;
+        await log(null, `Quitó la categoría: ${cat.nombre}`);
+      } catch (e) {
+        fallo(e);
+        recargar();
+      }
+    },
+    // V122 (maqueta V138): la firma del instructor (dibujada o una imagen PNG/JPG).
+    async subirFirmaInstructor(inst, archivo) {
+      const ext = archivo.type === "image/jpeg" ? "jpg" : "png";
+      const ruta = `instructores/${inst.id}/firma-${Date.now()}.${ext}`;
+      const { error: e } = await supabase.storage.from("estudiantes-docs").upload(ruta, archivo, { contentType: archivo.type || "image/png" });
+      if (e) {
+        avisar(`No se pudo subir la firma: ${e.message}`);
+        return null;
+      }
+      return ruta;
     },
     // V79: para la pestaña Interesados de un curso (el servidor anota el aviso).
     async recargar() {

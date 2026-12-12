@@ -9,8 +9,9 @@ import { requiereVerificacion } from "@/lib/procesos-ordenes";
 import { nombreCorto } from "@/lib/tecnicos";
 import AvisosFijos from "@/components/AvisosFijos";
 import { avisosParaMi } from "@/lib/avisos-fijos-server";
-import { esServicioHidrostatica, ordenesQueFaltan, CAMPOS_FALTAN } from "@/lib/ordenes-estado";
+import { esServicioHidrostatica, ordenesQueFaltan, CAMPOS_FALTAN, estaAfuera } from "@/lib/ordenes-estado";
 import ListaOrdenes from "./lista-ordenes";
+import { numerosPorCliente } from "@/lib/ordenes-cliente";
 
 // Hub de App Equipos Clientes (23-sep-2026, primera versión real --
 // reemplaza el placeholder "próximamente"). Pedido explícito del
@@ -62,7 +63,7 @@ export default async function AppClientesPage() {
   // la persona lo prendió en "Personalizar mi menú".
   const muestraBotonRegistrarInicio = profile?.atajos_inicio_clientes?.registrar_orden === true;
   const CAMPOS =
-    "id, folio, no_orden_fisico, cliente_id, cliente_nombre_snapshot, tipo_equipo, tipo_equipo_otro, fecha, estado, que_se_hara, fecha_envio, fecha_envio_hidrostatica, fecha_retorno_tienda, inspeccion_visual_realizada, fecha_listo_entrega, verificado_por, en_espera, motivo_espera, holds, tecnico_asignado_id";
+    "id, folio, no_orden_fisico, cliente_id, cliente_nombre_snapshot, tipo_equipo, tipo_equipo_otro, fecha, estado, que_se_hara, fecha_envio, fecha_envio_hidrostatica, fecha_retorno_tienda, reparacion_en_tienda, inspeccion_visual_realizada, fecha_listo_entrega, verificado_por, en_espera, motivo_espera, holds, tecnico_asignado_id";
 
   const [{ data: ajustes }, { data: porTrabajarRaw }, { data: porEntregar }, { data: enEspera }, { data: enHidrostatica }, { data: enReparacion }] =
     await Promise.all([
@@ -115,6 +116,8 @@ export default async function AppClientesPage() {
         .select(CAMPOS)
         .not("fecha_envio", "is", null)
         .is("fecha_retorno_tienda", null)
+        // V122: sin las que se trabajaron en tienda (ver salioATaller).
+        .eq("reparacion_en_tienda", false)
         .order("fecha"),
     ]);
 
@@ -127,7 +130,7 @@ export default async function AppClientesPage() {
   const numeroDe = (o) => Number(String(o.no_orden_fisico ?? o.folio ?? "").replace(/\D/g, "")) || 0;
   const porNumero = (l) => [...(l || [])].sort((a, b) => numeroDe(a) - numeroDe(b));
   const porTrabajarSinMarca = porNumero(
-    (porTrabajarRaw || []).filter((o) => !((o.fecha_envio || o.fecha_envio_hidrostatica) && !o.fecha_retorno_tienda))
+    (porTrabajarRaw || []).filter((o) => !estaAfuera(o))
   );
   // V61 (nota del 3-nov): "cuando una orden sea devuelta de hold... que
   // aparezca con una notificación pequeña diciendo 'Hold respondido'".
@@ -198,14 +201,39 @@ export default async function AppClientesPage() {
   // V115 (maqueta V114, A): si al mismo cliente le falta otra orden que
   // todavía no está lista, la orden lista lleva el aviso "No contactar
   // todavía…" (ver ordenesQueFaltan en lib/ordenes-estado.js).
-  const idsClientes = [...new Set(listasSinAviso.map((o) => o.cliente_id).filter(Boolean))];
+  // V122 (maqueta V143, "1. b"): se buscan las órdenes abiertas de todos los
+  // clientes del Inicio (no solo de las listas), para la etiqueta "Órdenes del
+  // cliente: 2217 · 2218 · 2219".
+  const idsClientes = [
+    ...new Set(
+      [porTrabajar, porEntregar, enEspera, enHidrostatica, enReparacion].flatMap((l) => (l || []).map((o) => o.cliente_id)).filter(Boolean)
+    ),
+  ];
   const { data: abiertasDeEsos } = idsClientes.length
     ? await supabase.from("ordenes_equipos").select(CAMPOS_FALTAN).in("cliente_id", idsClientes).neq("estado", "Entregado")
     : { data: [] };
+  const delCliente = numerosPorCliente(abiertasDeEsos);
   const listasParaEntregar = listasSinAviso.map((o) => ({ ...o, faltan: ordenesQueFaltan(o, abiertasDeEsos, ajustes) }));
 
   // V51: avisos fijos de App Equipos de clientes.
   const avisosFijos = await avisosParaMi(supabase, { apps: ["clientes"], persona: profile });
+
+  // V122 (maqueta V139, "1. A"): "Nota nueva" en las órdenes con una nota
+  // interna de otra persona que todavía no he leído (se lee al abrir la
+  // orden). Sin migration_111, no sale.
+  const idsInicio = [...new Set([porTrabajar, porEntregar, enEspera, enHidrostatica, enReparacion].flatMap((l) => (l || []).map((o) => o.id)))];
+  let notasNuevas = [];
+  if (idsInicio.length) {
+    const hace30 = new Date(Date.now() - 30 * 86400000).toISOString();
+    const { data: ns } = await supabase.from("ordenes_notas_internas").select("id, orden_id, user_id").in("orden_id", idsInicio).gte("creado_en", hace30).neq("user_id", user.id);
+    if (ns?.length) {
+      const { data: ls, error: eL } = await supabase.from("ordenes_notas_leidas").select("nota_id").eq("user_id", user.id).in("nota_id", ns.map((n) => n.id));
+      if (!eL) {
+        const leidas = new Set((ls || []).map((x) => x.nota_id));
+        notasNuevas = [...new Set(ns.filter((n) => !leidas.has(n.id)).map((n) => n.orden_id))];
+      }
+    }
+  }
 
   return (
     <div>
@@ -236,7 +264,7 @@ export default async function AppClientesPage() {
             <div className="hold-arriba-t">
               {(enEspera || []).length === 1 ? "1 orden en Hold" : `${enEspera.length} órdenes en Hold`} esperando respuesta del cliente
             </div>
-            <ListaOrdenes
+            <ListaOrdenes notasNuevas={notasNuevas} delCliente={delCliente}
               nombresTecnicos={nombresTecnicos}
               ordenes={enEsperaConHold}
               vacio="No hay órdenes en Hold."
@@ -253,7 +281,7 @@ export default async function AppClientesPage() {
           Órdenes pendientes por trabajar ({porTrabajar.length})
           <span className="section-fecha">Fecha de ingreso a tienda</span>
         </div>
-        <ListaOrdenes
+        <ListaOrdenes notasNuevas={notasNuevas} delCliente={delCliente}
           nombresTecnicos={nombresTecnicos}
           ordenes={porTrabajar}
           vacio="No hay órdenes pendientes por trabajar."
@@ -270,7 +298,7 @@ export default async function AppClientesPage() {
           Pendiente por verificar para despachar ({porVerificar.length})
           <span className="section-fecha">Fecha listo para entrega</span>
         </div>
-        <ListaOrdenes
+        <ListaOrdenes notasNuevas={notasNuevas} delCliente={delCliente}
           nombresTecnicos={nombresTecnicos}
           ordenes={porVerificar}
           vacio="No hay órdenes pendientes de verificar."
@@ -289,7 +317,7 @@ export default async function AppClientesPage() {
             los usuarios (28-sep-2026, feedback en vivo: "esto quizas sea bueno
             que lo vean todos los usuarios, para saber en que estado realmente
             esta la orden") -- antes solo lo veían Titular/Administrador. */}
-        <ListaOrdenes
+        <ListaOrdenes notasNuevas={notasNuevas} delCliente={delCliente}
           nombresTecnicos={nombresTecnicos}
           ordenes={listasParaEntregar}
           vacio="No hay órdenes pendientes por entregar."
@@ -314,7 +342,7 @@ export default async function AppClientesPage() {
               Órdenes en Hold (0)
               <span className="section-fecha">Fecha de ingreso a tienda</span>
             </div>
-            <ListaOrdenes nombresTecnicos={nombresTecnicos} ordenes={[]} vacio="No hay órdenes en Hold." />
+            <ListaOrdenes notasNuevas={notasNuevas} delCliente={delCliente} nombresTecnicos={nombresTecnicos} ordenes={[]} vacio="No hay órdenes en Hold." />
           </>
         )}
 
@@ -322,7 +350,7 @@ export default async function AppClientesPage() {
           Órdenes en prueba hidrostáticas ({(enHidrostatica || []).length})
           <span className="section-fecha">Fecha enviado</span>
         </div>
-        <ListaOrdenes
+        <ListaOrdenes notasNuevas={notasNuevas} delCliente={delCliente}
           nombresTecnicos={nombresTecnicos}
           ordenes={porNumero(enHidrostatica)}
           vacio="No hay órdenes en prueba hidrostática."
@@ -336,7 +364,7 @@ export default async function AppClientesPage() {
           Órdenes enviadas a reparación ({(enReparacion || []).length})
           <span className="section-fecha">Fecha enviado</span>
         </div>
-        <ListaOrdenes
+        <ListaOrdenes notasNuevas={notasNuevas} delCliente={delCliente}
           nombresTecnicos={nombresTecnicos}
           ordenes={porNumero(enReparacion)}
           vacio="No hay órdenes enviadas a reparación."

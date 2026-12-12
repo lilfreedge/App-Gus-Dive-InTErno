@@ -5,6 +5,7 @@ import { TIENDA } from "@/lib/viajes/servidor";
 import { CUENTAS_CURSOS, TITULAR_CURSOS, RNC_CURSOS } from "@/lib/estudiantes/modelo";
 import EstudiantePublico from "@/components/estudiantes/Publico";
 import { fechasProximas } from "@/lib/estudiantes/fechas-servidor";
+import { cargarCategorias } from "@/lib/estudiantes/categorias";
 import { metaClientes, APP_CLIENTES } from "@/lib/metadata-clientes";
 
 export const dynamic = "force-dynamic";
@@ -24,11 +25,15 @@ export const metadata = metaClientes("Mis Cursos · Gus Dive Center", "Regístra
 export default async function EstudiantePage({ searchParams }) {
   const s = createServiceClient();
   const { data } = await s.from("est_cursos").select("*").eq("activo", true).order("orden").order("nombre");
-  const lista = (data || []).map((r) => ({ ...filaACurso(r), grupo: r.grupo || null, info: infoPublica(r.info) || null, en_link: r.en_link }));
+  const lista = (data || []).map((r) => ({ ...filaACurso(r), grupo: r.grupo || null, info: infoPublica(r.info) || null }));
   // V55: con sus fechas próximas y cuántos cupos quedan ("64", "71. B").
   const { conFechas, porCurso } = await fechasProximas(s, lista.map((c) => c.id));
-  // V65 ("286"): por grupos, con la información (la "i"); los que no salen en el link, fuera.
-  const cursos = lista.filter((c) => c.en_link !== false).map((c) => ({ id: c.id, nombre: c.nombre, precio: c.precio, semana: c.semana, grupo: c.grupo || null, info: c.info || null, fechas: porCurso[c.id] || [] }));
+  // V65 ("286"): por grupos, con la información (la "i").
+  // V122 ("debe de estar conectado tal cual el catálogo dentro del app y lo que
+  // aparece en el link"): salen todos los cursos del catálogo, sin ninguno
+  // escondido (antes "BLS + OXY" y "OWD + Nitrox" tenían en_link = false;
+  // migration_109 los pasa a "Quitados").
+  const cursos = lista.map((c) => ({ id: c.id, nombre: c.nombre, precio: c.precio, semana: c.semana, grupo: c.grupo || null, info: c.info || null, fechas: porCurso[c.id] || [] }));
   // V54: las cuentas de los cursos, no las de los buceos (nota 1-nov).
   // V66 ("313. ok", maqueta V66): el link de cada curso (?curso=<fecha>) no
   // pide escoger curso. Si esa fecha ya no está abierta, el link sigue normal.
@@ -58,5 +63,7 @@ export default async function EstudiantePage({ searchParams }) {
   }
   // V81: desde App Gus ("Ver mis documentos"), entra directo a Mis documentos.
   const mis = searchParams?.mis === "1";
-  return <EstudiantePublico cursos={cursos} conFechas={conFechas} fijo={fijo} noAbierto={!!pedida && !fijo} marcaInteresado={marcaInteresado} preInicial={preInicial} mis={mis} tienda={{ whatsapp: TIENDA.whatsapp, titular: TITULAR_CURSOS || TIENDA.titular, rnc: RNC_CURSOS, cuentas: CUENTAS_CURSOS }} />;
+  // V122 (maqueta V130): las categorías del Catálogo.
+  const categorias = await cargarCategorias(s);
+  return <EstudiantePublico cursos={cursos} categorias={categorias} conFechas={conFechas} fijo={fijo} noAbierto={!!pedida && !fijo} marcaInteresado={marcaInteresado} preInicial={preInicial} mis={mis} tienda={{ whatsapp: TIENDA.whatsapp, titular: TITULAR_CURSOS || TIENDA.titular, rnc: RNC_CURSOS, cuentas: CUENTAS_CURSOS }} />;
 }

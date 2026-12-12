@@ -29,6 +29,11 @@ const BADGE_ESTADO = {
 // antes solo se veía cliente + equipo aquí.
 export default function ListaOrdenes({
   ordenes,
+  // V122 (maqueta V139, "1. A"): ids de las órdenes con una nota interna sin leer.
+  notasNuevas = [],
+  // V122 (maqueta V143, "1. b"): { [cliente_id]: ["2217", "2218", ...] } de los
+  // clientes con 2 o más órdenes abiertas.
+  delCliente = {},
   // V39: { [id del técnico]: nombre } para la línea "Técnico: ..." (sutil).
   nombresTecnicos = {},
   vacio,
@@ -91,7 +96,7 @@ export default function ListaOrdenes({
           const fila = (
             <Link
               key={o.id}
-              href={`/app-clientes/ordenes/${o.id}`}
+              href={`/app-clientes/ordenes/${o.id}?desde=inicio`}
               className={conAviso ? undefined : "list-item"}
               style={{ display: "block", textDecoration: "none", color: "inherit" }}
             >
@@ -118,6 +123,7 @@ export default function ListaOrdenes({
                       hidrostática pero todavía falta la inspección visual. */}
                   {o.falta_inspeccion && <span className="badge badge-rojo">Le hace falta inspección visual</span>}
                   {o.falta_llenado && <span className="badge badge-azul">Le hace falta llenado</span>}
+                  {notasNuevas.includes(o.id) && <span className="badge badge-nota">Nota nueva</span>}
                 </span>
                 <span className="list-item-qty orden-fila-fecha">
                   {/* V57: el nombre de la fecha sale una sola vez, arriba al lado del título
@@ -125,6 +131,21 @@ export default function ListaOrdenes({
                   <div>{fechaValor ? formatFechaDDMMAAAADeDate(fechaValor) : "—"}</div>
                 </span>
               </div>
+              {/* V122 (maqueta V143, "1. b"): las órdenes abiertas del mismo
+                  cliente, con la de esta fila en negrita. */}
+              {o.cliente_id && delCliente[o.cliente_id] && (
+                <div>
+                  <span className="orden-del-cliente">
+                    Órdenes del cliente:{" "}
+                    {delCliente[o.cliente_id].map((n, i) => (
+                      <span key={n}>
+                        {i > 0 && " · "}
+                        {n === String(o.no_orden_fisico ?? o.folio ?? "") ? <b>{n}</b> : n}
+                      </span>
+                    ))}
+                  </span>
+                </div>
+              )}
               {/* V39: el técnico asignado, en gris. Sin técnico, no dice nada. */}
               {o.tecnico_asignado_id && nombresTecnicos[o.tecnico_asignado_id] && (
                 <div className="hint-text" style={{ marginTop: 4, display: "flex", alignItems: "center", gap: 4 }}>
@@ -169,7 +190,7 @@ export default function ListaOrdenes({
           return (
             <div key={o.id} className="list-item orden-con-aviso">
               {fila}
-              <AvisoOtraOrden faltan={o.faltan} />
+              <AvisoOtraOrden faltan={o.faltan} desde="inicio" />
             </div>
           );
         })

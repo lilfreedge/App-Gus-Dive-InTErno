@@ -1,6 +1,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { getProfileYUser, esTecnico } from "@/lib/roles";
 import TopbarClientes from "./TopbarClientes";
+import NovedadesClientes from "./NovedadesClientes";
 
 // Mismo split que AppHeader/TopbarClient (App Interno): esta parte trae
 // el perfil en el servidor, TopbarClientes (cliente) dibuja el topbar.
@@ -16,7 +17,10 @@ export default async function AppHeaderClientes() {
   const nombreCompleto = profile?.full_name || user.email;
   const nombre = nombreCompleto.split(" ")[0];
 
+  // V122 (maqueta V139, "2"): avisos arriba de la pantalla.
   return (
+    <>
+    <NovedadesClientes />
     <TopbarClientes
       nombre={nombre}
       nombreCompleto={nombreCompleto}
@@ -28,5 +32,6 @@ export default async function AppHeaderClientes() {
       menuPersonalizadoClientes={profile?.menu_personalizado_clientes}
       inicio={esTecnico(profile) ? "/tecnico" : "/app-clientes"}
     />
+    </>
   );
 }

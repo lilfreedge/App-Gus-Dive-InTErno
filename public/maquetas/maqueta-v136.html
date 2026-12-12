@@ -1,0 +1,170 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Maqueta V136 curso récord tabla</title>
+<style>
+:root{--pg:#e9eef2;--ink:#1a2733;--sub:#5c6b78;--card:#fff;--line:#d5dee5}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--pg:#11181f;--ink:#e6edf2;--sub:#9fb0bd;--card:#1a242d;--line:#2e3b46}}
+:root[data-theme="dark"]{--pg:#11181f;--ink:#e6edf2;--sub:#9fb0bd;--card:#1a242d;--line:#2e3b46}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--pg);color:var(--ink);overflow-x:clip}
+.maq{background:#1a2733;color:#fff;padding:14px 16px;font-size:14px;line-height:1.5}.maq b{font-size:16px}
+.wrap{max-width:960px;margin:0 auto;padding:16px 16px 48px}
+.sec{margin:0 0 34px}.sec h2{font-size:19px;margin:0 0 4px}.sec p.d{margin:0 0 12px;color:var(--sub);font-size:14px;line-height:1.55}
+.par{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+@media (max-width:720px){.par{grid-template-columns:1fr}}
+.lab{font-size:13px;font-weight:800;letter-spacing:.05em;margin:0 0 6px;text-transform:uppercase}.lab.h{color:#8a97a3}.lab.n{color:#1f8f4e}
+.scr{background:#f2f5f8;border:1px solid #cfd8df;border-radius:18px;padding:14px;color:#1a2733;font-size:14px}
+.card{background:#fff;border:1px solid #e3eaef;border-radius:14px;padding:12px;margin-bottom:10px}
+.ops{display:flex;gap:7px;flex-wrap:wrap;margin:0 0 12px}
+.op{border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:8px 13px;font-size:13.5px;font-weight:800;cursor:pointer;font-family:inherit;color:var(--ink)}
+.op.on{border-color:#cd3b28;background:#fdecea;color:#8a1f12}
+.res{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.res span{background:#fff;border:1px solid #e3eaef;border-radius:999px;padding:4px 10px;font-size:12.5px;font-weight:700}
+.res span.a{background:#fff4dc;border-color:#f0d39a;color:#7a4b00}
+.res span.v{background:#e8f6ee;border-color:#bfe3cc;color:#1f6b44}
+.res span.r{background:#fdecea;border-color:#f3c2bd;color:#a1271b}
+.res span.n{outline:2px solid #1f8f4e;outline-offset:1px}
+.bt{display:inline-block;background:#8a6a00;color:#fff;border-radius:9px;padding:8px 12px;font-weight:800;font-size:13px}
+.bt.sec{background:#fff;color:#06324f;border:1px solid #cfd8de}
+.bt.y{background:#fff8e1;color:#5c4700;border:1.5px solid #f3d27a}
+.pas{display:flex;justify-content:space-between;margin:4px 0 12px}
+.pas div{flex:1;text-align:center;font-size:11.5px;font-weight:700;color:#8a97a3;line-height:1.2}
+.pas i{display:block;width:26px;height:26px;border-radius:50%;margin:0 auto 4px;background:#eef2f5;color:#8a97a3;font-style:normal;line-height:26px;font-size:12px;font-weight:800}
+.pas .ok i{background:#2e9e5b;color:#fff}.pas .ok{color:#1f6b44}.pas .ya i{background:#8a6a00;color:#fff}.pas .ya{color:#5c4700}
+.su{font-size:12.5px;color:#5c6b78}
+.est{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.est small{display:block;color:#6b7a87;font-size:12px}
+.tg{display:inline-block;border-radius:999px;padding:2px 8px;font-size:11px;font-weight:800;margin:4px 4px 0 0;background:#fff4dc;color:#7a4b00}
+.tg.r{background:#fdecea;color:#a1271b}.tg.v{background:#e8f6ee;color:#1f6b44}
+.nv{display:inline-block;background:#1f8f4e;color:#fff;font-size:10px;font-weight:800;border-radius:5px;padding:1px 5px;margin-left:5px;vertical-align:2px}
+.flow{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:720px){.flow{grid-template-columns:1fr}}
+.paso{font-size:12px;font-weight:800;color:#06324f;margin:0 0 6px;text-transform:uppercase;letter-spacing:.04em}
+.ck{display:flex;align-items:center;gap:9px;padding:8px 0;border-bottom:1px solid #eef2f5;font-size:13.5px}
+.ck:last-child{border-bottom:none}
+.bx{width:20px;height:20px;border:2px solid #9aa6b0;border-radius:6px;flex:0 0 auto;display:inline-block}
+.bx.on{background:#8a6a00;border-color:#8a6a00;position:relative}.bx.on:after{content:"";position:absolute;left:5px;top:1px;width:5px;height:10px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}
+.chs{display:flex;flex-wrap:wrap;gap:6px}.chs span{border:1.5px solid #cfd8de;border-radius:999px;padding:6px 11px;font-size:12.5px;font-weight:700;background:#fff}.chs span.on{border-color:#8a6a00;background:#fff8e1;color:#5c4700}
+.tb{width:100%;border-collapse:collapse;font-size:12px;background:#fff;border-radius:12px;overflow:hidden}
+.tb th,.tb td{border-bottom:1px solid #eef2f5;padding:7px 5px;text-align:center}.tb th{font-size:11px;color:#06324f}.tb td:first-child,.tb th:first-child{text-align:left}
+.dot{display:inline-block;width:18px;height:18px;border-radius:50%;border:2px solid #cfd8de}.dot.on{background:#2e9e5b;border-color:#2e9e5b}
+.barf{background:#06324f;color:#fff;border-radius:14px;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:13px;font-weight:700}
+.barf span.b2{background:#f6ce46;color:#2b2200;border-radius:9px;padding:6px 10px;font-weight:800}
+.rp{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #eef2f5;font-size:13.5px;gap:8px}
+.rp:last-child{border-bottom:none}.rp small{display:block;color:#6b7a87;font-size:12px}
+.okk{color:#1f8f4e;font-weight:800;font-size:12.5px;white-space:nowrap}.pend{color:#a14b00;font-weight:800;font-size:12.5px;white-space:nowrap}
+.mini{font-size:12px;color:#6b7a87;margin-top:6px}
+.nota{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;font-size:14px;line-height:1.55;margin-top:10px}
+.nota p{margin:0 0 6px}
+.fcab{display:flex;gap:10px;align-items:center;margin-bottom:8px}
+.av{width:44px;height:44px;border-radius:50%;background:#dfe7ee;display:flex;align-items:center;justify-content:center;font-weight:800;color:#5c6b78}
+
+.tw{overflow-x:auto;background:#fff;border-radius:12px;border:1px solid #e3eaef}
+.tp{border-collapse:collapse;font-size:12.5px;min-width:560px;width:100%}
+.tp th,.tp td{border-bottom:1px solid #eef2f5;padding:8px 6px;text-align:center;white-space:nowrap}
+.tp th{font-size:11.5px;color:#06324f;cursor:pointer;background:#f7fafc}
+.tp th:hover{background:#fff4dc}
+.tp td:first-child,.tp th:first-child{text-align:left;position:sticky;left:0;background:#fff;cursor:default;font-weight:700;color:#1a2733}
+.tp th:first-child{background:#f7fafc}
+.tp td.c{cursor:pointer}
+.dot{display:inline-block;width:22px;height:22px;border-radius:50%;border:2px solid #cfd8de;vertical-align:middle}
+.dot.on{background:#2e9e5b;border-color:#2e9e5b;position:relative}
+.dot.on:after{content:"";position:absolute;left:6px;top:2px;width:5px;height:10px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}
+.toast{background:#1a2733;color:#fff;border-radius:12px;padding:9px 12px;font-size:13px;display:flex;justify-content:space-between;align-items:center;margin-top:8px}
+.toast u{color:#f6ce46;cursor:pointer}
+.conf{background:#fffaf0;border:1.5px solid #f0d39a;border-radius:14px;padding:12px;margin-top:10px}
+.conf h4{margin:0 0 2px;font-size:14px}
+.sw{display:flex;gap:6px;margin-bottom:8px}.sw span{border:1px solid #cfd8de;border-radius:999px;padding:5px 11px;font-size:12.5px;font-weight:700;background:#fff;color:#5c6b78;cursor:pointer}.sw span.on{background:#06324f;color:#fff;border-color:#06324f}
+.hoja{background:#fff;color:#111;border:1px solid #cfd8df;border-radius:6px;padding:22px 22px 26px;font-family:Georgia,"Times New Roman",serif;font-size:12.5px;line-height:1.45;box-shadow:0 4px 18px rgba(0,0,0,.08);max-width:640px}
+.hoja h3{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;text-align:center;margin:0 0 2px;font-size:15px;letter-spacing:.04em}
+.hoja .sub{text-align:center;font-family:-apple-system,BlinkMacSystemFont,sans-serif;font-size:11px;color:#555;margin-bottom:12px}
+.hoja .g2{display:grid;grid-template-columns:1fr 1fr;gap:4px 16px;margin-bottom:10px}
+.hoja .f{border-bottom:1px solid #999;padding:2px 0}.hoja .f small{display:block;font-size:9.5px;color:#666;font-family:-apple-system,sans-serif}
+.hoja h5{font-family:-apple-system,sans-serif;font-size:11.5px;margin:14px 0 4px;text-transform:uppercase;letter-spacing:.05em;border-bottom:1.5px solid #111;padding-bottom:2px}
+.hoja table{border-collapse:collapse;width:100%;font-size:11px;font-family:-apple-system,sans-serif}
+.hoja td,.hoja th{border:1px solid #999;padding:4px;text-align:center}
+.hoja th{background:#f1f1f1}
+.firma{font-family:"Brush Script MT","Segoe Script",cursive;font-size:15px;color:#1b3a6b}
+.vacio{color:#bbb}
+.sello{display:inline-block;border:1.5px solid #2e9e5b;color:#1f6b44;border-radius:6px;padding:1px 6px;font-size:10px;font-family:-apple-system,sans-serif;font-weight:800}
+.imp{display:flex;gap:8px;margin:0 0 10px;flex-wrap:wrap}
+</style>
+</head><body>
+<div class="maq"><b>Maqueta V136 · Tus cambios, la tabla de pasos y el récord para imprimir</b><br>Sin programar. 1) la línea de arriba con tus cambios, 2) la tabla de pasos (se puede tocar), 3) cómo se vería el récord de entrenamiento hecho por el app, para imprimir. Los nombres son de prueba.</div>
+<div class="wrap">
+
+<div class="sec"><h2>1. La línea de arriba del curso</h2>
+<p class="d">El presupuesto va primero. "Pendiente solicitar presupuesto" y "Presupuesto solicitado", con las palabras que pediste. Sin "documentos pendientes" (eso sale en cada estudiante), y "Récord de entrenamiento" con su nombre completo. Toca los momentos del presupuesto.</p>
+<div class="ops" id="pre-ops"></div>
+<div class="par">
+<div><div class="lab h">Hoy</div><div class="scr"><div class="card"><div style="display:flex;justify-content:space-between"><b>2 de 6 cupos</b><span class="su">1 debe</span></div><div class="su" style="color:#8a4b00;margin-top:6px">1 con documentos pendientes (foto o cédula)</div></div><div class="card est"><span><b>Ana Gómez</b><small>Todavía no empieza</small></span><span class="tg v" style="margin:0">Pagado</span></div><div class="card est"><span><b>Carlos Ruiz</b><small>Todavía no empieza · falta foto</small></span><span class="tg r" style="margin:0">Debe RD$9,500</span></div></div></div>
+<div><div class="lab n">Después</div><div class="scr"><div class="res" id="linea"></div><div class="card"><div class="est"><span><b>Ana Gómez</b><small>Todavía no empieza</small></span><span class="tg v" style="margin:0">Pagado</span></div><span class="tg">Récord de entrenamiento pendiente</span></div><div class="card"><div class="est"><span><b>Carlos Ruiz</b><small>Todavía no empieza</small></span><span class="tg r" style="margin:0">Debe RD$9,500</span></div><span class="tg">Falta foto</span><span class="tg">Récord de entrenamiento pendiente</span><span class="tg">Necesita certificado médico</span></div></div></div>
+</div></div>
+
+<div class="sec"><h2>2. Marcar pasos en grupo: la tabla de pasos</h2>
+<p class="d">Reemplaza el botón amarillo "Marcar pasos en grupo". Está en la pestaña Estudiantes. <b>Pruébala:</b> toca el nombre de un paso (arriba) para marcarlo a varios; toca un círculo para marcar o quitar a uno solo. En el celular la tabla se desliza de lado.</p>
+<div class="par">
+<div><div class="lab h">Hoy</div><div class="scr"><div style="margin-bottom:10px"><span class="bt" style="background:#f6ce46;color:#2b2200">Marcar pasos en grupo</span></div><div class="card"><b>¿Qué pasos hicieron?</b><div class="su" style="margin:2px 0 8px">Toca uno o varios.</div><div class="chs"><span>Teoría 1</span><span>Teoría 2</span><span>Teoría 3</span><span>Piscina</span><span>Caleta 1</span></div><div class="su" style="margin:10px 0 4px">¿Quiénes hicieron Teoría 1?</div><div class="ck"><span class="bx on"></span>Ana Gómez</div><div class="ck"><span class="bx on"></span>Carlos Ruiz</div></div></div></div>
+<div><div class="lab n">Después</div><div class="scr"><div class="sw" id="sw"></div><div class="tw"><table class="tp" id="tp"></table></div><div id="extra"></div><div class="mini">Cada círculo verde guarda la fecha: esa fecha es la que sale después en el récord de entrenamiento.</div></div></div>
+</div></div>
+
+<div class="sec"><h2>3. El récord de entrenamiento, hecho por el app</h2>
+<p class="d">Una hoja que el app arma sola con lo que ya tiene: sus datos, la declaración y la salud que aceptó en el link, y las fechas de cada clase de la tabla de pasos. Se puede <b>imprimir</b> o <b>bajar en PDF</b>, y una copia va sola a su carpeta del Drive. Es la página 3 del récord de SNSI (la del registro del entrenamiento); las páginas 1 y 2 serían la declaración y la salud.</p>
+<div class="imp"><span class="bt sec">Imprimir</span><span class="bt sec">Bajar PDF</span><span class="su" style="align-self:center">(desde la ficha del estudiante)</span></div>
+<div class="hoja">
+<h3>REGISTRO DEL ENTRENAMIENTO</h3><div class="sub">Curso Open Water Diver · Gus Dive Center · Centro SNSI 2602</div>
+<div class="g2"><div class="f">Carlos Ruiz<small>Nombre y apellido</small></div><div class="f">15 mar 1995<small>Fecha de nacimiento</small></div><div class="f">Juan Pérez<small>Instructor SNSI</small></div><div class="f">lun 11 ene 2027<small>Empieza el curso</small></div></div>
+<h5>Declaración y salud</h5>
+<div>Aceptó la declaración de riesgos y responsabilidad en el link de registro el 8 dic 2026, 10:30 a. m. <span class="sello">ACEPTADA</span></div>
+<div>Cuestionario de salud: marcó <b>Asma o enfisema</b>. Certificado médico: <b>recibido el 9 dic</b>.</div>
+<h5>Clases</h5>
+<table><tr><th></th><th>Teoría 1</th><th>Teoría 2</th><th>Teoría 3</th><th>Examen</th><th>Piscina</th></tr>
+<tr><th>Fecha</th><td>11 ene</td><td>12 ene</td><td>13 ene</td><td>14 ene</td><td>15 ene</td></tr>
+<tr><th>Firma alumno</th><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><th>Firma instructor</th><td></td><td></td><td></td><td></td><td></td></tr></table>
+<h5>Aguas abiertas</h5>
+<table><tr><th></th><th>Caleta 1</th><th>Caleta 2</th><th>Caleta noct.</th></tr>
+<tr><th>Fecha</th><td>16 ene</td><td>17 ene</td><td class="vacio">—</td></tr>
+<tr><th>Firma alumno</th><td></td><td></td><td></td></tr>
+<tr><th>Firma instructor</th><td></td><td></td><td></td></tr></table>
+<h5>Curso completado</h5>
+<div class="g2"><div class="f"><span class="vacio">&nbsp;</span><small>Fecha</small></div><div class="f"><span class="firma">Carlos Ruiz</span><small>Firma del alumno (la del registro)</small></div><div class="f"><span class="vacio">&nbsp;</span><small>Firma del instructor</small></div><div class="f">Foto · Cédula · Certificado médico<small>Documentos en su ficha</small></div></div>
+</div>
+<div class="nota"><p><b>Las firmas de cada clase:</b> en la hoja de papel, el alumno y el instructor firman en cada clase. Aquí hay dos formas: <b>A)</b> se imprime la hoja y firman en papel en cada casilla (la hoja ya sale con las fechas llenas), o <b>B)</b> firman en el celular al marcar cada clase en la tabla de pasos (más trabajo en cada clase, pero queda todo digital).</p></div>
+</div>
+
+</div>
+<script>
+{
+// ---------- 1
+const PRE={sin:['a','Pendiente solicitar presupuesto','Sin solicitar'],sol:['','Presupuesto solicitado','Solicitado'],rec:['a','Presupuesto por entregar','Recibido'],ent:['v','Presupuesto entregado','Entregado']};
+let pre='sin';
+const pintaPre=()=>{document.getElementById('pre-ops').innerHTML=Object.entries(PRE).map(([k,v])=>'<button class="op'+(k===pre?' on':'')+'" data-p="'+k+'">'+v[2]+'</button>').join('');
+ const x=PRE[pre];document.getElementById('linea').innerHTML='<span class="'+x[0]+' n">'+x[1]+'</span><span>2 de 6 cupos</span><span>1 debe</span><span class="a">2 con récord de entrenamiento pendiente</span>';};
+document.getElementById('pre-ops').addEventListener('click',e=>{const k=e.target.dataset.p;if(k){pre=k;pintaPre();}});pintaPre();
+// ---------- 2
+const EST=['Ana Gómez','Carlos Ruiz','Luisa Méndez'];
+const GR={clases:['Teoría 1','Teoría 2','Teoría 3','Examen','Piscina','Caleta 1','Caleta 2'],docs:['Récord','Identificación','Foto','Equipos','Gorra']};
+const M={};EST.forEach(e=>{M[e]={};});M['Ana Gómez']['Teoría 1']=1;M['Ana Gómez']['Foto']=1;M['Luisa Méndez']['Identificación']=1;M['Luisa Méndez']['Foto']=1;
+let gr='clases',col=null,sel={},toast='',prev=null;
+const pintaT=()=>{
+ document.getElementById('sw').innerHTML=[['clases','Clases y mar'],['docs','Documentos y entrega']].map(([k,t])=>'<span class="'+(k===gr?'on':'')+'" data-g="'+k+'">'+t+'</span>').join('');
+ const P=GR[gr];
+ document.getElementById('tp').innerHTML='<tr><th>Estudiante</th>'+P.map(p=>'<th data-col="'+p+'">'+p+'<br><small style="color:#6b7a87;font-weight:600">'+EST.filter(e=>M[e][p]).length+' de '+EST.length+'</small></th>').join('')+'</tr>'+EST.map(e=>'<tr><td>'+e.split(' ')[0]+'</td>'+P.map(p=>'<td class="c" data-e="'+e+'" data-p="'+p+'"><span class="dot'+(M[e][p]?' on':'')+'"></span></td>').join('')+'</tr>').join('');
+ let x='';
+ if(col){x='<div class="conf"><h4>'+col+': ¿a quiénes?</h4><div class="su" style="margin-bottom:4px">Ya están todos; quita al que no vino.</div>'+EST.map(e=>'<label class="ck" style="cursor:pointer"><input type="checkbox" data-s="'+e+'" '+(sel[e]?'checked':'')+' style="width:18px;height:18px"> '+e+(M[e][col]?' <small style="color:#1f6b44">(ya lo tiene)</small>':'')+'</label>').join('')+'<div style="margin-top:8px;display:flex;gap:6px"><span class="bt" data-ok="1" style="cursor:pointer">Marcar '+col+'</span><span class="bt sec" data-no="1" style="cursor:pointer">Cancelar</span></div></div>';}
+ else if(toast){x='<div class="toast"><span>'+toast+'</span><u data-undo="1">Deshacer</u></div>';}
+ document.getElementById('extra').innerHTML=x;};
+const snap=()=>JSON.parse(JSON.stringify(M));
+document.querySelector('#tp').closest('.scr').addEventListener('click',e=>{const t=e.target.closest('[data-g],[data-col],[data-e],[data-ok],[data-no],[data-undo]');if(!t)return;const d=t.dataset;
+ if(d.g){gr=d.g;col=null;toast='';}
+ else if(d.col){col=d.col;sel={};EST.forEach(x=>sel[x]=true);toast='';}
+ else if(d.e){prev=snap();M[d.e][d.p]=M[d.e][d.p]?0:1;toast=(M[d.e][d.p]?'Marcado: ':'Quitado: ')+d.p+' · '+d.e.split(' ')[0];col=null;}
+ else if(d.ok){prev=snap();const q=EST.filter(x=>sel[x]);q.forEach(x=>M[x][col]=1);toast=col+' marcada a '+q.length+(q.length===1?' estudiante':' estudiantes');col=null;}
+ else if(d.no){col=null;}
+ else if(d.undo&&prev){Object.keys(prev).forEach(k=>M[k]=prev[k]);toast='';prev=null;}
+ pintaT();});
+document.querySelector('#tp').closest('.scr').addEventListener('change',e=>{const k=e.target.dataset.s;if(k)sel[k]=e.target.checked;});
+pintaT();
+}
+</script>
+</body></html>

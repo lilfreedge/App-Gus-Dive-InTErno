@@ -39,8 +39,9 @@ export async function POST(request) {
   if (body.tipo === "curso" && body.id) {
     const { data: f } = await s.from("est_fechas").select("id, curso_id, inicio, activo").eq("id", body.id).maybeSingle();
     if (!f || f.activo === false || f.inicio < hoy) return NextResponse.json({ saltado: "no aplica" });
-    const { data: c } = await s.from("est_cursos").select("nombre, activo, en_link").eq("id", f.curso_id).maybeSingle();
-    if (!c || c.activo === false || c.en_link === false) return NextResponse.json({ saltado: "no sale en el link" });
+    // V122: sale en el link todo curso del catálogo (sin en_link).
+    const { data: c } = await s.from("est_cursos").select("nombre, activo").eq("id", f.curso_id).maybeSingle();
+    if (!c || c.activo === false) return NextResponse.json({ saltado: "no sale en el link" });
     const r = await avisarClientes(s, { clave: `curso:${f.id}`, titulo: "Nuevo curso en Gus Dive", texto: `${c.nombre}: empieza el ${cuando(f.inicio)}.`, url: `/estudiante?curso=${encodeURIComponent(f.id)}` }, origen);
     return NextResponse.json(r);
   }

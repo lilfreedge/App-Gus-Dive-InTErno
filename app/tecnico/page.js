@@ -8,6 +8,7 @@ import { quienEs, accesosDe, primerNombre, enlacesMenu, sufijoComo } from "./dat
 import TecnicoInicio from "./tecnico-client";
 import { avisosParaMi } from "@/lib/avisos-fijos-server";
 import { cargarManuales } from "@/lib/manuales-server";
+import { CAMPOS_DEL_CLIENTE, abiertasDelCliente, textoOtrasDelCliente } from "@/lib/ordenes-cliente";
 
 // V38 -- Menú del técnico: "Mis trabajos" (antes "Lo que te toca"; ver datos.js).
 // - Arriba, todo lo que le toca de las dos apps juntas: sus órdenes
@@ -112,6 +113,21 @@ export default async function TecnicoPage({ searchParams }) {
     for (const b of bs || []) aMedias[b.orden_id] = b.actualizado_en;
   }
 
+  // V122 (maqueta V143, "3. ok"): las otras órdenes abiertas del mismo
+  // cliente ("Del mismo cliente: 2218 (tanque, en prueba hidrostática) y 2219 (BC)").
+  const delCliente = {};
+  const idsClientes = [...new Set(ordenes.map((o) => o.cliente_id).filter(Boolean))];
+  if (idsClientes.length) {
+    const [{ data: abiertas }, { data: ajustesCli }] = await Promise.all([
+      supabase.from("ordenes_equipos").select(CAMPOS_DEL_CLIENTE).in("cliente_id", idsClientes).neq("estado", "Entregado"),
+      supabase.from("ajustes_app_clientes").select("*").eq("id", true).maybeSingle(),
+    ]);
+    for (const o of ordenes) {
+      const otras = abiertasDelCliente(o, abiertas).filter((x) => x.id !== o.id);
+      if (otras.length) delCliente[o.id] = textoOtrasDelCliente(otras, ajustesCli);
+    }
+  }
+
   // V51: avisos fijos (solo los que lo escogen a él) y manuales.
   const [avisosFijos, manuales] = await Promise.all([
     avisosParaMi(supabase, { apps: ["interno", "clientes"], persona }),
@@ -175,6 +191,7 @@ export default async function TecnicoPage({ searchParams }) {
           informeGuardado={searchParams?.informe === "ok"}
           avisosFijos={avisosFijos}
           manuales={manuales}
+          delCliente={delCliente}
         />
       </div>
     </div>

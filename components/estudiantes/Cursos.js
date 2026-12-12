@@ -1,10 +1,12 @@
 "use client";
 
 import { PresupuestosCurso } from "./PresupuestoHoja";
-import { useState } from "react";
+import { Fragment, useState, useRef, useEffect } from "react";
 import { IconEdit, IconPlus } from "@/components/icons";
 import { PASOS, ESCUELAS, rd, nombrePaso } from "@/lib/estudiantes/modelo";
 import { nuevoId } from "@/lib/estudiantes/datos";
+import { CATEGORIAS_BASE, agruparCursos, categoriaDe } from "@/lib/estudiantes/categorias";
+import LienzoFirma from "./LienzoFirma";
 import CampoHora24 from "@/components/CampoHora24";
 import { DIAS_CATALOGO, HORA_TEORIA, limpiarPlantilla, semanaDePlantilla } from "@/lib/estudiantes/itinerario";
 
@@ -16,9 +18,17 @@ import { DIAS_CATALOGO, HORA_TEORIA, limpiarPlantilla, semanaDePlantilla } from 
 export function Cursos({ db, p, yo, ops, ir }) {
   const [seccion, setSeccion] = useState("cursos");
   const [edit, setEdit] = useState(null);
-  const [nuevoInstr, setNuevoInstr] = useState("");
+  // V121 (con foto del catálogo: "no me está dejando editar aquí"): el
+  // formulario se abre arriba de la lista; con un curso de más abajo parecía
+  // que "Editar" no hacía nada. Ahora la pantalla sube hasta el formulario.
+  const refEdit = useRef(null);
+  useEffect(() => {
+    if (edit) refEdit.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, [edit?.id]);
   const activos = db.cursos.filter((c) => c.activo);
   const inactivos = db.cursos.filter((c) => !c.activo);
+  // V122 (maqueta V130): las categorías (Catálogo › Categorías).
+  const cats = db.categorias?.length ? db.categorias : CATEGORIAS_BASE;
 
   return (
     <>
@@ -30,6 +40,9 @@ export function Cursos({ db, p, yo, ops, ir }) {
         <button className={`vj-tab${seccion === "cursos" ? " sel" : ""}`} onClick={() => setSeccion("cursos")}>
           Cursos ({activos.length})
         </button>
+        <button className={`vj-tab${seccion === "categorias" ? " sel" : ""}`} onClick={() => setSeccion("categorias")}>
+          Categorías ({cats.length})
+        </button>
         <button className={`vj-tab${seccion === "instructores" ? " sel" : ""}`} onClick={() => setSeccion("instructores")}>
           Instructores ({db.instructores.filter((i) => i.activo).length})
         </button>
@@ -40,14 +53,23 @@ export function Cursos({ db, p, yo, ops, ir }) {
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
         <div className="hint-text" style={{ margin: 0 }}>Los cursos que damos. {yo?.esTitular ? "Solo tú puedes borrar." : ""}</div>
         {p.cursos && !edit && (
-          <button className="btn btn-primary vj-btn" onClick={() => setEdit({ id: nuevoId(), nombre: "", escuelas: [...ESCUELAS], precio: null, pasos: PASOS.map((x) => x.k), llevaExamen: true, activo: true, orden: 99, semana: null, nuevo: true })}>
+          <button className="btn btn-primary vj-btn" onClick={() => setEdit({ id: nuevoId(), nombre: "", escuelas: [...ESCUELAS], precio: null, pasos: PASOS.map((x) => x.k), llevaExamen: true, activo: true, orden: 99, semana: null, grupo: cats[0]?.id || "", nuevo: true })}>
             <IconPlus size={16} /> Nuevo curso
           </button>
         )}
       </div>
-      {edit && <EditarCurso c={edit} ops={ops} yo={yo} cerrar={() => setEdit(null)} />}
+      {/* key: si ya había uno abierto y se toca "Editar" en otro, se llenan los datos del nuevo. */}
+      <div ref={refEdit} style={{ scrollMarginTop: 70 }}>
+        {edit && <EditarCurso key={edit.id} c={edit} ops={ops} yo={yo} cats={cats} cerrar={() => setEdit(null)} />}
+      </div>
       <div style={{ marginTop: 12 }}>
-        {activos.map((c) => (
+        {/* V122 (maqueta V130, "1"): los cursos debajo del título de su categoría. */}
+        {agruparCursos(activos, cats).map((g) => (
+          <Fragment key={g.id}>
+          <div className="ce-cat-t">
+            {g.nombre} ({g.lista.length})
+          </div>
+        {g.lista.map((c) => (
           <div key={c.id} className="ce-curso">
             <div className="ce-est-t">
               <span>
@@ -71,6 +93,8 @@ export function Cursos({ db, p, yo, ops, ir }) {
             </div>
           </div>
         ))}
+          </Fragment>
+        ))}
         {inactivos.length > 0 && (
           <div className="hint-text">
             Quitados:{" "}
@@ -92,39 +116,9 @@ export function Cursos({ db, p, yo, ops, ir }) {
       </>
       )}
 
-      {seccion === "instructores" && (
-      <>
-      <div className="card" style={{ padding: "4px 14px" }}>
-        {db.instructores
-          .filter((i) => i.activo)
-          .map((i) => (
-            <div key={i.id} className="ce-dato">
-              <span style={{ color: "var(--texto)" }}>{i.nombre}</span>
-              {p.cursos && (
-                <button className="btn secondary vj-mini" onClick={() => ops.guardarInstructor({ ...i, activo: false }, false)}>
-                  Quitar
-                </button>
-              )}
-            </div>
-          ))}
-        {p.cursos && (
-          <div style={{ display: "flex", gap: 6, padding: "8px 0" }}>
-            <input className="ce-input" value={nuevoInstr} onChange={(e) => setNuevoInstr(e.target.value)} placeholder="Nombre del instructor" />
-            <button
-              className="btn secondary vj-mini"
-              disabled={!nuevoInstr.trim()}
-              onClick={() => {
-                ops.guardarInstructor({ id: nuevoId(), nombre: nuevoInstr.trim(), activo: true }, true);
-                setNuevoInstr("");
-              }}
-            >
-              Agregar
-            </button>
-          </div>
-        )}
-      </div>
-      </>
-      )}
+      {seccion === "categorias" && <Categorias db={db} p={p} ops={ops} cats={cats} activos={activos} />}
+
+      {seccion === "instructores" && <Instructores db={db} p={p} ops={ops} />}
     </>
   );
 }
@@ -286,7 +280,247 @@ function ManualCurso({ id, manual, ops, setManual }) {
   );
 }
 
-function EditarCurso({ c, ops, yo, cerrar }) {
+// V122 (maqueta V130, "3. Cambiar las categorías"): nombre, orden (↑ ↓),
+// agregar y quitar (solo si no tiene cursos).
+function Categorias({ db, p, ops, cats, activos }) {
+  const [nombres, setNombres] = useState({});
+  const [nueva, setNueva] = useState("");
+  const cuantos = (cat) => activos.filter((c) => categoriaDe(c, cats)?.id === cat.id).length;
+  const mover = (i, d) => {
+    const l = [...cats];
+    [l[i], l[i + d]] = [l[i + d], l[i]];
+    ops.ordenarCategorias(l);
+  };
+  const guardarNombre = (c) => {
+    const t = String(nombres[c.id] ?? c.nombre).trim();
+    if (t && t !== c.nombre) ops.guardarCategoria({ ...c, nombre: t }, false, c.nombre);
+    setNombres((x) => {
+      const y = { ...x };
+      delete y[c.id];
+      return y;
+    });
+  };
+  return (
+    <>
+      {db.sinCategorias && <div className="aviso-box" style={{ marginBottom: 10 }}>Para cambiar las categorías falta correr el SQL de la V122 (migration_110) en Supabase.</div>}
+      <div className="hint-text" style={{ margin: "0 0 10px" }}>
+        Así se separan los cursos en el catálogo, en los links y en el app Gus Dive. La categoría de cada curso se escoge en Cursos › Editar.
+      </div>
+      <div className="card" style={{ padding: "4px 14px" }}>
+        {cats.map((c, i) => {
+          const n = cuantos(c);
+          return (
+            <div key={c.id} className="ce-cat-fila">
+              <input
+                className="ce-input"
+                value={nombres[c.id] ?? c.nombre}
+                disabled={!p.cursos}
+                maxLength={40}
+                onChange={(e) => setNombres((x) => ({ ...x, [c.id]: e.target.value }))}
+                onBlur={() => guardarNombre(c)}
+                onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
+                aria-label="Nombre de la categoría"
+              />
+              {p.cursos && (
+                <>
+                  <button type="button" className="btn secondary vj-mini" disabled={i === 0} onClick={() => mover(i, -1)} aria-label="Subir">
+                    ↑
+                  </button>
+                  <button type="button" className="btn secondary vj-mini" disabled={i === cats.length - 1} onClick={() => mover(i, 1)} aria-label="Bajar">
+                    ↓
+                  </button>
+                </>
+              )}
+              {n ? (
+                <span className="ce-cat-n">
+                  {n} curso{n === 1 ? "" : "s"}
+                </span>
+              ) : (
+                p.cursos && (
+                  <button type="button" className="btn secondary vj-mini vj-rojo-txt" onClick={() => ops.borrarCategoria(c)}>
+                    Quitar
+                  </button>
+                )
+              )}
+            </div>
+          );
+        })}
+        {p.cursos && (
+          <div style={{ display: "flex", gap: 6, padding: "10px 0" }}>
+            <input className="ce-input" value={nueva} maxLength={40} onChange={(e) => setNueva(e.target.value)} placeholder="Nombre de la categoría nueva" />
+            <button
+              className="btn btn-primary vj-mini"
+              disabled={!nueva.trim()}
+              onClick={() => {
+                ops.guardarCategoria({ id: nuevoId(), nombre: nueva.trim(), orden: cats.length + 1 }, true);
+                setNueva("");
+              }}
+            >
+              + Nueva categoría
+            </button>
+          </div>
+        )}
+      </div>
+    </>
+  );
+}
+
+// V122 (maqueta V137/V138, "3"): cada instructor con su No. de miembro SNSI y
+// su firma (dibujada o subida una sola vez). De aquí los toma el récord de
+// entrenamiento. Sin migration_112, sale como antes (nombre y Quitar).
+function Instructores({ db, p, ops }) {
+  const [nuevoInstr, setNuevoInstr] = useState("");
+  const [edit, setEdit] = useState(null);
+  const [verFirma, setVerFirma] = useState("");
+  const conSnsi = db.instructores.some((i) => i.conSnsi);
+  return (
+    <div className="card" style={{ padding: "4px 14px" }}>
+      {db.instructores
+        .filter((i) => i.activo)
+        .map((i) =>
+          edit?.id === i.id ? (
+            <EditarInstructor key={i.id} inst={edit} setInst={setEdit} ops={ops} cerrar={() => setEdit(null)} />
+          ) : (
+            <div key={i.id} className="ce-dato">
+              <span style={{ color: "var(--texto)" }}>
+                {i.nombre}
+                {conSnsi && (
+                  <small className={`ce-instr-sub${i.snsi && i.firma ? "" : " falta"}`}>
+                    {[i.snsi ? `Miembro SNSI No. ${i.snsi}` : "", i.firma ? "Firma guardada" : ""].filter(Boolean).join(" · ") ||
+                      "Falta el No. de miembro SNSI y la firma"}
+                    {!!i.snsi !== !!i.firma && (i.snsi ? " · falta la firma" : " · falta el No. SNSI")}
+                  </small>
+                )}
+              </span>
+              {p.cursos && (
+                <span style={{ display: "flex", gap: 6 }}>
+                  {i.firma && (
+                    <button className="btn secondary vj-mini" onClick={async () => setVerFirma((await ops.urlArchivo(i.firma)) || "")}>
+                      Ver firma
+                    </button>
+                  )}
+                  <button className="btn secondary vj-mini" onClick={() => setEdit({ ...i })}>
+                    {conSnsi ? "Editar" : "Quitar"}
+                  </button>
+                </span>
+              )}
+            </div>
+          )
+        )}
+      {verFirma && (
+        <div className="ce-instr-firma">
+          <img src={verFirma} alt="Firma del instructor" />
+          <button type="button" className="btn secondary vj-mini" onClick={() => setVerFirma("")}>
+            Cerrar
+          </button>
+        </div>
+      )}
+      {p.cursos && (
+        <div style={{ display: "flex", gap: 6, padding: "8px 0" }}>
+          <input className="ce-input" value={nuevoInstr} onChange={(e) => setNuevoInstr(e.target.value)} placeholder="Nombre del instructor" />
+          <button
+            className="btn secondary vj-mini"
+            disabled={!nuevoInstr.trim()}
+            onClick={() => {
+              ops.guardarInstructor({ id: nuevoId(), nombre: nuevoInstr.trim(), activo: true }, true);
+              setNuevoInstr("");
+            }}
+          >
+            Agregar
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function EditarInstructor({ inst, setInst, ops, cerrar }) {
+  const [firmando, setFirmando] = useState(!inst.firma);
+  const [subiendo, setSubiendo] = useState(false);
+  const [error, setError] = useState("");
+  const set = (k, v) => setInst((x) => ({ ...x, [k]: v }));
+  // Sin migration_112 solo se puede quitar.
+  if (!inst.conSnsi)
+    return (
+      <div className="ce-dato">
+        <span>¿Quitar a {inst.nombre}?</span>
+        <span style={{ display: "flex", gap: 6 }}>
+          <button className="btn secondary vj-mini" onClick={() => (ops.guardarInstructor({ ...inst, activo: false }, false), cerrar())}>
+            Sí, quitar
+          </button>
+          <button className="btn secondary vj-mini" onClick={cerrar}>
+            Cancelar
+          </button>
+        </span>
+      </div>
+    );
+  async function subir(archivo) {
+    if (!/^image\/(png|jpeg)$/.test(archivo.type)) return setError("La firma tiene que ser una imagen PNG o JPG.");
+    setError("");
+    setSubiendo(true);
+    const ruta = await ops.subirFirmaInstructor(inst, archivo);
+    setSubiendo(false);
+    if (ruta) {
+      set("firma", ruta);
+      setFirmando(false);
+    }
+  }
+  return (
+    <div className="ce-etapa" style={{ margin: "8px 0" }}>
+      <h4>Editar: {inst.nombre}</h4>
+      <div className="ce-form">
+        <label>
+          Nombre
+          <input value={inst.nombre} onChange={(e) => set("nombre", e.target.value)} />
+        </label>
+        <label>
+          Miembro SNSI No.
+          <input value={inst.snsi || ""} onChange={(e) => set("snsi", e.target.value.replace(/[^\w-]/g, "").slice(0, 20))} placeholder="Ej. 12345" />
+        </label>
+        <div>
+          <div className="ce-form-l">Firma</div>
+          {firmando ? (
+            <>
+              <LienzoFirma texto={subiendo ? "Guardando…" : "Usar esta firma"} alListo={(blob) => subir(new File([blob], "firma.png", { type: "image/png" }))} />
+              <label className="ce-ph-link" style={{ display: "inline-block", marginTop: 6, cursor: "pointer" }}>
+                O subir una imagen (PNG o JPG)
+                <input type="file" accept="image/png,image/jpeg" hidden onChange={(e) => e.target.files?.[0] && subir(e.target.files[0])} />
+              </label>
+            </>
+          ) : (
+            <div className="hint-text" style={{ margin: 0 }}>
+              Firma guardada.{" "}
+              <button type="button" className="ce-ph-link" onClick={() => setFirmando(true)}>
+                Cambiarla
+              </button>
+            </div>
+          )}
+          {error && <div className="error-msg">{error}</div>}
+        </div>
+      </div>
+      <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 10 }}>
+        <button
+          className="btn btn-primary vj-btn"
+          disabled={!inst.nombre.trim() || subiendo}
+          onClick={() => {
+            ops.guardarInstructor({ ...inst, nombre: inst.nombre.trim() }, false);
+            cerrar();
+          }}
+        >
+          Guardar
+        </button>
+        <button className="btn secondary vj-btn" onClick={cerrar}>
+          Cancelar
+        </button>
+        <button className="btn secondary vj-btn vj-rojo-txt" onClick={() => (ops.guardarInstructor({ ...inst, activo: false }, false), cerrar())}>
+          Quitar instructor
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function EditarCurso({ c, ops, yo, cats = CATEGORIAS_BASE, cerrar }) {
   const [borrando, setBorrando] = useState(false);
   const [f, setF] = useState({ ...c, precio: c.precio == null ? "" : formatoPrecioInput(String(c.precio)) });
   const [iti, setIti] = useState(() => itiInicial(c));
@@ -319,6 +553,17 @@ function EditarCurso({ c, ops, yo, cerrar }) {
             <input inputMode="numeric" value={f.precio} onChange={(e) => set("precio", formatoPrecioInput(e.target.value))} placeholder="Sin precio" />
           </label>
         </div>
+        {/* V122 (maqueta V130, "2"): la categoría del curso. */}
+        <label>
+          Categoría
+          <select value={categoriaDe(f, cats)?.id || ""} onChange={(e) => set("grupo", e.target.value)}>
+            {cats.map((k) => (
+              <option key={k.id} value={k.id}>
+                {k.nombre}
+              </option>
+            ))}
+          </select>
+        </label>
         {/* V103 (maqueta V106; "fíjate el mini mensajito... así es que lo quiero", "no en paréntesis"):
             la etiqueta corta junto al nombre ("Buceo básico"), la misma que ya salía en el app Gus Dive
             (info.nivel). Ahora se cambia aquí y sale también en el link de registro. */}

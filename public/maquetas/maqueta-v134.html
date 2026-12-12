@@ -1,0 +1,159 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Maqueta V134 página del curso A</title>
+<style>
+:root{--pg:#e9eef2;--ink:#1a2733;--sub:#5c6b78;--card:#fff;--line:#d5dee5}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--pg:#11181f;--ink:#e6edf2;--sub:#9fb0bd;--card:#1a242d;--line:#2e3b46}}
+:root[data-theme="dark"]{--pg:#11181f;--ink:#e6edf2;--sub:#9fb0bd;--card:#1a242d;--line:#2e3b46}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--pg);color:var(--ink);overflow-x:clip}
+.maq{background:#1a2733;color:#fff;padding:14px 16px;font-size:14px;line-height:1.5}
+.maq b{font-size:16px}
+.wrap{max-width:1000px;margin:0 auto;padding:16px 16px 48px}
+.ops{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
+.op{border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:9px 14px;font-size:14px;font-weight:800;cursor:pointer;font-family:inherit;color:var(--ink)}
+.op.on{border-color:#cd3b28;background:#fdecea;color:#8a1f12}
+.par{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+@media (max-width:760px){.par{grid-template-columns:1fr}}
+.lab{font-size:13px;font-weight:800;letter-spacing:.05em;margin:0 0 6px;text-transform:uppercase}
+.lab.h{color:#8a97a3}.lab.n{color:#1f8f4e}
+.scr{background:#f2f5f8;border:1px solid #cfd8df;border-radius:18px;padding:14px;color:#1a2733;font-size:14px}
+.cab{display:flex;gap:10px;align-items:center;margin-bottom:12px}
+.fc{background:#fdf1cf;color:#8a6a00;border-radius:10px;text-align:center;padding:5px 8px;font-weight:800;font-size:10px;line-height:1.15;flex:0 0 auto}
+.fc b{display:block;font-size:20px;color:#5c4700}
+.ti{font-size:18px;font-weight:800;color:#06324f}
+.su{font-size:12.5px;color:#5c6b78}
+.card{background:#fff;border:1px solid #e3eaef;border-radius:14px;padding:12px;margin-bottom:10px}
+.dos{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.bar{height:7px;background:#eef2f5;border-radius:9px;overflow:hidden;margin:6px 0}
+.bar i{display:block;height:100%;width:17%;background:#8a6a00}
+.am{color:#8a4b00;font-size:12px;font-weight:600}
+.ok{color:#1f8f4e;font-weight:700;font-size:12px}
+.bt{display:inline-block;background:#8a6a00;color:#fff;border-radius:9px;padding:7px 11px;font-weight:800;font-size:12.5px}
+.bt.sec{background:#fff;color:#06324f;border:1px solid #cfd8de}
+.bt.yel{background:#f6ce46;color:#2b2200}
+.fila{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.tabs{display:flex;gap:14px;border-bottom:2px solid #dde5eb;margin:4px 0 10px;overflow:auto}
+.tabs span{padding:7px 0;font-weight:700;font-size:13px;color:#5c6b78;white-space:nowrap;border-bottom:2.5px solid transparent;margin-bottom:-2px}
+.tabs span.on{color:#06324f;border-color:#8a6a00}
+.tabs em{font-style:normal;background:#e9eef2;border-radius:999px;padding:0 6px;font-size:11px;margin-left:4px}
+.tabs .pt{display:inline-block;width:7px;height:7px;border-radius:50%;background:#cd3b28;margin-left:4px;vertical-align:2px}
+.est{display:flex;justify-content:space-between;align-items:center}
+.est small{display:block;color:#6b7a87;font-size:12px}
+.pag{background:#e8f6ee;color:#1f6b44;border-radius:999px;padding:2px 9px;font-weight:800;font-size:11.5px}
+.sel{border:1.5px solid #9aa6b0;border-radius:10px;padding:8px 10px;display:flex;justify-content:space-between;font-weight:700}
+.res{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.res span{background:#fff;border:1px solid #e3eaef;border-radius:999px;padding:4px 10px;font-size:12.5px;font-weight:700}
+.res span.a{background:#fff4dc;border-color:#f0d39a;color:#7a4b00}
+.rw{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid #eef2f5}
+.rw:last-child{border-bottom:none}
+.rw b{display:block;font-size:13.5px}.rw small{color:#6b7a87;font-size:12px}
+.porh{background:#fffaf0;border:1.5px solid #f0d39a;border-radius:14px;padding:10px 12px;margin-bottom:10px}
+.porh h4{margin:0 0 4px;font-size:13px;color:#7a4b00;text-transform:uppercase;letter-spacing:.04em}
+.cerr{background:#fff;border:1px solid #e3eaef;border-radius:12px;padding:10px 12px;margin-bottom:6px;display:flex;justify-content:space-between;font-weight:700;color:#06324f}
+.menu{border:1px solid #cfd8de;border-radius:12px;background:#fff;padding:4px 0;font-size:13px;margin:-4px 0 12px auto;width:200px;box-shadow:0 6px 18px rgba(0,0,0,.08)}
+.menu div{padding:7px 12px}.menu .r{color:#b3261e}
+.nota{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;font-size:14.5px;line-height:1.6;margin-top:14px}
+.nota h3{margin:0 0 6px;font-size:17px}.nota p{margin:0 0 8px}
+.pro{color:#1f8f4e;font-weight:700}.con{color:#a14b00;font-weight:700}
+
+.tabs span{cursor:pointer}
+#desp .tabs{gap:11px}
+#desp .tabs span{font-size:12.5px}
+.mg2{white-space:nowrap}
+.tabs{scrollbar-width:none}
+.mm{cursor:pointer;user-select:none}
+.deb{background:#fdecea;color:#a1271b;border-radius:999px;padding:2px 9px;font-weight:800;font-size:11.5px}
+.prog{height:5px;background:#eef2f5;border-radius:9px;width:150px;margin-top:5px;overflow:hidden}.prog i{display:block;height:100%;background:#8a6a00}
+.iti div{display:grid;grid-template-columns:78px 1fr auto;gap:6px;padding:6px 0;border-bottom:1px solid #eef2f5;font-size:13px}
+.iti div:last-child{border-bottom:none}
+.iti span{color:#6b7a87}.iti small{color:#6b7a87}
+.dato{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #eef2f5;font-size:13.5px}.dato:last-child{border-bottom:none}.dato span{color:#6b7a87}
+.chipab{background:#e6f6fd;color:#1b7fae;border-radius:999px;padding:2px 8px;font-size:11px;font-weight:800}
+.ayuda{font-size:12.5px;color:#6b7a87;margin:0 0 8px}
+.cel{max-width:400px}
+
+.cand{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-top:14px}
+.cand h3{margin:0 0 4px;font-size:17px}
+.cand p{margin:0 0 10px;font-size:14px;color:var(--sub);line-height:1.5}
+.cl{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px}
+@media (max-width:700px){.cl{grid-template-columns:1fr}}
+.ci{display:flex;gap:8px;align-items:flex-start;padding:7px 8px;border:1px solid var(--line);border-radius:10px;cursor:pointer;font-size:13.5px;line-height:1.35}
+.ci input{margin-top:2px;width:16px;height:16px;flex:0 0 auto}
+.ci small{display:block;color:var(--sub);font-size:12px}
+.ci .nv{font-size:10.5px;font-weight:800;color:#1f8f4e;margin-left:4px}
+.res span{cursor:pointer}
+
+.mg2{display:flex;align-items:center;gap:7px;background:#fff8e1;border:1.5px solid #f3d27a;color:#5c4700;border-radius:999px;padding:7px 13px;font-weight:800;font-size:13px}
+.mg2 svg{flex:0 0 auto}
+.tip{background:#fffaf0;border:1px solid #f0d39a;border-radius:14px;padding:10px 12px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.tip b{display:block;font-size:13.5px;color:#3d2c00}.tip small{color:#7a5b00;font-size:12px}
+.sela{font-size:13px;font-weight:700;color:#1b7fae}
+.est .bx{width:20px;height:20px;border:2px solid #9aa6b0;border-radius:6px;margin-right:10px;flex:0 0 auto}
+.est .bx.on{background:#8a6a00;border-color:#8a6a00}
+.barf{background:#06324f;color:#fff;border-radius:14px;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;margin-top:6px;font-size:13px;font-weight:700}
+.barf span.b2{background:#f6ce46;color:#2b2200;border-radius:9px;padding:6px 10px;font-weight:800}
+.opsmg{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 2px}
+</style>
+</head><body>
+<div class="maq"><b>Maqueta V134 · La A, completa</b><br>Así quedaría la página de cada curso con la opción A. A la derecha se puede tocar: las pestañas y el botón ···. A la izquierda, como se ve hoy. Los nombres son de prueba.</div>
+<div class="wrap">
+<div class="par"><div><div class="lab h">Hoy</div><div class="scr" id="hoy"></div></div><div><div class="lab n">Después · A</div><div class="scr cel" id="desp"></div></div></div>
+<div class="cand"><h3>¿Qué más puede ir en la línea de arriba?</h3><p>Marca las que quieres y mira cómo queda a la derecha. Cada una sale solo cuando aplica (por ejemplo, "Itinerario sin confirmar" no sale si ya está confirmado), y al tocarla te lleva a su pestaña. Las amarillas son cosas por hacer.</p><div class="cl" id="cl"></div></div><div class="cand"><h3>"Marcar pasos en grupo", más amigable</h3><p>Escoge una y mírala en la pestaña Estudiantes, a la derecha.</p><div class="opsmg" id="mg"></div><p id="mgd" style="margin-top:8px"></p></div><div class="nota" id="nota"></div>
+</div>
+<script>
+{
+const CAB='<div class="cab"><div class="fc">LUN<b>11</b>ENE</div><div><div class="ti">Open Water Diver</div><div class="su">Juan Pérez · del lun 11 ene al dom 17 ene</div></div></div>';
+const E1='<div class="card est"><span><b>Ana Gómez</b><small>Todavía no empieza</small><div class="prog"><i style="width:35%"></i></div></span><span class="pag">Pagado</span></div>';
+const E2='<div class="card est"><span><b>Carlos Ruiz</b><small>Todavía no empieza · falta foto</small><div class="prog"><i style="width:20%"></i></div></span><span class="deb">Debe RD$9,500</span></div>';
+document.getElementById('hoy').innerHTML=CAB+'<div class="card"><div class="sel"><span>Itinerario</span><span>⌄</span></div></div><div class="dos"><div class="card"><div style="display:flex;justify-content:space-between"><b>2 de 6 cupos</b><span class="su">1 debe</span></div><div class="bar"><i style="width:33%"></i></div><div class="am">1 con documentos pendientes (foto o cédula)</div></div><div class="card"><div style="display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap"><b>Presupuesto</b><span class="ok">Recibido el jue 19 nov</span></div><div style="font-size:17px;font-weight:800;margin-top:4px">RD$11,100 <u style="font-size:12px">Ver detalle</u></div><div class="su" style="margin:2px 0 8px">Pipe · 2 estudiantes · Gorras: 1 de 2</div><span class="bt">Entregar al instructor (QR)</span></div></div><div class="fila"><span class="bt sec">Compartir link ▾</span><span class="bt sec">Editar</span><span class="bt sec">···</span></div><div class="tabs"><span class="on">Estudiantes<em>2</em></span><span>Interesados<em>1</em></span><span>Info de curso</span></div><div style="margin-bottom:10px"><span class="bt yel">Marcar pasos en grupo</span></div>'+E1+E2;
+const TABS=[['est','Estudiantes',2],['int','Interesados',1],['iti','Itinerario'],['pre','Presupuesto'],['info','Info']];
+const C={
+ est:'',
+ int:'<p class="ayuda">Los interesados en Open Water Diver. Puedes avisarles por correo que hay este curso.</p><div style="margin-bottom:8px"><span class="bt">Avisarles por correo</span></div><div class="card est"><span><b>Luis Martínez</b><small>Se anotó el 2 dic</small></span><span class="chipab">Abrió el link</span></div>',
+ iti:'<div class="card"><div style="display:flex;justify-content:space-between;margin-bottom:4px"><b>Itinerario</b><span class="ok">Confirmado el 20 nov</span></div><div class="iti"><div><span>lun 11 ene</span><b>Teoría 1</b><small>6:00 pm</small></div><div><span>mar 12 ene</span><b>Teoría 2</b><small>6:00 pm</small></div><div><span>mié 13 ene</span><b>Teoría 3</b><small>6:00 pm</small></div><div><span>jue 14 ene</span><b>Examen</b><small>6:00 pm</small></div><div><span>vie 15 ene</span><b>Práctica piscina</b><small>5:45 pm</small></div><div><span>sáb 16 ene</span><b>Caleta 1</b><small>6:45 am</small></div><div><span>dom 17 ene</span><b>Caleta 2</b><small>6:45 am</small></div></div><div style="margin-top:10px"><span class="bt sec">Cambiar el itinerario</span></div></div>',
+ pre:'<div class="card"><div style="display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap"><b>Presupuesto</b><span class="ok">Recibido el jue 19 nov</span></div><div style="font-size:18px;font-weight:800;margin-top:4px">RD$11,100 <u style="font-size:12px">Ver detalle</u></div><div class="su" style="margin:2px 0 10px">Pipe · 2 estudiantes · Gorras: 1 de 2</div><span class="bt">Entregar al instructor (QR)</span></div>',
+ info:'<div class="card"><div class="dato"><span>Empieza</span><b>lun 11 ene 2027</b></div><div class="dato"><span>Termina</span><b>dom 17 ene 2027</b></div><div class="dato"><span>Instructor</span><b>Juan Pérez</b></div><div class="dato"><span>Cupo</span><b>2 de 6</b></div><div class="dato"><span>Grupo de WhatsApp</span><b style="color:#1b7fae">Sí, tiene link</b></div></div>',
+};
+let tab='est',menu=false;
+const CK='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M8 12l3 3 5-6"/></svg>';
+const E1b='<div class="card est" style="justify-content:flex-start"><span class="bx on"></span><span style="flex:1"><b>Ana Gómez</b><small>Todavía no empieza</small></span><span class="pag">Pagado</span></div>';
+const E2b='<div class="card est" style="justify-content:flex-start"><span class="bx on"></span><span style="flex:1"><b>Carlos Ruiz</b><small>Todavía no empieza · falta foto</small></span><span class="deb">Debe RD$9,500</span></div>';
+const estDe=()=>MG==='1'?'<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px"><b style="font-size:13px">2 estudiantes</b><span class="mg2">'+CK+'Marcar a varios a la vez</span></div>'+E1+E2
+ :MG==='2'?'<div class="tip"><span><b>¿Todos hicieron lo mismo?</b><small>Por ejemplo, la Teoría 1. Márcala a todos de una vez.</small></span><span class="mg2">'+CK+'Marcar a todos</span></div><b style="font-size:13px;display:block;margin-bottom:8px">2 estudiantes</b>'+E1+E2
+ :'<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><b style="font-size:13px">2 estudiantes</b><span class="sela">Seleccionar</span></div>'+E1b+E2b+'<div class="barf"><span>2 seleccionados</span><span class="b2">Marcar un paso</span></div>';
+
+const CAND=[
+ ['cupos','2 de 6 cupos','',1,'est','Hoy ya sale.'],
+ ['deben','1 debe','',1,'est','Hoy ya sale. Al tocarla, salen los que deben.'],
+ ['docs','1 con documentos pendientes','a',1,'est','Hoy ya sale (foto o cédula).'],
+ ['cobrar','RD$9,500 por cobrar','',0,'est','Cuánto falta por cobrar en total. Solo lo ve quien puede ver montos.'],
+ ['empieza','Empieza en 34 días','',0,'info','Antes del curso: cuántos días faltan. Durante: "Día 3 de 7".'],
+ ['cert','1 necesita certificado médico','a',0,'est','Nuevo de la V121: marcó algo en "Tu salud" y no ha traído el certificado.'],
+ ['firma','1 sin firma','a',0,'est','Se registró pero no ha firmado.'],
+ ['espera','1 esperando cupo','',0,'int','Los que están en lista de espera para este curso.'],
+ ['int','1 interesado por avisar','',0,'int','Interesados en este curso a los que no se les ha mandado el link.'],
+ ['nitrox','1 con Nitrox','',0,'est','Solo en Open Water: cuántos agregaron Nitrox.'],
+ ['gorras','Gorras: 1 de 2','',0,'pre','Solo en Open Water: las gorras entregadas.'],
+ ['pres','Presupuesto por entregar','a',1,'pre','Cómo va el presupuesto: "sin pedir", "pedido", "por entregar" (en amarillo cuando hay algo que hacer) o "entregado".'],
+ ['iti','Itinerario sin confirmar','a',0,'iti','Sale solo si el itinerario no está confirmado.'],
+ ['instr','Sin instructor','a',0,'info','Sale solo si el curso no tiene instructor.'],
+];
+let MG='1';
+const SEL=new Set(CAND.filter(c=>c[3]).map(c=>c[0]));
+const pintarCand=()=>{document.getElementById('cl').innerHTML=CAND.map(([k,t,a,on,tb,d])=>'<label class="ci"><input type="checkbox" data-c="'+k+'" '+(SEL.has(k)?'checked':'')+'><span><b>'+t+'</b>'+(on?'':'<span class="nv">NUEVO</span>')+'<small>'+d+'</small></span></label>').join('');};
+document.getElementById('cl').addEventListener('change',e=>{const k=e.target.dataset.c;if(!k)return;e.target.checked?SEL.add(k):SEL.delete(k);pintar();});
+
+const pintar=()=>{
+ const t='<div class="tabs">'+TABS.map(([k,n,c])=>'<span class="'+(k===tab?'on':'')+'" data-t="'+k+'">'+n+(c!=null?'<em>'+c+'</em>':'')+(k==='pre'?'<i class="pt"></i>':'')+'</span>').join('')+'</div>';
+ const m=menu?'<div class="menu"><div>Compartir link</div><div>Editar</div><div>Ver en el calendario</div><div class="r">Borrar este curso</div></div>':'';
+ document.getElementById('desp').innerHTML='<div class="cab" style="justify-content:space-between"><div style="display:flex;gap:10px;align-items:center"><div class="fc">LUN<b>11</b>ENE</div><div><div class="ti">Open Water Diver</div><div class="su">Juan Pérez · del lun 11 ene al dom 17 ene</div></div></div><span class="bt sec mm" data-m="1">···</span></div>'+m+'<div class="res">'+CAND.filter(c=>SEL.has(c[0])).map(([k,tx,a,on,tb])=>'<span class="'+a+'" data-t="'+tb+'">'+tx+'</span>').join('')+'</div>'+t+(tab==='est'?estDe():C[tab]);
+};
+document.getElementById('desp').addEventListener('click',e=>{const el=e.target.closest('[data-t],[data-m]');if(!el)return;if(el.dataset.t){tab=el.dataset.t;menu=false;}else menu=!menu;pintar();});
+const MGS=[['1','1. Botón suave con ícono','Un botón amarillo clarito, redondeado, con un ícono de marcar: "Marcar a varios a la vez".'],['2','2. Con una ayuda','Un recuadro que explica para qué es: "¿Todos hicieron lo mismo? Márcala a todos de una vez", con el botón "Marcar a todos".'],['3','3. Con casillas','Tocas "Seleccionar", cada estudiante sale con su casilla, y abajo aparece "2 seleccionados · Marcar un paso".']];
+const pintarMg=()=>{document.getElementById('mg').innerHTML=MGS.map(([k,t])=>'<button class="op'+(k===MG?' on':'')+'" data-mg="'+k+'">'+t+'</button>').join('');document.getElementById('mgd').textContent=MGS.find(x=>x[0]===MG)[2];};
+document.getElementById('mg').addEventListener('click',e=>{const k=e.target.dataset.mg;if(!k)return;MG=k;tab='est';pintarMg();pintar();});
+pintar();pintarCand();pintarMg();
+document.getElementById('nota').innerHTML='<h3>Qué cambia</h3><p>1. <b>Arriba</b>: el curso, y una línea corta con lo importante (cupos, deudas, documentos y lo que marques abajo). Cada cosa de la línea se toca y te lleva a su pestaña.</p><p>2. <b>···</b> (arriba a la derecha) tiene Compartir link, Editar, Ver en el calendario y Borrar este curso.</p><p>3. <b>Pestañas</b>: Estudiantes (se abre aquí), Interesados, Itinerario, Presupuesto e Info. El itinerario y el presupuesto, que hoy están arriba, pasan a su pestaña.</p><p>4. <b>Punto rojo</b> en una pestaña cuando hay algo que hacer ahí (en el ejemplo: falta entregar el presupuesto al instructor).</p><p>5. <b>Marcar pasos en grupo</b>: más amigable; escoge cómo en el recuadro de arriba.</p><p>6. Lo de adentro de cada pestaña es lo mismo que hay hoy; no cambia nada más.</p>';
+}
+</script>
+</body></html>

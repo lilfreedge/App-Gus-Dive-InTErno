@@ -35,7 +35,7 @@ export default async function RegistroPage() {
   // En prueba hidrostática, Enviadas a reparación), por eso necesita estos
   // campos extra para poder filtrar igual que allá.
   const CAMPOS =
-    "id, folio, no_orden_fisico, cliente_nombre_snapshot, tipo_equipo, tipo_equipo_otro, fecha, estado, fecha_envio, fecha_envio_hidrostatica, fecha_retorno_tienda, en_espera, tecnico_asignado_id, tecnico_nombre, asignada_en, equipo_marca_snapshot, equipo_modelo_snapshot, que_se_hara, verificado_por";
+    "id, folio, no_orden_fisico, cliente_nombre_snapshot, tipo_equipo, tipo_equipo_otro, fecha, estado, fecha_envio, fecha_envio_hidrostatica, fecha_retorno_tienda, reparacion_en_tienda, en_espera, tecnico_asignado_id, tecnico_nombre, asignada_en, equipo_marca_snapshot, equipo_modelo_snapshot, que_se_hara, verificado_por";
 
   // V31: las cerradas se traen todas (de a 1000) para que el buscador por
   // cliente o No. de orden encuentre también las viejas; la pestaña

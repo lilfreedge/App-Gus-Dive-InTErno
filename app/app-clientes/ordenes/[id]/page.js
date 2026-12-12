@@ -7,7 +7,7 @@ import { tecnicosConCarga } from "@/lib/tecnicos";
 import { ultimosAvisos, fechaHoraRD, dondeAviso } from "@/lib/avisos-tecnicos";
 import BotonAvisarWhatsApp from "@/components/BotonAvisarWhatsApp";
 import AppHeaderClientes from "@/components/AppHeaderClientes";
-import Breadcrumb from "@/components/Breadcrumb";
+import CabeceraFichaOrden from "@/components/CabeceraFichaOrden";
 import RegistroActions from "@/components/RegistroActions";
 import { formatFecha, formatFechaDDMMAAAADeDate, formatFechaDDMMAAAA } from "@/lib/format";
 import { tipoEquipoLabel } from "@/lib/tipo-equipo";
@@ -18,7 +18,6 @@ import {
   ESTADO_POR_VERIFICAR,
   estaListaParaEntregar,
   ordenesQueFaltan,
-  CAMPOS_FALTAN,
 } from "@/lib/ordenes-estado";
 import { requiereVerificacion } from "@/lib/procesos-ordenes";
 import { holdActivo, diasEnHold, labelTipoHold } from "@/lib/holds";
@@ -31,6 +30,8 @@ import { manualesPara, tituloManual, linkManual } from "@/lib/manuales";
 import FotoLightbox from "@/components/FotoLightbox";
 import RecepcionRegulador from "@/components/RecepcionRegulador";
 import AvisoOtraOrden from "@/components/AvisoOtraOrden";
+import OrdenesDelCliente from "@/components/OrdenesDelCliente";
+import { CAMPOS_DEL_CLIENTE, abiertasDelCliente } from "@/lib/ordenes-cliente";
 import { IconRefresh } from "@/components/icons";
 import { hoyISO } from "@/lib/fechas";
 
@@ -52,7 +53,7 @@ const BADGE_ESTADO = {
 // día, tras probarlo en vivo: info principal y Seguimiento quedaron en
 // una sola tarjeta, y el botón se movió arriba de la lista de campos
 // (antes había que bajar más allá de 8 campos vacíos para encontrarlo).
-export default async function FichaOrdenPage({ params }) {
+export default async function FichaOrdenPage({ params, searchParams }) {
   const supabase = createClient();
   const { profile } = await requirePermiso(supabase, "equipos_clientes");
   const esTitular = !!profile?.es_titular;
@@ -126,14 +127,18 @@ export default async function FichaOrdenPage({ params }) {
   const estadoVisible = estadoParaVer(o, ajustes);
   // V115 (maqueta V114, "218. Sí"): si esta orden ya está lista y al mismo
   // cliente le falta otra que todavía no lo está, aviso arriba de la ficha.
+  // V122 (maqueta V143, "2. 3"): si no está lista, la caja "Para entregarle
+  // todo junto" con las órdenes abiertas del mismo cliente.
   let faltanDelCliente = [];
-  if (o.cliente_id && estaListaParaEntregar(o, ajustes)) {
+  let ordenesCliente = [];
+  if (o.cliente_id && o.estado !== "Entregado") {
     const { data: abiertasCliente } = await supabase
       .from("ordenes_equipos")
-      .select(CAMPOS_FALTAN)
+      .select(CAMPOS_DEL_CLIENTE)
       .eq("cliente_id", o.cliente_id)
       .neq("estado", "Entregado");
-    faltanDelCliente = ordenesQueFaltan(o, abiertasCliente, ajustes);
+    if (estaListaParaEntregar(o, ajustes)) faltanDelCliente = ordenesQueFaltan(o, abiertasCliente, ajustes);
+    else ordenesCliente = abiertasDelCliente(o, abiertasCliente);
   }
 
   const marcaModelo = [o.equipo_marca_snapshot, o.equipo_modelo_snapshot].filter(Boolean).join(" ");
@@ -221,18 +226,8 @@ export default async function FichaOrdenPage({ params }) {
             ordenes solo se usa para quienes quieran hacer una consulta
             general de todo" -- ese listado sigue disponible aparte, desde
             "Más"). */}
-        <Link href={tecnico ? "/app-clientes" : "/app-clientes/ordenes"} className="back-link">
-          ← Volver
-        </Link>
-        <Breadcrumb
-          items={[
-            { label: "App Equipos de clientes", href: "/app-clientes" },
-            tecnico
-              ? { label: "Mis órdenes", href: "/app-clientes" }
-              : { label: "Registro de Órdenes", href: "/app-clientes/ordenes" },
-            { label: `No. ${o.no_orden_fisico ?? o.folio}` },
-          ]}
-        />
+        {/* V122 (maqueta V140, "1. ok B"): desde el Inicio, "Volver al Inicio". */}
+        <CabeceraFichaOrden ordenId={o.id} numero={o.no_orden_fisico ?? o.folio} desde={searchParams?.desde} />
         {/* Título y botones en filas separadas (feedback en vivo,
             30-sep-2026, pedido explícito: "pon que el boton se vea en el
             mismo lugar en todas las fichas, aunque no lleven informe. Asi
@@ -319,6 +314,7 @@ export default async function FichaOrdenPage({ params }) {
             </div>
           ))}
           <AvisoOtraOrden faltan={faltanDelCliente} grande />
+          <OrdenesDelCliente orden={o} ordenes={ordenesCliente} ajustes={ajustes} />
         </div>
 
         <div className="card">

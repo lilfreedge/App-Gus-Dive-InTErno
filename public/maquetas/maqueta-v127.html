@@ -1,0 +1,56 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Maqueta V127 cursos en links</title>
+<style>
+:root{--pg:#e9eef2;--ink:#1a2733;--sub:#5c6b78;--card:#fff;--line:#d5dee5;--on:#0a3d62}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--pg:#11181f;--ink:#e6edf2;--sub:#9fb0bd;--card:#1a242d;--line:#2e3b46;--on:#4ebae8}}
+:root[data-theme="dark"]{--pg:#11181f;--ink:#e6edf2;--sub:#9fb0bd;--card:#1a242d;--line:#2e3b46;--on:#4ebae8}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--pg);color:var(--ink);overflow-x:clip}
+.maq{background:#1a2733;color:#fff;padding:12px 16px;font-size:13.5px;line-height:1.5}
+.wrap{max-width:1100px;margin:0 auto;padding:14px 16px 40px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px}
+.tab{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 12px;font-size:12.5px;font-weight:700;color:var(--sub);cursor:pointer;font-family:inherit}
+.tab.on{background:var(--on);color:#fff;border-color:var(--on)}
+.pan{display:none}.pan.on{display:block}
+.fila{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start}
+.col{display:flex;flex-direction:column;gap:6px;width:400px;max-width:100%}
+.et{font-size:12px;font-weight:800;letter-spacing:.04em;color:var(--sub);text-transform:uppercase}.et.d{color:#1f8f4e}
+.app{background:#f4f6f8;border:1px solid #cfd8df;border-radius:16px;padding:12px;color:#1a2733}
+.cc{background:#fff;border:1px solid #e3eaef;border-radius:12px;padding:12px;margin-bottom:8px}
+.top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.top b{font-size:15px}
+.ch{display:inline-block;border-radius:999px;padding:2px 8px;font-size:11.5px;font-weight:800;margin-left:4px;vertical-align:1px}
+.ch.y{background:#fdf3cf;color:#5c4700}.ch.g{background:#eef2f5;color:#5c6b78}
+.ed{border:1px solid #cfd8de;background:#fff;border-radius:8px;padding:5px 10px;font-size:12.5px;font-weight:700;color:#06324f;white-space:nowrap}
+.pz{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
+.pz span{background:#fdf3cf;color:#3d3000;border-radius:999px;padding:2px 8px;font-size:11.5px;font-weight:700}
+.pz span.na{background:#eef2f5;color:#9aa6b0;text-decoration:line-through}
+.form{background:#fff;border:1px solid #e3eaef;border-radius:12px;padding:12px;font-size:13.5px}
+.form h4{margin:0 0 8px}
+.ck{display:flex;gap:8px;align-items:flex-start;padding:8px 0;border-top:1px solid #eef2f5}
+.box{width:18px;height:18px;border:1.5px solid #9aa6b0;border-radius:4px;flex:0 0 auto;margin-top:1px}
+.box.on{background:#1b7fae;border-color:#1b7fae}
+.hint{font-size:12px;color:#6b7a87;margin-top:2px}
+.sel{background:#fff;border:1px solid #e3eaef;border-radius:14px;overflow:hidden;font-size:15px}
+.sel div{padding:10px 14px;border-bottom:1px solid #eef2f5}.sel div.n{background:#e8f6ee;font-weight:700}
+.nota{flex:1 1 260px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;font-size:14px;line-height:1.55}
+.nota h3{margin:0 0 6px;font-size:16px}.nota p{margin:0 0 8px}
+</style>
+</head><body>
+<div class="maq"><b>Maqueta V127 · BLS + OXY en el catálogo y en los links</b><br>Sin programar. Escoge A o B.</div>
+<div class="wrap"><div class="tabs" id="tabs"></div><div id="pans"></div></div>
+<script>
+{
+const P='<div class="pz"><span>Teoría 1</span><span class="na">Teoría 2</span><span class="na">Teoría 3</span><span class="na">Piscina</span><span class="na">Caleta 1</span><span>Record de entrenamiento</span><span>Identificación</span><span>Foto</span><span class="na">Equipos</span><span>Examen</span></div>';
+const card=(n,extra)=>'<div class="cc"><div class="top"><span><b>'+n+'</b><span class="ch y">Sin precio</span>'+(extra||'')+'</span><span class="ed">Editar</span></div>'+P+'</div>';
+const NO='<span class="ch g">No sale en los links</span>';
+const antes='<div class="col"><div class="et">Antes (hoy)</div><div class="app">'+card('BLS')+card('OXY')+card('BLS + OXY')+'</div></div>';
+const tabs=[
+ ['A. Que se vea en el catálogo', antes+'<div class="col"><div class="et d">Después A</div><div class="app">'+card('BLS')+card('OXY')+card('BLS + OXY',NO)+'<div class="form"><h4>Editar: BLS + OXY</h4><div style="color:#9aa6b0;font-size:12.5px;margin-bottom:6px">… nombre, precio, pasos (igual que hoy) …</div><div class="ck"><span class="box"></span><span><b>Sale en los links</b> (registro de cursos e interesados)<div class="hint">Apagado: no sale en los links, pero sí se puede usar dentro del app.</div></span></div></div></div></div><div class="nota"><h3>A. Que el catálogo diga cuáles no salen</h3><p>Al lado del nombre, en gris: <b>No sale en los links</b> (hoy: BLS + OXY y OWD + Nitrox).</p><p>En "Editar", una casilla nueva: <b>Sale en los links</b>. Tú decides curso por curso, sin pedírmelo.</p><p>En el link de interesados sigue saliendo como hoy: BLS y OXY por separado.</p></div>'],
+ ['B. Que salga también en interesados', antes.replace('Antes (hoy)','Catálogo (no cambia)')+'<div class="col"><div class="et d">Después B · link de interesados</div><div class="app"><div style="font-weight:800;margin-bottom:8px">¿Qué curso te interesa?</div><div class="sel"><div>BLS</div><div>OXY</div><div class="n">BLS + OXY</div><div>Nitrox · Aire enriquecido</div><div>…</div></div></div></div><div class="nota"><h3>B. Que salgan los combinados en interesados</h3><p>"BLS + OXY" y "OWD + Nitrox" salen en la lista del link de interesados, para quien quiera los dos.</p><p>En el link de cursos se quedan escondidos, porque ahí se escoge BLS y se marca "Agregar OXY".</p><p>El catálogo no cambia.</p></div>'],
+];
+const t=document.getElementById('tabs'),p=document.getElementById('pans');
+tabs.forEach(([n,h],i)=>{const b=document.createElement('button');b.className='tab'+(i?'':' on');b.textContent=n;t.appendChild(b);const d=document.createElement('div');d.className='pan'+(i?'':' on');d.innerHTML='<div class="fila">'+h+'</div>';p.appendChild(d);b.onclick=()=>{[...t.children].forEach((x,j)=>x.classList.toggle('on',j===i));[...p.children].forEach((x,j)=>x.classList.toggle('on',j===i));};});
+}
+</script>
+</body></html>

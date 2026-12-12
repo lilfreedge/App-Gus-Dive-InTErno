@@ -28,12 +28,13 @@ const PERMITIDOS = {
   foto: IMAGENES,
   cedula: [...IMAGENES, "application/pdf"],
   comprobante: [...IMAGENES, "application/pdf"],
-  firma: ["image/png"],
+  // V122 (maqueta V138): la firma también se puede subir en una imagen (PNG o JPG).
+  firma: ["image/png", "image/jpeg"],
   // V64 ("281"): su certificación (captura de la app de su agencia o foto de la tarjeta).
   certificacion: [...IMAGENES, "application/pdf"],
 };
 const QUE = { foto: "su foto", cedula: "su cédula", comprobante: "su comprobante de pago", firma: "su firma", certificacion: "su certificación" };
-const MSJ_TIPO = { certificacion: "Sube una captura o una foto (JPG, PNG, HEIC) o un PDF.", foto: "Sube una foto (JPG, PNG o HEIC).", cedula: "Sube una foto o un escaneo (JPG, PNG, HEIC o PDF).", comprobante: "Sube una foto (JPG, PNG, HEIC) o un PDF.", firma: "Vuelve a firmar." };
+const MSJ_TIPO = { certificacion: "Sube una captura o una foto (JPG, PNG, HEIC) o un PDF.", foto: "Sube una foto (JPG, PNG o HEIC).", cedula: "Sube una foto o un escaneo (JPG, PNG, HEIC o PDF).", comprobante: "Sube una foto (JPG, PNG, HEIC) o un PDF.", firma: "Sube la firma en una imagen PNG o JPG, o vuelve a firmar." };
 const EXT = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "image/heic": "heic", "image/heif": "heif", "application/pdf": "pdf" };
 
 const mal = (error, status = 400) => NextResponse.json({ error }, { status });

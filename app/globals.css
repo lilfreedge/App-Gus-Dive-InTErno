@@ -3195,6 +3195,68 @@ html[data-theme="dark"] .ce-app { --ce-claro: #3a3010; --ce-texto: #f3d77a; }
 .ce-manual-aviso { background: #e6f6fd; border: 1px solid #a9def5; border-radius: 12px; padding: 10px 12px; margin: 8px 0; color: #1b7fae; font-size: 14px; }
 .ce-manual-aviso b { color: #06324f; }
 /* V121 (maqueta V126, "1. A"): el curso en una línea arriba de la ficha. */
+/* V122 (maqueta V138): instructores con No. SNSI y firma. */
+.ce-instr-sub { display: block; font-size: 12px; color: #1f6b44; font-weight: 600; }
+.ce-instr-sub.falta { color: #a14b00; }
+.ce-lienzo-firma { width: 100%; height: 120px; border: 2px dashed #b9c6d0; border-radius: 10px; background: #fbfdff; touch-action: none; display: block; }
+.ce-instr-firma { padding: 10px 0; display: flex; gap: 10px; align-items: center; }
+.ce-instr-firma img { max-height: 80px; max-width: 70%; background: #fff; border: 1px solid #e3eaef; border-radius: 8px; padding: 4px; }
+.ce-form-l { font-size: 13px; font-weight: 700; color: var(--texto-suave, #5c6b78); margin-bottom: 4px; }
+/* V122 (maqueta V138): subir la firma en una imagen. */
+.ce-firma-subir { margin-top: 12px; padding: 10px; border: 1.5px dashed #cfd8de; border-radius: 12px; font-size: 13.5px; text-align: left; }
+.ce-firma-subir small { display: block; color: #6b7a87; font-size: 12px; margin-top: 4px; }
+/* V122 (maqueta V134/V136): página del curso, la A. */
+.pg-cab .ce-cab-mas { margin-left: auto; align-self: flex-start; }
+.ce-linea { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 12px; }
+.ce-av { background: #fff; border: 1px solid #e3eaef; border-radius: 999px; padding: 5px 11px; font-size: 13px; font-weight: 700; color: #1a2733; cursor: pointer; font-family: inherit; }
+.ce-av.a { background: #fff4dc; border-color: #f0d39a; color: #7a4b00; }
+.ce-av.v { background: #e8f6ee; border-color: #bfe3cc; color: #1f6b44; }
+.ce-av.r { background: #fdecea; border-color: #f3c2bd; color: #a1271b; }
+.ce-tabs-curso { overflow-x: auto; flex-wrap: nowrap; }
+.ce-tab-punto { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #cd3b28; margin-left: 5px; vertical-align: 1px; }
+.ce-avisos-est { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; }
+.ce-avisos-est i { font-style: normal; background: #fff4dc; color: #7a4b00; border-radius: 999px; padding: 1px 8px; font-size: 11.5px; font-weight: 700; }
+/* V122 (maqueta V136/V137): tabla de pasos de la página del curso. */
+.ce-tp { margin: 14px 0 4px; }
+.ce-tp-cab { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+.ce-tp-sw { display: flex; gap: 6px; flex-wrap: wrap; }
+.ce-tp-sw button { border: 1px solid #cfd8de; border-radius: 999px; padding: 5px 11px; font-size: 12.5px; font-weight: 700; background: #fff; color: #5c6b78; cursor: pointer; font-family: inherit; }
+.ce-tp-sw button.sel { background: var(--azul); color: #fff; border-color: var(--azul); }
+.ce-tp-wrap { overflow-x: auto; background: #fff; border: 1px solid var(--borde); border-radius: 12px; }
+.ce-tp-t { border-collapse: collapse; width: 100%; font-size: 13px; }
+.ce-tp-t th, .ce-tp-t td { border-bottom: 1px solid #eef2f5; padding: 7px 6px; text-align: center; white-space: nowrap; }
+.ce-tp-t tr:last-child td { border-bottom: none; }
+.ce-tp-t th:first-child, .ce-tp-t td:first-child { text-align: left; position: sticky; left: 0; background: #fff; max-width: 140px; overflow: hidden; text-overflow: ellipsis; font-weight: 700; z-index: 1; }
+.ce-tp-t th { background: #f7fafc; font-size: 11.5px; color: #06324f; }
+.ce-tp-t th:first-child { background: #f7fafc; }
+.ce-tp-t th button { background: none; border: 0; font: inherit; color: inherit; font-weight: 800; cursor: pointer; padding: 2px 4px; border-radius: 6px; line-height: 1.2; }
+.ce-tp-t th button:hover:not(:disabled), .ce-tp-t th button.sel { background: #fff4dc; }
+.ce-tp-t th button:disabled { cursor: default; }
+.ce-tp-t th small { display: block; font-weight: 600; color: #6b7a87; font-size: 10.5px; }
+.ce-tp-t td.no { color: #9aa6b0; font-size: 11.5px; }
+.ce-tp-c { width: 26px; height: 26px; border-radius: 50%; border: 2px solid #cfd8de; background: #fff; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; color: #fff; }
+.ce-tp-c.ok { background: #2e9e5b; border-color: #2e9e5b; }
+.ce-tp-c:disabled { opacity: .6; }
+.ce-tp-conf { margin-top: 10px; }
+/* V122 (maqueta V139, "1. A"): notas internas que avisan. */
+.nota-i-nueva { border: 2px solid #e3a500 !important; background: #fffaf0 !important; }
+.nota-i-badge { display: inline-block; background: #e3a500; color: #fff; border-radius: 6px; font-size: 10px; font-weight: 800; padding: 1px 6px; margin-left: 6px; vertical-align: 1px; }
+.nota-i-leida { margin-top: 5px; font-size: 12px; color: #1f6b44; font-weight: 700; }
+.badge-nota { background: #fff1c9; color: #7a4b00; border: 1px solid #f0d39a; }
+/* V122 (maqueta V139, "2"): el aviso arriba de la pantalla. */
+.novedades { position: fixed; top: 70px; right: 12px; z-index: 80; width: min(380px, calc(100% - 24px)); display: flex; flex-direction: column; gap: 8px; }
+.novedad { background: #fff; border: 1px solid #cfd8de; border-left: 5px solid #1f8f4e; border-radius: 12px; box-shadow: 0 8px 22px rgba(0,0,0,.16); padding: 10px 11px; display: flex; gap: 10px; align-items: center; font-size: 13px; color: #1a2733; animation: novedadEntra .25s ease-out; }
+.novedad b { display: block; }
+.novedad small { color: #6b7a87; font-size: 12px; }
+.novedad .ver { margin-left: auto; background: var(--azul); color: #fff; border-radius: 8px; padding: 5px 10px; font-weight: 800; font-size: 12px; white-space: nowrap; text-decoration: none; }
+.novedad .x { background: none; border: 0; color: #8a97a3; font-weight: 800; font-size: 16px; cursor: pointer; padding: 0 2px; }
+@keyframes novedadEntra { from { transform: translateY(-8px); opacity: 0; } to { transform: none; opacity: 1; } }
+/* V122 (maqueta V130): categorías de los cursos. */
+.ce-cat-t { display: inline-block; font-size: 11.5px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; color: #06324f; background: #e6f6fd; border-radius: 6px; padding: 4px 8px; margin: 16px 0 8px; }
+.ce-cat-t:first-child { margin-top: 2px; }
+.ce-cat-fila { display: flex; gap: 6px; align-items: center; padding: 8px 0; border-bottom: 1px solid #eef2f5; }
+.ce-cat-fila .ce-input { flex: 1; min-width: 0; }
+.ce-cat-n { font-size: 12.5px; color: #6b7a87; white-space: nowrap; min-width: 64px; text-align: right; }
 /* V121 (maqueta V126, "3"): leer y aceptar, y el cuestionario de salud. */
 .ce-decl-resumen { background: #f4f8fb; border-radius: 12px; padding: 10px 12px; font-size: 14px; line-height: 1.5; margin: 6px 0 10px; text-align: left; }
 .ce-decl-resumen ul { margin: 4px 0 0; padding-left: 18px; }
@@ -4094,6 +4156,8 @@ html[data-theme="dark"] .ce-op-extra-sub { color: #7fd6c6; }
 @media (min-width: 640px) { .ag-menu { left: 50%; transform: translateX(-50%); max-width: 560px; border-radius: 16px 16px 0 0; border: 1px solid #e3eaef; } }
 .ag-titulo { font-size: 22px; font-weight: 800; color: #1a2733; margin: 4px 2px 2px; }
 .ag-volver { display: inline-flex; align-items: center; gap: 4px; border: 0; background: none; font: inherit; font-weight: 700; color: #06324f; padding: 2px 0; margin-bottom: 4px; cursor: pointer; }
+/* V122 (maqueta V130, "5"): título de cada categoría en Cursos. */
+.ag-cat-t { display: inline-block; font-size: 11.5px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; color: #06324f; background: #e6f6fd; border-radius: 6px; padding: 4px 8px; margin: 14px 2px 8px; }
 .ag-curso-cat { display: block; width: 100%; text-align: left; background: #fff; border: 1px solid #e3eaef; border-radius: 14px; padding: 12px; margin-bottom: 8px; font: inherit; color: #1a2733; cursor: pointer; }
 .ag-curso-cat-t { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .ag-curso-cat-t b { font-size: 15.5px; }
@@ -4586,3 +4650,22 @@ html[data-theme="dark"] .ce-iti-avisar { background: #12301f; border-color: #1f5
 .pie-version { text-align: center; font-size: 11px; color: var(--texto-suave); opacity: 0.75; padding: 18px 16px 22px; }
 .pie-version a { color: inherit; text-decoration: underline; }
 @media print { .pie-version { display: none !important; } }
+/* V122 (maqueta V135/V138): récord de entrenamiento en la ficha. */
+.ce-rec-ok { color: #1f8f4e; font-weight: 800; font-size: 13px; white-space: nowrap; }
+.ce-rec-falta { color: #a14b00; font-weight: 800; font-size: 13px; text-align: right; }
+
+/* V122 (maqueta V143): órdenes del mismo cliente. */
+.orden-del-cliente { display: inline-block; margin-top: 5px; background: #e6eef5; color: #0a3d62; border: 1px solid #c9d8e6; border-radius: 999px; padding: 2px 9px; font-size: 12px; font-weight: 700; }
+.orden-del-cliente b { font-weight: 900; }
+.odc { background: #f3f7fb; border: 1.5px solid #c9d8e6; border-radius: 12px; padding: 10px 12px; margin: 10px 0; color: #0a3d62; font-size: 14px; }
+.odc-t { display: block; }
+.odc-barra { height: 7px; border-radius: 999px; background: #dde7ef; overflow: hidden; margin: 7px 0 4px; }
+.odc-barra i { display: block; height: 100%; background: #1f8f4e; }
+.odc-fila { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 2px 10px; padding: 6px 0; border-top: 1px solid #dde7ef; font-size: 13.5px; }
+.odc-barra + .odc-fila { border-top: none; }
+.odc-fila a { color: #1e6091; font-weight: 800; text-decoration: none; }
+.odc-donde { color: #3d5266; }
+.odc-punto { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; vertical-align: 1px; background: #9aa6b0; }
+.odc-punto.g { background: #1f8f4e; }
+.odc-punto.m { background: #7a5bd0; }
+.tec-linea.cliente { color: #0a3d62; font-weight: 700; font-size: 13.5px; }

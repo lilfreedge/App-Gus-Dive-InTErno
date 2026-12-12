@@ -85,6 +85,8 @@ export default function TecnicoInicio({
   informeGuardado = false,
   avisosFijos = [],
   manuales = [],
+  // V122 (maqueta V143): { [id de la orden]: "2218 (tanque, en prueba hidrostática) y 2219 (BC)" }
+  delCliente = {},
 }) {
   const supabase = createClient();
   const [ordenes, setOrdenes] = useState(ordenesIniciales);
@@ -590,6 +592,7 @@ export default function TecnicoInicio({
             </div>
             <div className="tec-equipo">{equipoDe(o)}</div>
             <div className="tec-linea rojo">{lineaOrden(o)}</div>
+            {delCliente[o.id] && <div className="tec-linea cliente">Del mismo cliente: {delCliente[o.id]}</div>}
           </div>
           {/* V40: un botón, como "Registrar" del compresor, en vez de la
               flechita (pedido explícito: "que sean con botones ... no uses el

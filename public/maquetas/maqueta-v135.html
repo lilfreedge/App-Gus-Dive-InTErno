@@ -1,0 +1,146 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Maqueta V135 curso y récord</title>
+<style>
+:root{--pg:#e9eef2;--ink:#1a2733;--sub:#5c6b78;--card:#fff;--line:#d5dee5}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--pg:#11181f;--ink:#e6edf2;--sub:#9fb0bd;--card:#1a242d;--line:#2e3b46}}
+:root[data-theme="dark"]{--pg:#11181f;--ink:#e6edf2;--sub:#9fb0bd;--card:#1a242d;--line:#2e3b46}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--pg);color:var(--ink);overflow-x:clip}
+.maq{background:#1a2733;color:#fff;padding:14px 16px;font-size:14px;line-height:1.5}.maq b{font-size:16px}
+.wrap{max-width:960px;margin:0 auto;padding:16px 16px 48px}
+.sec{margin:0 0 34px}.sec h2{font-size:19px;margin:0 0 4px}.sec p.d{margin:0 0 12px;color:var(--sub);font-size:14px;line-height:1.55}
+.par{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+@media (max-width:720px){.par{grid-template-columns:1fr}}
+.lab{font-size:13px;font-weight:800;letter-spacing:.05em;margin:0 0 6px;text-transform:uppercase}.lab.h{color:#8a97a3}.lab.n{color:#1f8f4e}
+.scr{background:#f2f5f8;border:1px solid #cfd8df;border-radius:18px;padding:14px;color:#1a2733;font-size:14px}
+.card{background:#fff;border:1px solid #e3eaef;border-radius:14px;padding:12px;margin-bottom:10px}
+.ops{display:flex;gap:7px;flex-wrap:wrap;margin:0 0 12px}
+.op{border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:8px 13px;font-size:13.5px;font-weight:800;cursor:pointer;font-family:inherit;color:var(--ink)}
+.op.on{border-color:#cd3b28;background:#fdecea;color:#8a1f12}
+.res{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.res span{background:#fff;border:1px solid #e3eaef;border-radius:999px;padding:4px 10px;font-size:12.5px;font-weight:700}
+.res span.a{background:#fff4dc;border-color:#f0d39a;color:#7a4b00}
+.res span.v{background:#e8f6ee;border-color:#bfe3cc;color:#1f6b44}
+.res span.r{background:#fdecea;border-color:#f3c2bd;color:#a1271b}
+.res span.n{outline:2px solid #1f8f4e;outline-offset:1px}
+.bt{display:inline-block;background:#8a6a00;color:#fff;border-radius:9px;padding:8px 12px;font-weight:800;font-size:13px}
+.bt.sec{background:#fff;color:#06324f;border:1px solid #cfd8de}
+.bt.y{background:#fff8e1;color:#5c4700;border:1.5px solid #f3d27a}
+.pas{display:flex;justify-content:space-between;margin:4px 0 12px}
+.pas div{flex:1;text-align:center;font-size:11.5px;font-weight:700;color:#8a97a3;line-height:1.2}
+.pas i{display:block;width:26px;height:26px;border-radius:50%;margin:0 auto 4px;background:#eef2f5;color:#8a97a3;font-style:normal;line-height:26px;font-size:12px;font-weight:800}
+.pas .ok i{background:#2e9e5b;color:#fff}.pas .ok{color:#1f6b44}.pas .ya i{background:#8a6a00;color:#fff}.pas .ya{color:#5c4700}
+.su{font-size:12.5px;color:#5c6b78}
+.est{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.est small{display:block;color:#6b7a87;font-size:12px}
+.tg{display:inline-block;border-radius:999px;padding:2px 8px;font-size:11px;font-weight:800;margin:4px 4px 0 0;background:#fff4dc;color:#7a4b00}
+.tg.r{background:#fdecea;color:#a1271b}.tg.v{background:#e8f6ee;color:#1f6b44}
+.nv{display:inline-block;background:#1f8f4e;color:#fff;font-size:10px;font-weight:800;border-radius:5px;padding:1px 5px;margin-left:5px;vertical-align:2px}
+.flow{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:720px){.flow{grid-template-columns:1fr}}
+.paso{font-size:12px;font-weight:800;color:#06324f;margin:0 0 6px;text-transform:uppercase;letter-spacing:.04em}
+.ck{display:flex;align-items:center;gap:9px;padding:8px 0;border-bottom:1px solid #eef2f5;font-size:13.5px}
+.ck:last-child{border-bottom:none}
+.bx{width:20px;height:20px;border:2px solid #9aa6b0;border-radius:6px;flex:0 0 auto;display:inline-block}
+.bx.on{background:#8a6a00;border-color:#8a6a00;position:relative}.bx.on:after{content:"";position:absolute;left:5px;top:1px;width:5px;height:10px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}
+.chs{display:flex;flex-wrap:wrap;gap:6px}.chs span{border:1.5px solid #cfd8de;border-radius:999px;padding:6px 11px;font-size:12.5px;font-weight:700;background:#fff}.chs span.on{border-color:#8a6a00;background:#fff8e1;color:#5c4700}
+.tb{width:100%;border-collapse:collapse;font-size:12px;background:#fff;border-radius:12px;overflow:hidden}
+.tb th,.tb td{border-bottom:1px solid #eef2f5;padding:7px 5px;text-align:center}.tb th{font-size:11px;color:#06324f}.tb td:first-child,.tb th:first-child{text-align:left}
+.dot{display:inline-block;width:18px;height:18px;border-radius:50%;border:2px solid #cfd8de}.dot.on{background:#2e9e5b;border-color:#2e9e5b}
+.barf{background:#06324f;color:#fff;border-radius:14px;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:13px;font-weight:700}
+.barf span.b2{background:#f6ce46;color:#2b2200;border-radius:9px;padding:6px 10px;font-weight:800}
+.rp{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #eef2f5;font-size:13.5px;gap:8px}
+.rp:last-child{border-bottom:none}.rp small{display:block;color:#6b7a87;font-size:12px}
+.okk{color:#1f8f4e;font-weight:800;font-size:12.5px;white-space:nowrap}.pend{color:#a14b00;font-weight:800;font-size:12.5px;white-space:nowrap}
+.mini{font-size:12px;color:#6b7a87;margin-top:6px}
+.nota{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;font-size:14px;line-height:1.55;margin-top:10px}
+.nota p{margin:0 0 6px}
+.fcab{display:flex;gap:10px;align-items:center;margin-bottom:8px}
+.av{width:44px;height:44px;border-radius:50%;background:#dfe7ee;display:flex;align-items:center;justify-content:center;font-weight:800;color:#5c6b78}
+</style>
+</head><body>
+<div class="maq"><b>Maqueta V135 · Presupuesto, récord de entrenamiento y marcar en grupo</b><br>Sin programar. 1) cómo funciona el presupuesto, 2) el récord pendiente en el curso, 3) lo mismo dentro del estudiante, con su récord, 4) más formas de marcar en grupo. Lo nuevo está marcado en verde. Los nombres son de prueba.</div>
+<div class="wrap">
+
+<div class="sec"><h2>1. El presupuesto: solicitar, recibir y entregar</h2>
+<p class="d">Son tres pasos, en orden. Toca cada momento para ver cómo se ve en la pestaña "Presupuesto" y qué dice la línea de arriba.</p>
+<div class="ops" id="pre-ops"></div>
+<div class="par"><div><div class="lab n">Línea de arriba del curso</div><div class="scr" id="pre-linea"></div><div class="nota" id="pre-nota"></div></div><div><div class="lab n">Pestaña Presupuesto</div><div class="scr" id="pre-tab"></div></div></div>
+</div>
+
+<div class="sec"><h2>2. Récord de entrenamiento pendiente, en el curso</h2>
+<p class="d">En la línea de arriba sale cuántos tienen el récord pendiente, y en la lista cada estudiante lleva sus avisos. Al tocar el aviso de la línea, quedan solo los que lo tienen pendiente.</p>
+<div class="par">
+<div><div class="lab h">Hoy</div><div class="scr"><div class="res"><span>2 de 6 cupos</span><span>1 debe</span><span class="a">1 con documentos pendientes</span></div><div class="card est"><span><b>Ana Gómez</b><small>Todavía no empieza</small></span><span class="tg v" style="margin:0">Pagado</span></div><div class="card est"><span><b>Carlos Ruiz</b><small>Todavía no empieza · falta foto</small></span><span class="tg r" style="margin:0">Debe RD$9,500</span></div></div></div>
+<div><div class="lab n">Después</div><div class="scr"><div class="res"><span>2 de 6 cupos</span><span>1 debe</span><span class="a">1 con documentos pendientes</span><span class="a n">2 con récord pendiente</span><span class="a">Presupuesto por entregar</span></div><div class="card"><div class="est"><span><b>Ana Gómez</b><small>Todavía no empieza</small></span><span class="tg v" style="margin:0">Pagado</span></div><span class="tg">Récord pendiente</span></div><div class="card"><div class="est"><span><b>Carlos Ruiz</b><small>Todavía no empieza</small></span><span class="tg r" style="margin:0">Debe RD$9,500</span></div><span class="tg">Falta foto</span><span class="tg">Récord pendiente</span><span class="tg">Necesita certificado médico</span></div></div></div>
+</div></div>
+
+<div class="sec"><h2>3. Dentro del estudiante: los mismos avisos y su récord</h2>
+<p class="d">Arriba en la ficha, la misma línea de avisos, pero de ese estudiante. Y una tarjeta nueva, "Récord de entrenamiento", con todo lo que lleva el récord: sus datos, la declaración y la salud, su firma, las clases y buceos, y la firma del instructor. Cuando todo está, el récord queda completo y se puede ver o bajar en PDF.</p>
+<div class="par">
+<div><div class="lab h">Hoy</div><div class="scr"><div class="fcab"><div class="av">CR</div><div><b style="font-size:17px;color:#06324f">Carlos Ruiz</b><div class="su">809-555-0100</div></div></div><div class="su" style="margin-bottom:10px"><b style="color:#1a2733">Open Water Diver</b> · lun 11 ene <span class="bt sec" style="padding:4px 9px;font-size:12px">Cambiar</span></div><div class="card"><b>1. El curso</b><div class="rp"><span>Teoría 1</span><span class="pend">Pendiente</span></div><div class="rp"><span>Record de entrenamiento</span><span class="pend">Pendiente</span></div><div class="rp"><span>Foto</span><span class="pend">Pendiente</span></div><div class="mini">… los demás pasos</div></div></div></div>
+<div><div class="lab n">Después</div><div class="scr"><div class="fcab"><div class="av">CR</div><div><b style="font-size:17px;color:#06324f">Carlos Ruiz</b><div class="su">809-555-0100</div></div></div><div class="su" style="margin-bottom:8px"><b style="color:#1a2733">Open Water Diver</b> · lun 11 ene <span class="bt sec" style="padding:4px 9px;font-size:12px">Cambiar</span></div>
+<div class="res"><span class="r n">Debe RD$9,500</span><span class="a n">Falta foto</span><span class="a n">Necesita certificado médico</span><span class="a n">Récord pendiente</span><span class="n">Con Nitrox</span></div>
+<div class="card" style="border:2px solid #1f8f4e"><b>Récord de entrenamiento</b><span class="nv">NUEVO</span><div class="su" style="margin:2px 0 6px">Pendiente: falta su firma, 7 clases y la firma del instructor.</div>
+<div class="rp"><span>Sus datos<small>Nombre, nacimiento, cédula, contacto de emergencia</small></span><span class="okk">Listo</span></div>
+<div class="rp"><span>Declaración y salud<small>Aceptada el 8 dic · marcó Asma</small></span><span class="okk">Listo</span></div>
+<div class="rp"><span>Su firma<small>La que firma al registrarse en el link</small></span><span class="pend">Falta</span></div>
+<div class="rp"><span>Clases y buceos<small>Teoría 1 a Caleta 2: fecha e instructor de cada uno</small></span><span class="pend">0 de 7</span></div>
+<div class="rp"><span>Firma del instructor<small>Al terminar el curso</small></span><span class="pend">Falta</span></div>
+<div style="margin-top:8px"><span class="bt sec">Ver récord (PDF)</span></div></div>
+<div class="mini">Las clases se llenan solas cuando se marcan los pasos (uno por uno o en grupo).</div></div></div>
+</div></div>
+
+<div class="sec"><h2>4. Marcar pasos en grupo: más opciones</h2>
+<p class="d">Cada opción con lo que pasa al tocarla: a la izquierda lo que ves en la pestaña Estudiantes, a la derecha lo que se abre.</p>
+<div class="ops" id="mg-ops"></div>
+<div class="flow"><div><div class="paso">1. Lo que ves</div><div class="scr" id="mg-a"></div></div><div><div class="paso">2. Al tocar</div><div class="scr" id="mg-b"></div></div></div>
+<div class="nota" id="mg-nota"></div>
+</div>
+
+</div>
+<script>
+{
+// ---------- 1. presupuesto
+const PRE={
+ sin:{t:'Sin pedir',chip:['a','Presupuesto sin pedir'],paso:0,tab:'<div class="card"><b>Presupuesto</b><div class="su" style="margin:2px 0 8px">Todavía no se ha pedido.</div><span class="bt">Solicitar presupuesto</span></div><div class="card" style="border-style:dashed"><div class="paso" style="margin-bottom:4px">Al tocar "Solicitar presupuesto"</div><div class="su">Presupuesto para <b style="color:#1a2733">2 estudiantes</b>: RD$11,100 <u>Ver detalle</u></div><div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap"><span class="bt">Mandar correo a Dinorah</span><span class="bt sec">Cancelar</span></div><div class="mini">Los montos salen de Catálogo › el curso › Presupuestos.</div></div>',
+  n:'<p><b>1. Solicitar:</b> el botón "Solicitar presupuesto" (hoy dice "Mandar correo de presupuesto") arma el presupuesto con los estudiantes inscritos y le manda el correo a Dinorah (el correo se cambia en Más › Correos automáticos).</p>'},
+ ped:{t:'Pedido',chip:['','Presupuesto pedido'],paso:1,tab:'<div class="card"><div style="display:flex;justify-content:space-between"><b>Presupuesto</b><span class="su">Pedido el lun 4 ene</span></div><div style="font-size:17px;font-weight:800;margin:4px 0">RD$11,100 <u style="font-size:12px">Ver detalle</u></div><div class="su" style="margin-bottom:8px">Pipe · 2 estudiantes</div><span class="bt">Marcar como recibido</span></div>',
+  n:'<p><b>2. Recibir:</b> cuando Dinorah da el dinero, se toca "Marcar como recibido". Mientras tanto, la línea dice "Presupuesto pedido" (en gris: no hay nada que hacer, solo esperar).</p>'},
+ rec:{t:'Recibido',chip:['a','Presupuesto por entregar'],paso:2,tab:'<div class="card"><div style="display:flex;justify-content:space-between"><b>Presupuesto</b><span class="okk">Recibido el jue 7 ene</span></div><div style="font-size:17px;font-weight:800;margin:4px 0">RD$11,100 <u style="font-size:12px">Ver detalle</u></div><div class="su" style="margin-bottom:8px">Pipe · 2 estudiantes · Gorras: 1 de 2</div><span class="bt">Entregar al instructor (QR)</span></div>',
+  n:'<p><b>3. Entregar:</b> ya recibido, falta dárselo al instructor. Se toca "Entregar al instructor (QR)", el instructor escanea el código con su celular y confirma que lo recibió.</p>'},
+ ent:{t:'Entregado',chip:['v','Presupuesto entregado'],paso:3,tab:'<div class="card"><div style="display:flex;justify-content:space-between"><b>Presupuesto</b><span class="okk">Entregado el vie 8 ene</span></div><div style="font-size:17px;font-weight:800;margin:4px 0">RD$11,100 <u style="font-size:12px">Ver detalle</u></div><div class="su">Lo recibió Juan Pérez (confirmó con el QR)</div></div>',
+  n:'<p><b>Listo:</b> la línea dice "Presupuesto entregado" en verde, y el punto rojo de la pestaña ya no sale.</p>'},
+};
+let pre='sin';
+const pp=(i)=>'<div class="pas">'+['Solicitar','Recibir','Entregar'].map((t,k)=>'<div class="'+(k<i?'ok':k===i?'ya':'')+'"><i>'+(k<i?'✓':k+1)+'</i>'+t+'</div>').join('')+'</div>';
+const pintaPre=()=>{const x=PRE[pre];document.getElementById('pre-ops').innerHTML=Object.entries(PRE).map(([k,v])=>'<button class="op'+(k===pre?' on':'')+'" data-p="'+k+'">'+v.t+'</button>').join('');
+ document.getElementById('pre-linea').innerHTML='<div class="res"><span>2 de 6 cupos</span><span>1 debe</span><span class="'+x.chip[0]+' n">'+x.chip[1]+'</span></div><div class="su">Al tocarla, abre la pestaña Presupuesto.</div>';
+ document.getElementById('pre-tab').innerHTML=pp(x.paso)+x.tab;document.getElementById('pre-nota').innerHTML=x.n;};
+document.getElementById('pre-ops').addEventListener('click',e=>{const k=e.target.dataset.p;if(k){pre=k;pintaPre();}});pintaPre();
+// ---------- 4. marcar en grupo
+const L2=(on)=>'<div class="ck"><span class="bx'+(on?' on':'')+'"></span>Ana Gómez</div><div class="ck"><span class="bx'+(on?' on':'')+'"></span>Carlos Ruiz</div>';
+const LISTA='<div class="card est"><span><b>Ana Gómez</b><small>Todavía no empieza</small></span><span class="tg v" style="margin:0">Pagado</span></div><div class="card est"><span><b>Carlos Ruiz</b><small>Todavía no empieza</small></span><span class="tg r" style="margin:0">Debe RD$9,500</span></div>';
+const MG={
+ lista:{t:'1. Pasar lista',a:'<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><b style="font-size:13px">2 estudiantes</b><span class="bt y">Pasar lista</span></div>'+LISTA,
+  b:'<div class="card"><b>Pasar lista</b><div class="su" style="margin:2px 0 8px">¿Qué clase fue?</div><div class="chs"><span class="on">Teoría 1 (hoy)</span><span>Teoría 2</span><span>Piscina</span><span>Caleta 1</span><span>Examen</span></div><div class="su" style="margin:10px 0 2px">¿Quiénes vinieron? Ya están todos; quita al que faltó.</div>'+L2(true)+'<div style="margin-top:8px"><span class="bt">Guardar</span></div></div>',
+  n:'Como pasar lista en una escuela: escoges la clase (te sugiere la de hoy según el itinerario) y quitas al que faltó. Es lo mismo que hace hoy "Marcar pasos en grupo", con palabras más fáciles.'},
+ tabla:{t:'2. Tabla de pasos',a:'<b style="font-size:13px;display:block;margin-bottom:8px">Pasos del grupo</b><table class="tb"><tr><th></th><th>T1</th><th>T2</th><th>T3</th><th>Exa</th><th>Pis</th><th>C1</th><th>C2</th></tr><tr><td>Ana</td><td><i class="dot on"></i></td><td><i class="dot"></i></td><td><i class="dot"></i></td><td><i class="dot"></i></td><td><i class="dot"></i></td><td><i class="dot"></i></td><td><i class="dot"></i></td></tr><tr><td>Carlos</td><td><i class="dot"></i></td><td><i class="dot"></i></td><td><i class="dot"></i></td><td><i class="dot"></i></td><td><i class="dot"></i></td><td><i class="dot"></i></td><td><i class="dot"></i></td></tr></table>',
+  b:'<b style="font-size:13px;display:block;margin-bottom:8px">Tocaste "T1" (arriba)</b><table class="tb"><tr><th></th><th style="background:#fff8e1">T1</th><th>T2</th><th>T3</th><th>Exa</th><th>Pis</th><th>C1</th><th>C2</th></tr><tr><td>Ana</td><td style="background:#fff8e1"><i class="dot on"></i></td><td><i class="dot"></i></td><td><i class="dot"></i></td><td><i class="dot"></i></td><td><i class="dot"></i></td><td><i class="dot"></i></td><td><i class="dot"></i></td></tr><tr><td>Carlos</td><td style="background:#fff8e1"><i class="dot on"></i></td><td><i class="dot"></i></td><td><i class="dot"></i></td><td><i class="dot"></i></td><td><i class="dot"></i></td><td><i class="dot"></i></td><td><i class="dot"></i></td></tr></table><div class="mini">Teoría 1 quedó marcada a los dos. Tocar un círculo marca o desmarca a uno solo.</div>',
+  n:'Una tabla con los estudiantes en filas y los pasos en columnas. Se ve de un vistazo quién lleva qué. Tocar el nombre del paso (arriba) lo marca a todos; tocar un círculo, a uno solo.'},
+ porpaso:{t:'3. Por paso',a:'<b style="font-size:13px;display:block;margin-bottom:8px">Pasos del grupo</b><div class="card" style="padding:4px 12px"><div class="rp"><span>Teoría 1<small>1 de 2 listos</small></span><span class="bt y" style="padding:5px 9px;font-size:12px">Marcar a todos</span></div><div class="rp"><span>Teoría 2<small>0 de 2</small></span><span class="bt y" style="padding:5px 9px;font-size:12px">Marcar a todos</span></div><div class="rp"><span>Piscina<small>0 de 2</small></span><span class="bt y" style="padding:5px 9px;font-size:12px">Marcar a todos</span></div><div class="mini">… los demás pasos</div></div>',
+  b:'<div class="card"><b>Teoría 1</b><div class="su" style="margin:2px 0 6px">¿Quiénes la hicieron?</div>'+L2(true)+'<div style="margin-top:8px;display:flex;gap:6px"><span class="bt">Guardar</span><span class="bt sec">Cancelar</span></div></div>',
+  n:'Una lista de los pasos con cuántos lo tienen, y en cada uno "Marcar a todos". Al tocarlo, confirmas quiénes y guardas.'},
+ casillas:{t:'4. Con casillas',a:'<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><b style="font-size:13px">2 estudiantes</b><span style="font-weight:800;color:#1b7fae;font-size:13px">Seleccionar</span></div>'+LISTA,
+  b:'<div class="card" style="padding:4px 12px">'+L2(true)+'</div><div class="barf"><span>2 seleccionados</span><span class="b2">Marcar un paso</span></div><div class="mini">"Marcar un paso" abre la lista de pasos para escoger cuál.</div>',
+  n:'Primero escoges a los estudiantes (cada uno con su casilla) y después el paso. Como seleccionar fotos en el celular.'},
+ hoy:{t:'5. "Lo de hoy"',a:'<div class="card" style="background:#fffaf0;border-color:#f0d39a;display:flex;justify-content:space-between;align-items:center;gap:8px"><span><b>Hoy: Teoría 1 · 6:00 pm</b><small style="display:block;color:#7a5b00">Según el itinerario</small></span><span class="bt y">Marcar a los que vinieron</span></div>'+LISTA,
+  b:'<div class="card"><b>Teoría 1 · hoy</b><div class="su" style="margin:2px 0 6px">Ya están todos; quita al que faltó.</div>'+L2(true)+'<div style="margin-top:8px;display:flex;gap:6px"><span class="bt">Guardar</span><span class="bt sec">Otro paso</span></div></div>',
+  n:'Arriba de la lista sale la clase de hoy según el itinerario, con un botón para marcarla a los que vinieron. Para otro paso, "Otro paso". Los días sin clase no sale.'},
+};
+let mg='lista';
+const pintaMg=()=>{const x=MG[mg];document.getElementById('mg-ops').innerHTML=Object.entries(MG).map(([k,v])=>'<button class="op'+(k===mg?' on':'')+'" data-g="'+k+'">'+v.t+'</button>').join('');document.getElementById('mg-a').innerHTML=x.a;document.getElementById('mg-b').innerHTML=x.b;document.getElementById('mg-nota').innerHTML='<p>'+x.n+'</p>';};
+document.getElementById('mg-ops').addEventListener('click',e=>{const k=e.target.dataset.g;if(k){mg=k;pintaMg();}});pintaMg();
+}
+</script>
+</body></html>

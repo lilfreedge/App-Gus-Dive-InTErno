@@ -20,6 +20,11 @@ export default function NotasInternas({ ordenId, nombre = "", puedeQuitarTodas =
   const [guardando, setGuardando] = useState(false);
   const [quitando, setQuitando] = useState(null);
   const [error, setError] = useState("");
+  // V122 (maqueta V139, "1. A"): quién leyó cada nota. Al abrir la orden, las
+  // notas de los demás quedan leídas por mí (y al que la escribió le llega
+  // "Fulano leyó tu nota"). `nuevas`: las que no había leído antes de abrir.
+  const [leidas, setLeidas] = useState([]);
+  const [nuevas, setNuevas] = useState([]);
 
   useEffect(() => {
     let vivo = true;
@@ -29,8 +34,25 @@ export default function NotasInternas({ ordenId, nombre = "", puedeQuitarTodas =
         supabase.from("ordenes_notas_internas").select("*").eq("orden_id", ordenId).order("creado_en", { ascending: false }),
       ]);
       if (!vivo) return;
-      setYoId(u?.user?.id || null);
+      const yo = u?.user?.id || null;
+      setYoId(yo);
       setNotas(e ? false : data || []);
+      if (e || !data?.length || !yo) return;
+      // Sin migration_111, no hay "leída por" (todo lo demás sigue igual).
+      const { data: ls, error: eL } = await supabase.from("ordenes_notas_leidas").select("*").in("nota_id", data.map((n) => n.id));
+      if (!vivo || eL) return;
+      const yaLeidas = new Set((ls || []).filter((x) => x.user_id === yo).map((x) => x.nota_id));
+      const porLeer = data.filter((n) => n.user_id && n.user_id !== yo && !yaLeidas.has(n.id));
+      setLeidas(ls || []);
+      setNuevas(porLeer.map((n) => n.id));
+      if (porLeer.length) {
+        const fila = porLeer.map((n) => ({ nota_id: n.id, user_id: yo, nombre: nombre || "" }));
+        const { data: hechas, error: eI } = await supabase.from("ordenes_notas_leidas").upsert(fila, { onConflict: "nota_id,user_id", ignoreDuplicates: true }).select();
+        if (!eI && hechas?.length) {
+          if (vivo) setLeidas((x) => [...x, ...hechas]);
+          fetch("/api/app-clientes/nota-aviso", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ leidas: hechas.map((h) => h.nota_id) }) }).catch(() => {});
+        }
+      }
     })();
     return () => {
       vivo = false;
@@ -53,6 +75,8 @@ export default function NotasInternas({ ordenId, nombre = "", puedeQuitarTodas =
     if (e) return setError("No se pudo guardar la nota. Intenta de nuevo.");
     setNotas([data, ...notas]);
     setTexto("");
+    // V122: les llega a los demás a la campanita (y como aviso arriba).
+    fetch("/api/app-clientes/nota-aviso", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ nueva: data.id }) }).catch(() => {});
   }
 
   async function quitar(id) {
@@ -67,11 +91,15 @@ export default function NotasInternas({ ordenId, nombre = "", puedeQuitarTodas =
       <div className="notas-int-t">
         <IconLock size={14} /> Notas internas · no las ve el cliente
       </div>
-      {notas.map((n) => (
-        <div key={n.id} className="nota-i">
+      {notas.map((n) => {
+        const quienes = leidas.filter((x) => x.nota_id === n.id && x.user_id !== n.user_id);
+        const nueva = nuevas.includes(n.id);
+        return (
+        <div key={n.id} className={`nota-i${nueva ? " nota-i-nueva" : ""}`}>
           <div className="nota-i-meta">
             <span>
               {n.nombre || "—"} · {formatFecha(n.creado_en)}
+              {nueva && <span className="nota-i-badge">Nueva</span>}
             </span>
             {(n.user_id === yoId || puedeQuitarTodas) &&
               (quitando === n.id ? (
@@ -91,8 +119,16 @@ export default function NotasInternas({ ordenId, nombre = "", puedeQuitarTodas =
               ))}
           </div>
           {n.texto}
+          {/* V122: quién la leyó (lo ve todo el que abre la orden). */}
+          {quienes.length > 0 && (
+            <div className="nota-i-leida">
+              Leída por {quienes.map((x) => x.nombre || "alguien").join(", ")}
+              {quienes.length === 1 ? ` · ${formatFecha(quienes[0].leida_en)}` : ""}
+            </div>
+          )}
         </div>
-      ))}
+        );
+      })}
       <div className="nota-add">
         <input
           type="text"

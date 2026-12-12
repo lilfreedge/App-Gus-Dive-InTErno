@@ -21,7 +21,7 @@ import InstalarApp, { VolverInicio, useAppGusActiva } from "@/components/Instala
 //   pantalla con nombre, celular, correo, curso y cómo se enteró. Al
 //   inscribirse por el link de cursos con el mismo celular, igual sale solo
 //   de Interesados (V78 del link de cursos).
-export default function MeInteresa({ cursos, niveles = {}, cursoInicial = null }) {
+export default function MeInteresa({ cursos, grupos = null, niveles = {}, cursoInicial = null }) {
   // V116: con el app Gus Dive apagada no sale "Ver mi curso en el app".
   const appActiva = useAppGusActiva();
   const [paso, setPaso] = useState("datos"); // datos | listo | ya
@@ -139,11 +139,22 @@ export default function MeInteresa({ cursos, niveles = {}, cursoInicial = null }
             <label className="ce-pub-l">¿Qué curso te interesa?</label>
             <select className="pb-input" value={f.curso} onChange={(e) => set("curso", e.target.value)}>
               {/* V105: con la descripción corta del Catálogo ("Open Water Diver · Curso básico"). */}
-              {cursos.map((c) => (
-                <option key={c} value={c}>
-                  {niveles[c] ? `${c} · ${niveles[c]}` : c}
-                </option>
-              ))}
+              {/* V122 (maqueta V130, "4"): con el título de cada categoría (no se puede escoger). */}
+              {grupos?.length
+                ? grupos.map((g) => (
+                    <optgroup key={g.nombre} label={g.nombre}>
+                      {g.cursos.map((c) => (
+                        <option key={c} value={c}>
+                          {niveles[c] ? `${c} · ${niveles[c]}` : c}
+                        </option>
+                      ))}
+                    </optgroup>
+                  ))
+                : cursos.map((c) => (
+                    <option key={c} value={c}>
+                      {niveles[c] ? `${c} · ${niveles[c]}` : c}
+                    </option>
+                  ))}
               {/* V119 (con foto: "quitemos el no sé, quiero información"): hay que escoger un curso. */}
             </select>
             <label className="ce-pub-l">¿Cómo te enteraste de nosotros?</label>

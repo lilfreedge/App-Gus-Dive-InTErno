@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { IconBook, IconDivingMask, IconPackage, IconCheck, IconX } from "@/components/icons";
-import { GRUPOS_PASOS, PASOS_EN_GRUPO, nombrePasoGrupo, valorPaso, hechoPaso, leTocaPaso, nombreValorPaso, nombreExamen, primerNombre } from "@/lib/estudiantes/modelo";
+import { GRUPOS_PASOS, PASOS_EN_GRUPO, PASOS, nombrePasoGrupo, valorPaso, hechoPaso, leTocaPaso, nombreValorPaso, nombreExamen, primerNombre, hoyISO } from "@/lib/estudiantes/modelo";
 
 // V95 (maqueta v95, aprobada): marcar pasos del curso a varios estudiantes a
 // la vez. "A": desde la página del curso (escoger uno o varios pasos y
@@ -32,7 +32,12 @@ function armar(db, cambios, deshacer) {
     let tocaPasos = false;
     let examen;
     const lineas = [];
+    // V122 (maqueta V138): la fecha de cada paso marcado, para el récord de
+    // entrenamiento (etapas.pasosEn: { teoria1: "2027-01-11", … }).
+    const pasosEn = { ...(est.etapas?.pasosEn || {}) };
     for (const x of xs) {
+      if (["listo", "aprobado"].includes(x.despues)) pasosEn[x.k] = hoyISO();
+      else delete pasosEn[x.k];
       if (x.k === "examen") examen = x.despues;
       else {
         pasos[x.k] = x.despues;
@@ -40,7 +45,7 @@ function armar(db, cambios, deshacer) {
       }
       lineas.push({ texto: `${deshacer ? "Deshizo " : ""}${nombrePasoGrupo(x.k)} (en grupo): ${nombreDe(db, est)}`, antes: nombreValorPaso(x.k, x.antes), despues: nombreValorPaso(x.k, x.despues) });
     }
-    lista.push({ est, cambios: { ...(tocaPasos ? { pasos } : {}), ...(examen !== undefined ? { examen } : {}) }, lineas });
+    lista.push({ est, cambios: { ...(tocaPasos ? { pasos } : {}), ...(examen !== undefined ? { examen } : {}), etapas: { ...(est.etapas || {}), pasosEn } }, lineas });
   }
   return lista;
 }
@@ -243,6 +248,174 @@ export function TambienParaOtros({ db, est, k, ops, alCerrar }) {
         <button type="button" className="btn secondary" onClick={() => alCerrar(0)}>
           Solo a {primerNombre(nombreDe(db, est))}
         </button>
+      </div>
+    </div>
+  );
+}
+
+// V122 (maqueta V136/V137, "2. me gusta la opción 2, tabla de pasos"): en la
+// página del curso, en vez de "Marcar pasos en grupo". Estudiantes en filas
+// y pasos en columnas. Tocar el nombre de un paso: se marca a varios (con
+// confirmación). Tocar un círculo: se marca o se quita a uno. Con
+// "Deshacer". Orden de "Documentos y entrega" (V137, foto 4): Gorra, Cédula,
+// Foto, Equipos, Récord de entrenamiento.
+const GRUPOS_TABLA = [
+  { t: "Clases y mar", ks: ["teoria1", "teoria2", "teoria3", "examen", "piscina", "caleta1", "caleta2", "caletaNocturna"] },
+  { t: "Documentos y entrega", ks: ["gorra", "identificacion", "foto", "equipos", "record"] },
+];
+const cortoTabla = (k) => (k === "examen" ? "Examen" : PASOS.find((p) => p.k === k)?.corto || k);
+
+export function TablaPasos({ db, c, gente, ops }) {
+  const [gi, setGi] = useState(0);
+  const [col, setCol] = useState(null);
+  const [marcas, setMarcas] = useState({});
+  const [ultimo, setUltimo] = useState(null);
+  const [guardando, setGuardando] = useState(false);
+  const enCurso = gente.filter((e) => e.estado === "curso");
+  const grupos = GRUPOS_TABLA.map((g) => ({ ...g, ks: g.ks.filter((k) => enCurso.some((e) => leTocaPaso(e, c, k))) })).filter((g) => g.ks.length);
+  if (!enCurso.length || !grupos.length) return null;
+  const g = grupos[Math.min(gi, grupos.length - 1)];
+  const nombre = (e) => nombreDe(db, e);
+
+  async function aplicar(cambios, texto) {
+    if (!cambios.length) return;
+    setGuardando(true);
+    const ok = await ops.marcarEnGrupo(armar(db, cambios, false));
+    setGuardando(false);
+    if (ok) {
+      setUltimo({ cambios: cambios.map((x) => ({ id: x.est.id, k: x.k, antes: x.antes, despues: x.despues })), texto });
+      // V122: el récord de entrenamiento cambió; su copia en el Drive se pone al día sola.
+      if (ops.copiaDrive) [...new Map(cambios.map((x) => [x.est.id, x.est])).values()].forEach((e) => ops.copiaDrive(e));
+    }
+  }
+  // Un círculo: si está listo, vuelve a pendiente; si no, queda listo (el examen, aprobado).
+  function tocarCelda(e, k) {
+    if (guardando || !leTocaPaso(e, c, k)) return;
+    const v = valorPaso(e, k);
+    if (v === "na" || (k === "examen" && !["pendiente", "aprobado"].includes(v))) return;
+    const despues = hechoPaso(e, k) ? "pendiente" : valorListo(k);
+    aplicar([{ est: e, k, antes: v, despues }], `${despues === "pendiente" ? "Quitado" : "Marcado"}: ${cortoTabla(k)} · ${primerNombre(nombre(e))}`);
+  }
+  function abrirCol(k) {
+    setCol(k);
+    setMarcas(Object.fromEntries(enCurso.map((e) => [e.id, leTocaPaso(e, c, k) && valorPaso(e, k) === "pendiente"])));
+  }
+  async function marcarCol() {
+    const k = col;
+    const cambios = enCurso.filter((e) => marcas[e.id] && leTocaPaso(e, c, k) && valorPaso(e, k) === "pendiente").map((e) => ({ est: e, k, antes: valorPaso(e, k), despues: valorListo(k) }));
+    setCol(null);
+    await aplicar(cambios, `${cortoTabla(k)}: marcado a ${cambios.length} estudiante${cambios.length === 1 ? "" : "s"}`);
+  }
+  async function deshacer() {
+    const cambios = [];
+    for (const x of ultimo.cambios) {
+      const est = db.estudiantes.find((y) => y.id === x.id);
+      if (est && valorPaso(est, x.k) === x.despues) cambios.push({ est, k: x.k, antes: x.despues, despues: x.antes });
+    }
+    if (await ops.marcarEnGrupo(armar(db, cambios, true))) setUltimo(null);
+  }
+
+  return (
+    <div className="ce-tp">
+      <div className="ce-tp-cab">
+        <b>Pasos del grupo</b>
+        {grupos.length > 1 && (
+          <span className="ce-tp-sw">
+            {grupos.map((x, i) => (
+              <button key={x.t} type="button" className={i === Math.min(gi, grupos.length - 1) ? "sel" : ""} onClick={() => (setGi(i), setCol(null))}>
+                {x.t}
+              </button>
+            ))}
+          </span>
+        )}
+      </div>
+      <div className="ce-tp-wrap">
+        <table className="ce-tp-t">
+          <thead>
+            <tr>
+              <th>Estudiante</th>
+              {g.ks.map((k) => {
+                const toca = enCurso.filter((e) => leTocaPaso(e, c, k));
+                const n = toca.filter((e) => hechoPaso(e, k)).length;
+                return (
+                  <th key={k}>
+                    <button type="button" className={col === k ? "sel" : ""} onClick={() => abrirCol(k)} disabled={guardando || n === toca.length}>
+                      {cortoTabla(k)}
+                      <small>
+                        {n} de {toca.length}
+                      </small>
+                    </button>
+                  </th>
+                );
+              })}
+            </tr>
+          </thead>
+          <tbody>
+            {enCurso.map((e) => (
+              <tr key={e.id}>
+                <td title={nombre(e)}>{nombre(e)}</td>
+                {g.ks.map((k) => {
+                  if (!leTocaPaso(e, c, k)) return <td key={k} className="no">—</td>;
+                  const v = valorPaso(e, k);
+                  if (v === "na") return <td key={k} className="no">N/A</td>;
+                  if (k === "examen" && !["pendiente", "aprobado"].includes(v)) return <td key={k} className="no">{nombreExamen(v)}</td>;
+                  const ok = hechoPaso(e, k);
+                  return (
+                    <td key={k}>
+                      <button type="button" className={`ce-tp-c${ok ? " ok" : ""}`} aria-label={`${cortoTabla(k)} de ${nombre(e)}: ${ok ? "listo" : "pendiente"}`} disabled={guardando} onClick={() => tocarCelda(e, k)}>
+                        {ok && <IconCheck size={14} />}
+                      </button>
+                    </td>
+                  );
+                })}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      {col && (
+        <div className="ce-gp-panel ce-tp-conf">
+          <h3>{cortoTabla(col)}: ¿a quiénes?</h3>
+          <div className="hint-text" style={{ marginTop: 2 }}>
+            Ya vienen marcados los que lo tienen pendiente. Quita al que no.
+          </div>
+          {enCurso
+            .filter((e) => leTocaPaso(e, c, col))
+            .map((e) => {
+              const ya = valorPaso(e, col) !== "pendiente";
+              return (
+                <label key={e.id} className={`ce-gp-marca${ya ? " off" : ""}`}>
+                  <input type="checkbox" checked={ya || !!marcas[e.id]} disabled={ya} onChange={(ev) => setMarcas({ ...marcas, [e.id]: ev.target.checked })} />
+                  <span>{nombre(e)}</span>
+                  {ya && <span className="ya">{hechoPaso(e, col) ? "Ya lo tiene" : "En su ficha"}</span>}
+                </label>
+              );
+            })}
+          <div className="ce-gp-pie">
+            <button type="button" className="btn ce-gp-boton" disabled={guardando || !enCurso.some((e) => marcas[e.id])} onClick={marcarCol}>
+              {guardando ? "Guardando…" : `Marcar ${cortoTabla(col)}`}
+            </button>
+            <button type="button" className="btn secondary" onClick={() => setCol(null)}>
+              Cancelar
+            </button>
+          </div>
+        </div>
+      )}
+      {ultimo && (
+        <div className="ce-gp-hecho">
+          <span>{ultimo.texto}</span>
+          <span className="ce-gp-hecho-acc">
+            <button type="button" className="ce-gp-deshacer" onClick={deshacer}>
+              Deshacer
+            </button>
+            <button type="button" className="ce-gp-cerrar" aria-label="Cerrar" onClick={() => setUltimo(null)}>
+              <IconX size={16} />
+            </button>
+          </span>
+        </div>
+      )}
+      <div className="hint-text" style={{ margin: "6px 0 0" }}>
+        Toca el nombre de un paso para marcarlo a varios, o un círculo para marcar o quitar a uno.
       </div>
     </div>
   );

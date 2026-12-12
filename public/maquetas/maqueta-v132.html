@@ -1,0 +1,107 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Maqueta V132 página del curso</title>
+<style>
+:root{--pg:#e9eef2;--ink:#1a2733;--sub:#5c6b78;--card:#fff;--line:#d5dee5}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--pg:#11181f;--ink:#e6edf2;--sub:#9fb0bd;--card:#1a242d;--line:#2e3b46}}
+:root[data-theme="dark"]{--pg:#11181f;--ink:#e6edf2;--sub:#9fb0bd;--card:#1a242d;--line:#2e3b46}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--pg);color:var(--ink);overflow-x:clip}
+.maq{background:#1a2733;color:#fff;padding:14px 16px;font-size:14px;line-height:1.5}
+.maq b{font-size:16px}
+.wrap{max-width:1000px;margin:0 auto;padding:16px 16px 48px}
+.ops{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
+.op{border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:9px 14px;font-size:14px;font-weight:800;cursor:pointer;font-family:inherit;color:var(--ink)}
+.op.on{border-color:#cd3b28;background:#fdecea;color:#8a1f12}
+.par{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+@media (max-width:760px){.par{grid-template-columns:1fr}}
+.lab{font-size:13px;font-weight:800;letter-spacing:.05em;margin:0 0 6px;text-transform:uppercase}
+.lab.h{color:#8a97a3}.lab.n{color:#1f8f4e}
+.scr{background:#f2f5f8;border:1px solid #cfd8df;border-radius:18px;padding:14px;color:#1a2733;font-size:14px}
+.cab{display:flex;gap:10px;align-items:center;margin-bottom:12px}
+.fc{background:#fdf1cf;color:#8a6a00;border-radius:10px;text-align:center;padding:5px 8px;font-weight:800;font-size:10px;line-height:1.15;flex:0 0 auto}
+.fc b{display:block;font-size:20px;color:#5c4700}
+.ti{font-size:18px;font-weight:800;color:#06324f}
+.su{font-size:12.5px;color:#5c6b78}
+.card{background:#fff;border:1px solid #e3eaef;border-radius:14px;padding:12px;margin-bottom:10px}
+.dos{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.bar{height:7px;background:#eef2f5;border-radius:9px;overflow:hidden;margin:6px 0}
+.bar i{display:block;height:100%;width:17%;background:#8a6a00}
+.am{color:#8a4b00;font-size:12px;font-weight:600}
+.ok{color:#1f8f4e;font-weight:700;font-size:12px}
+.bt{display:inline-block;background:#8a6a00;color:#fff;border-radius:9px;padding:7px 11px;font-weight:800;font-size:12.5px}
+.bt.sec{background:#fff;color:#06324f;border:1px solid #cfd8de}
+.bt.yel{background:#f6ce46;color:#2b2200}
+.fila{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.tabs{display:flex;gap:14px;border-bottom:2px solid #dde5eb;margin:4px 0 10px;overflow:auto}
+.tabs span{padding:7px 0;font-weight:700;font-size:13px;color:#5c6b78;white-space:nowrap;border-bottom:2.5px solid transparent;margin-bottom:-2px}
+.tabs span.on{color:#06324f;border-color:#8a6a00}
+.tabs em{font-style:normal;background:#e9eef2;border-radius:999px;padding:0 6px;font-size:11px;margin-left:4px}
+.tabs .pt{display:inline-block;width:7px;height:7px;border-radius:50%;background:#cd3b28;margin-left:4px;vertical-align:2px}
+.est{display:flex;justify-content:space-between;align-items:center}
+.est small{display:block;color:#6b7a87;font-size:12px}
+.pag{background:#e8f6ee;color:#1f6b44;border-radius:999px;padding:2px 9px;font-weight:800;font-size:11.5px}
+.sel{border:1.5px solid #9aa6b0;border-radius:10px;padding:8px 10px;display:flex;justify-content:space-between;font-weight:700}
+.res{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.res span{background:#fff;border:1px solid #e3eaef;border-radius:999px;padding:4px 10px;font-size:12.5px;font-weight:700}
+.res span.a{background:#fff4dc;border-color:#f0d39a;color:#7a4b00}
+.rw{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid #eef2f5}
+.rw:last-child{border-bottom:none}
+.rw b{display:block;font-size:13.5px}.rw small{color:#6b7a87;font-size:12px}
+.porh{background:#fffaf0;border:1.5px solid #f0d39a;border-radius:14px;padding:10px 12px;margin-bottom:10px}
+.porh h4{margin:0 0 4px;font-size:13px;color:#7a4b00;text-transform:uppercase;letter-spacing:.04em}
+.cerr{background:#fff;border:1px solid #e3eaef;border-radius:12px;padding:10px 12px;margin-bottom:6px;display:flex;justify-content:space-between;font-weight:700;color:#06324f}
+.menu{border:1px solid #cfd8de;border-radius:12px;background:#fff;padding:4px 0;font-size:13px;margin:-4px 0 12px auto;width:200px;box-shadow:0 6px 18px rgba(0,0,0,.08)}
+.menu div{padding:7px 12px}.menu .r{color:#b3261e}
+.nota{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;font-size:14.5px;line-height:1.6;margin-top:14px}
+.nota h3{margin:0 0 6px;font-size:17px}.nota p{margin:0 0 8px}
+.pro{color:#1f8f4e;font-weight:700}.con{color:#a14b00;font-weight:700}
+
+.mos{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.tile{background:#fff;border:1.5px solid #e3eaef;border-radius:14px;padding:12px;position:relative}
+.tile b{display:block;font-size:14.5px;color:#06324f}
+.tile small{display:block;color:#6b7a87;font-size:12px;margin-top:2px}
+.tile.on{border-color:#8a6a00;background:#fffaf0}
+.tile .pt{position:absolute;top:10px;right:10px;width:9px;height:9px;border-radius:50%;background:#cd3b28}
+.ic{font-size:18px;margin-bottom:4px;display:block}
+.st{font-size:12px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:#06324f;display:flex;justify-content:space-between;align-items:center;margin:14px 0 6px}
+.st:first-of-type{margin-top:0}
+.st .bt{text-transform:none;letter-spacing:0}
+.pas{display:flex;justify-content:space-between;margin:2px 0 12px}
+.pas div{flex:1;text-align:center;font-size:11px;font-weight:700;color:#8a97a3;line-height:1.2}
+.pas i{display:block;width:26px;height:26px;border-radius:50%;margin:0 auto 4px;background:#eef2f5;color:#8a97a3;font-style:normal;line-height:26px;font-size:12px;font-weight:800}
+.pas .ok i{background:#2e9e5b;color:#fff}.pas .ok{color:#1f6b44}
+.pas .ya i{background:#8a6a00;color:#fff}.pas .ya{color:#5c4700}
+.et{background:#fff;border:1px solid #e3eaef;border-radius:14px;padding:11px 12px;margin-bottom:8px}
+.et h4{margin:0 0 6px;font-size:14px;display:flex;justify-content:space-between;align-items:center}
+.et.gris{opacity:.55}
+.lin{display:flex;justify-content:space-between;font-size:12.5px;padding:4px 0;color:#3d4b57}
+</style>
+</head><body>
+<div class="maq"><b>Maqueta V132 · La página de cada curso: 3 ideas nuevas</b><br>Distintas a las A, B y C. Toca D, E o F; a la izquierda siempre está como se ve hoy. Los nombres son de prueba.</div>
+<div class="wrap">
+<div class="ops" id="ops"></div>
+<div class="par"><div><div class="lab h">Hoy</div><div class="scr" id="hoy"></div></div><div><div class="lab n" id="lab"></div><div class="scr" id="desp"></div></div></div>
+<div class="nota" id="nota"></div>
+</div>
+<script>
+{
+const CAB='<div class="cab"><div class="fc">LUN<b>11</b>ENE</div><div><div class="ti">Open Water Diver</div><div class="su">Juan Pérez · del lun 11 ene al dom 17 ene</div></div></div>';
+const CAB2=(der)=>'<div class="cab" style="justify-content:space-between"><div style="display:flex;gap:10px;align-items:center"><div class="fc">LUN<b>11</b>ENE</div><div><div class="ti">Open Water Diver</div><div class="su">Juan Pérez · del lun 11 ene al dom 17 ene</div></div></div>'+(der||'')+'</div>';
+const EST='<div class="card est"><span><b>Ana Gómez</b><small>Todavía no empieza</small></span><span class="pag">Pagado</span></div>';
+const CUPOS='<div class="card"><div style="display:flex;justify-content:space-between"><b>1 de 6 cupos</b><span class="su">0 deben</span></div><div class="bar"><i></i></div><div class="am">1 con documentos pendientes (foto o cédula)</div></div>';
+const PRES='<div class="card"><div style="display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap"><b>Presupuesto</b><span class="ok">Recibido el jue 19 nov</span></div><div style="font-size:17px;font-weight:800;margin-top:4px">RD$11,100 <u style="font-size:12px">Ver detalle</u></div><div class="su" style="margin:2px 0 8px">Pipe · 1 estudiante · Gorras: 1 de 1</div><span class="bt">Entregar al instructor (QR)</span></div>';
+document.getElementById('hoy').innerHTML=CAB+'<div class="card"><div class="sel"><span>Itinerario</span><span>⌄</span></div></div><div class="dos">'+CUPOS+PRES+'</div><div class="fila"><span class="bt sec">Compartir link ▾</span><span class="bt sec">Editar</span><span class="bt sec">···</span></div><div class="tabs"><span class="on">Estudiantes<em>1</em></span><span>Interesados<em>1</em></span><span>Info de curso</span></div><div style="margin-bottom:10px"><span class="bt yel">Marcar pasos en grupo</span></div>'+EST;
+const O={
+ D:{t:'D. Botones grandes (mosaico)',d:CAB+'<div class="mos"><div class="tile on"><b>Estudiantes</b><small>1 de 6 cupos · 0 deben</small></div><div class="tile"><b>Interesados</b><small>1 por avisar</small></div><div class="tile"><i class="pt"></i><b>Presupuesto</b><small>Falta entregar al instructor</small></div><div class="tile"><b>Itinerario</b><small>lun 11 a dom 17</small></div><div class="tile"><b>Compartir link</b><small>Copiar o QR</small></div><div class="tile"><b>Editar curso</b><small>Fecha, cupo, instructor</small></div></div><div class="st"><span>Estudiantes</span><span class="bt sec">Marcar pasos en grupo</span></div>'+EST,
+  n:'<h3>D. Botones grandes</h3><p>Debajo del nombre, 6 botones grandes, cada uno con lo más importante escrito debajo: <b>Estudiantes</b>, <b>Interesados</b>, <b>Presupuesto</b>, <b>Itinerario</b>, <b>Compartir link</b> y <b>Editar curso</b>.</p><p>Tocas uno y debajo se abre lo suyo (en el ejemplo: Estudiantes). El punto rojo dice dónde hay algo que hacer.</p><p><span class="pro">A favor:</span> es como un menú; se ve clarito a qué darle. <span class="con">En contra:</span> ocupa más espacio arriba antes de ver a los estudiantes.</p>'},
+ E:{t:'E. Una sola columna con títulos',d:CAB2('<span style="display:flex;gap:6px"><span class="bt sec">Compartir link</span><span class="bt sec">···</span></span>')+'<div class="st"><span>Estudiantes · 1 de 6</span><span class="bt sec">Marcar pasos en grupo</span></div>'+EST+'<div class="am" style="margin:-4px 0 6px 2px">1 con documentos pendientes</div><div class="st"><span>Presupuesto</span><span class="bt">Entregar (QR)</span></div><div class="card" style="font-size:13px">RD$11,100 · recibido el jue 19 nov · <u>Ver detalle</u></div><div class="st"><span>Itinerario</span><span class="bt sec">Ver</span></div><div class="card" style="font-size:13px">Del lun 11 al dom 17 ene · confirmado</div><div class="st"><span>Interesados · 1</span><span class="bt sec">Avisarles</span></div><div class="card" style="font-size:13px">Luis Martínez</div>',
+  n:'<h3>E. Una sola columna, con títulos</h3><p>Sin pestañas y sin tarjetas una al lado de otra: todo hacia abajo, en este orden: <b>Estudiantes</b>, <b>Presupuesto</b>, <b>Itinerario</b> e <b>Interesados</b>.</p><p>Cada parte tiene su título y, a la derecha, <b>un solo botón</b> con lo que se hace ahí.</p><p>Arriba a la derecha: Compartir link y ··· (Editar, calendario, borrar).</p><p><span class="pro">A favor:</span> se lee de arriba abajo, cada botón está al lado de lo suyo. <span class="con">En contra:</span> con muchos estudiantes, el presupuesto queda más abajo.</p>'},
+ F:{t:'F. Por pasos, como la ficha',d:CAB2('<span class="bt sec">···</span>')+'<div class="pas"><div class="ok"><i>✓</i>Inscripción</div><div class="ya"><i>2</i>Presupuesto</div><div><i>3</i>Itinerario</div><div><i>4</i>En curso</div></div><div class="et"><h4>1. Inscripción <span class="ok">✓</span></h4><div class="lin"><span>1 de 6 cupos · 0 deben</span><span class="bt sec">Compartir link</span></div><div class="am">1 con documentos pendientes</div></div><div class="et" style="border-color:#e3c36a;background:#fffaf0"><h4>2. Presupuesto</h4><div class="lin"><span>RD$11,100 · recibido el jue 19 nov</span></div><span class="bt">Entregar al instructor (QR)</span></div><div class="et gris"><h4>3. Itinerario</h4><div class="lin"><span>Confirmarlo con el instructor</span></div></div><div class="st" style="margin-top:10px"><span>Estudiantes · Interesados</span><span class="bt sec">Marcar pasos en grupo</span></div>'+EST,
+  n:'<h3>F. Por pasos, igual que la ficha del estudiante</h3><p>Arriba, los pasos de un curso con la misma barra de la ficha del estudiante: <b>Inscripción ✓ → Presupuesto → Itinerario → En curso</b>. Se ve en cuál va.</p><p>Debajo, una tarjeta por paso; la del paso de ahora está resaltada con su botón (en el ejemplo: <b>Entregar al instructor</b>). Los que faltan salen en gris.</p><p>Al final, los estudiantes y los interesados.</p><p><span class="pro">A favor:</span> es la misma forma de la ficha que ya usan; dice qué toca ahora. <span class="con">En contra:</span> es el cambio más grande de los tres.</p>'},
+};
+const ops=document.getElementById('ops');let cur='D';
+const pintar=()=>{[...ops.children].forEach(b=>b.classList.toggle('on',b.dataset.k===cur));document.getElementById('lab').textContent='Después · '+O[cur].t;document.getElementById('desp').innerHTML=O[cur].d;document.getElementById('nota').innerHTML=O[cur].n;};
+Object.keys(O).forEach(k=>{const b=document.createElement('button');b.className='op';b.dataset.k=k;b.textContent=O[k].t;b.onclick=()=>{cur=k;pintar();};ops.appendChild(b);});pintar();
+}
+</script>
+</body></html>

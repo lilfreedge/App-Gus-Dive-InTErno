@@ -1,0 +1,104 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Maqueta V128 categorías</title>
+<style>
+:root{--pg:#e9eef2;--ink:#1a2733;--sub:#5c6b78;--card:#fff;--line:#d5dee5;--on:#0a3d62}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--pg:#11181f;--ink:#e6edf2;--sub:#9fb0bd;--card:#1a242d;--line:#2e3b46;--on:#4ebae8}}
+:root[data-theme="dark"]{--pg:#11181f;--ink:#e6edf2;--sub:#9fb0bd;--card:#1a242d;--line:#2e3b46;--on:#4ebae8}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--pg);color:var(--ink);overflow-x:clip}
+.maq{background:#1a2733;color:#fff;padding:12px 16px;font-size:13.5px;line-height:1.5}
+.wrap{max-width:1100px;margin:0 auto;padding:14px 16px 40px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px}
+.tab{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 12px;font-size:12.5px;font-weight:700;color:var(--sub);cursor:pointer;font-family:inherit}
+.tab.on{background:var(--on);color:#fff;border-color:var(--on)}
+.pan{display:none}.pan.on{display:block}
+.fila{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start}
+.col{display:flex;flex-direction:column;gap:6px;width:400px;max-width:100%}
+.et{font-size:12px;font-weight:800;letter-spacing:.04em;color:var(--sub);text-transform:uppercase}.et.d{color:#1f8f4e}
+.app{background:#f4f6f8;border:1px solid #cfd8df;border-radius:16px;padding:12px;color:#1a2733}
+.cc{background:#fff;border:1px solid #e3eaef;border-radius:12px;padding:12px;margin-bottom:8px}
+.top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.top b{font-size:15px}
+.ch{display:inline-block;border-radius:999px;padding:2px 8px;font-size:11.5px;font-weight:800;margin-left:4px;vertical-align:1px}
+.ch.y{background:#fdf3cf;color:#5c4700}.ch.g{background:#eef2f5;color:#5c6b78}
+.ed{border:1px solid #cfd8de;background:#fff;border-radius:8px;padding:5px 10px;font-size:12.5px;font-weight:700;color:#06324f;white-space:nowrap}
+.pz{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
+.pz span{background:#fdf3cf;color:#3d3000;border-radius:999px;padding:2px 8px;font-size:11.5px;font-weight:700}
+.pz span.na{background:#eef2f5;color:#9aa6b0;text-decoration:line-through}
+.form{background:#fff;border:1px solid #e3eaef;border-radius:12px;padding:12px;font-size:13.5px}
+.form h4{margin:0 0 8px}
+.ck{display:flex;gap:8px;align-items:flex-start;padding:8px 0;border-top:1px solid #eef2f5}
+.box{width:18px;height:18px;border:1.5px solid #9aa6b0;border-radius:4px;flex:0 0 auto;margin-top:1px}
+.box.on{background:#1b7fae;border-color:#1b7fae}
+.hint{font-size:12px;color:#6b7a87;margin-top:2px}
+.sel{background:#fff;border:1px solid #e3eaef;border-radius:14px;overflow:hidden;font-size:15px}
+.sel div{padding:10px 14px;border-bottom:1px solid #eef2f5}.sel div.n{background:#e8f6ee;font-weight:700}
+.nota{flex:1 1 260px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;font-size:14px;line-height:1.55}
+.nota h3{margin:0 0 6px;font-size:16px}.nota p{margin:0 0 8px}
+
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}
+.chip{border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:7px 12px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;color:var(--ink)}
+.chip.on{border-color:#cd3b28;background:#fdecea;color:#8a1f12}
+.gt{font-size:11.5px;font-weight:800;letter-spacing:.06em;color:#5c6b78;text-transform:uppercase;margin:12px 2px 6px}
+.gt:first-child{margin-top:0}
+.cc.m{padding:9px 12px}
+.ios{background:#f2f2f7;border-radius:14px;overflow:hidden;font-size:15px;color:#000}
+.ios div{padding:10px 14px;border-bottom:1px solid #e1e1e6}
+.ios .h{font-size:12px;color:#8a8a8e;font-weight:600;padding:12px 14px 4px;border-bottom:none;text-transform:uppercase;letter-spacing:.03em}
+.ios .s{background:#e8f0fe}
+.ag{background:#fff;border-radius:14px;padding:12px;border:1px solid #e3eaef}
+.ag .r{display:flex;justify-content:space-between;align-items:center;padding:10px 2px;border-bottom:1px solid #eef2f5;font-size:14.5px}
+.ag .r:last-child{border-bottom:none}
+.ag .r small{display:block;color:#6b7a87;font-size:12px}
+.ag .r .p{font-weight:800;color:#06324f;font-size:13px;white-space:nowrap}
+.ptabs{display:flex;gap:6px;overflow:auto;margin-bottom:10px}
+.ptabs span{border:1px solid #cfd8de;border-radius:999px;padding:6px 10px;font-size:12.5px;font-weight:700;white-space:nowrap;background:#fff;color:#5c6b78}
+.ptabs span.on{background:#06324f;color:#fff;border-color:#06324f}
+.cat{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.cat span{border:1.5px solid #cfd8de;border-radius:999px;padding:5px 10px;font-size:12.5px;font-weight:700;color:#1a2733;background:#fff}
+.cat span.on{border-color:#1b7fae;background:#e6f6fd;color:#06324f}
+.sel2{border:1.5px solid #cfd8de;border-radius:10px;padding:9px 11px;font-size:14px;background:#fff;color:#1a2733;margin-bottom:8px}
+</style>
+</head><body>
+<div class="maq"><b>Maqueta V128 · Las especialidades aparte (categorías)</b><br>Sin programar. En cada pestaña: antes (hoy) y después. Las categorías ya existen en el app (el link de cursos ya las usa); falta que salgan en todas partes y que se puedan escoger en el catálogo.</div>
+<div class="wrap"><div class="tabs" id="tabs"></div><div class="chips" id="ops"></div><div id="pan"></div></div>
+<script>
+{
+const BUCEO=[['Open Water Diver','Buceo básico','RD$29,500'],['Advanced OWD','Buceo avanzado','RD$29,500'],['Rescue Diver','Buceo de rescate','RD$29,500'],['Divemaster','Formación profesional',''],['Instructor Course','Formación de instructores','']];
+const PA=[['BLS','',''],['OXY','','']];
+const ESP=[['Nitrox','Aire enriquecido','RD$7,200'],['Flotabilidad (Hovering Diver / Trim)','',''],['Navegación subacuática','',''],['Buceo nocturno','',''],['Buceo desde barco y con corriente (Boat & Drift Diver)','',''],['Buceo profundo (Deep Diver)','',''],['Pez León','Especialidad ecológica','RD$9,100']];
+const G=[['Cursos de buceo',BUCEO],['Primeros auxilios',PA],['Especialidades',ESP]];
+const TODOS=[...BUCEO,...PA,...ESP];
+const pz='<div class="pz"><span>Teoría 1</span><span class="na">Teoría 2</span><span class="na">Piscina</span><span>Caleta 1</span><span>Foto</span></div>';
+const card=(c)=>'<div class="cc m"><div class="top"><span><b>'+c[0]+'</b><span class="ch y">'+(c[2]||'Sin precio')+'</span></span><span class="ed">Editar</span></div></div>';
+const col=(et,d,cls)=>'<div class="col"><div class="et'+(cls?' d':'')+'">'+et+'</div>'+d+'</div>';
+const nota=(h,ps)=>'<div class="nota"><h3>'+h+'</h3>'+ps.map(p=>'<p>'+p+'</p>').join('')+'</div>';
+const editar='<div class="form" style="margin-top:8px"><h4>Editar: Buceo nocturno</h4><div style="color:#9aa6b0;font-size:12.5px">… nombre, precio, pasos (igual que hoy) …</div><div style="margin-top:8px;font-weight:700;font-size:13px">Categoría</div><div class="cat"><span>Cursos de buceo</span><span>Primeros auxilios</span><span class="on">Especialidades</span><span>Otros</span></div></div>';
+const T=[
+ {t:'1. Catálogo de cursos',ops:[['a','A. Con títulos'],['b','B. Con pestañas']],f:(o)=>{
+   const antes=col('Antes (hoy)','<div class="app">'+TODOS.slice(3,10).map(card).join('')+'<div style="color:#9aa6b0;font-size:12px;text-align:center">… todos en una sola lista …</div></div>');
+   const d=o==='a'?'<div class="app">'+G.map(([n,l])=>'<div class="gt">'+n+' ('+l.length+')</div>'+l.slice(0,n==='Cursos de buceo'?2:7).map(card).join('')+(n==='Cursos de buceo'?'<div style="color:#9aa6b0;font-size:12px;text-align:center;margin-bottom:6px">… Rescue, Divemaster, Instructor …</div>':'')).join('')+editar+'</div>'
+     :'<div class="app"><div class="ptabs"><span>Cursos de buceo (5)</span><span>Primeros auxilios (2)</span><span class="on">Especialidades (7)</span></div>'+ESP.map(card).join('')+editar+'</div>';
+   return antes+col('Después '+o.toUpperCase(),d,1)+nota(o==='a'?'A. Una sola lista, con un título por categoría':'B. Una pestaña por categoría',[o==='a'?'Se ven todos los cursos, separados por un título: Cursos de buceo, Primeros auxilios y Especialidades.':'Arriba, una pestaña por categoría; se ve solo la que tocas.','En "Editar" hay un campo nuevo: <b>Categoría</b>. Así, un curso nuevo lo pones tú en su lugar.','"Otros" solo sale si hay algún curso ahí (hoy no hay ninguno).']);}},
+ {t:'2. Link de interesados',f:()=>{
+   const antes=col('Antes (hoy)','<div class="app"><div style="font-weight:800;margin-bottom:8px">¿Qué curso te interesa?</div><div class="ios">'+TODOS.map(c=>'<div>'+c[0]+(c[1]?' · '+c[1]:'')+'</div>').join('')+'</div></div>');
+   const d=col('Después','<div class="app"><div style="font-weight:800;margin-bottom:8px">¿Qué curso te interesa?</div><div class="ios">'+G.map(([n,l])=>'<div class="h">'+n+'</div>'+l.map(c=>'<div>'+c[0]+(c[1]?' · '+c[1]:'')+'</div>').join('')).join('')+'</div></div>',1);
+   return antes+d+nota('La lista para escoger, con títulos',['Es la misma lista que sale en el iPhone al tocar "¿Qué curso te interesa?".','Los títulos en gris (Cursos de buceo, Primeros auxilios, Especialidades) no se pueden escoger: solo separan.']);}},
+ {t:'3. App Gus Dive › Cursos',ops:[['a','A. Con títulos'],['b','B. Con pestañas']],f:(o)=>{
+   const row=c=>'<div class="r"><span>'+c[0]+(c[1]?'<small>'+c[1]+'</small>':'')+'</span><span class="p">'+(c[2]||'')+' ›</span></div>';
+   const antes=col('Antes (hoy)','<div class="app"><div class="ag">'+TODOS.slice(0,9).map(row).join('')+'<div class="r" style="color:#9aa6b0;justify-content:center">… todos seguidos …</div></div></div>');
+   const d=o==='a'?'<div class="app">'+G.map(([n,l])=>'<div class="gt">'+n+'</div><div class="ag">'+l.slice(0,n==='Especialidades'?4:5).map(row).join('')+'</div>').join('')+'</div>'
+     :'<div class="app"><div class="ptabs"><span>Cursos de buceo</span><span>Primeros auxilios</span><span class="on">Especialidades</span></div><div class="ag">'+ESP.map(row).join('')+'</div></div>';
+   return antes+col('Después '+o.toUpperCase(),d,1)+nota('El catálogo del app de los clientes',['Igual que en el catálogo del personal: '+(o==='a'?'un título por categoría.':'una pestaña por categoría.'),'Te recomiendo la A en el celular: la gente ve todo bajando, sin tener que adivinar qué pestaña tocar.']);}},
+ {t:'4. Dentro del app (escoger curso)',f:()=>{
+   const lista=(g)=>'<div class="ios">'+(g?G.map(([n,l])=>'<div class="h">'+n+'</div>'+l.slice(0,3).map(c=>'<div>'+c[0]+'</div>').join('')+'<div style="color:#9aa6b0">…</div>').join(''):TODOS.slice(0,9).map(c=>'<div>'+c[0]+'</div>').join('')+'<div style="color:#9aa6b0">…</div>')+'</div>';
+   return col('Antes (hoy)','<div class="app"><div style="font-weight:700;font-size:13px;margin-bottom:6px">Curso</div>'+lista(false)+'</div>')+col('Después','<div class="app"><div style="font-weight:700;font-size:13px;margin-bottom:6px">Curso</div>'+lista(true)+'</div>',1)+nota('Donde el personal escoge un curso',['"Crear curso" (nueva fecha), "Agregar interesado" e inscribir a alguien desde la tienda: la lista sale con los mismos títulos.','En Interesados, los botones de arriba (uno por curso) quedan en el mismo orden: primero los de buceo, después primeros auxilios y al final las especialidades.']);}},
+ {t:'5. Link de cursos (ya está)',f:()=>col('Hoy (no cambia)','<div class="app"><div class="gt">Cursos de buceo</div><div class="cc m"><b>Open Water Diver</b> <span class="ch y">RD$29,500</span></div><div class="gt">Primeros auxilios</div><div class="cc m"><b>BLS</b></div><div class="gt">Especialidades</div><div class="cc m"><b>Nitrox</b> <span class="ch y">RD$7,200</span></div></div>')+nota('El link de cursos ya separa',['Desde la V104, al escoger el curso ya sale por categorías. Se queda igual; las demás partes quedarían como este.'])},
+];
+const tabs=document.getElementById('tabs'),ops=document.getElementById('ops'),pan=document.getElementById('pan');let ti=0,oi={};
+const pintar=()=>{[...tabs.children].forEach((x,j)=>x.classList.toggle('on',j===ti));const tt=T[ti];ops.innerHTML='';if(tt.ops){tt.ops.forEach(([k,n])=>{const b=document.createElement('button');b.className='chip'+((oi[ti]||tt.ops[0][0])===k?' on':'');b.textContent=n;b.onclick=()=>{oi[ti]=k;pintar();};ops.appendChild(b);});}
+ pan.innerHTML='<div class="fila">'+tt.f(oi[ti]||(tt.ops?tt.ops[0][0]:''))+'</div>';};
+T.forEach((x,i)=>{const b=document.createElement('button');b.className='tab';b.textContent=x.t;b.onclick=()=>{ti=i;pintar();};tabs.appendChild(b);});pintar();
+}
+</script>
+</body></html>
