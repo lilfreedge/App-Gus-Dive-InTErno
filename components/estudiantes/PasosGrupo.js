@@ -265,14 +265,18 @@ const GRUPOS_TABLA = [
 ];
 const cortoTabla = (k) => (k === "examen" ? "Examen" : PASOS.find((p) => p.k === k)?.corto || k);
 
-export function TablaPasos({ db, c, gente, ops }) {
+// V124 (sub permisos): las columnas de "Entregas" con ese permiso; las demás (clases y
+// examen) con "Marcar clases y examen". Sin `p`, todas.
+const ENTREGAS_TABLA = ["record", "identificacion", "foto", "equipos", "gorra"];
+export function TablaPasos({ db, c, gente, ops, p }) {
+  const puede = (k) => !p || (ENTREGAS_TABLA.includes(k) ? p.entregas : p.clases);
   const [gi, setGi] = useState(0);
   const [col, setCol] = useState(null);
   const [marcas, setMarcas] = useState({});
   const [ultimo, setUltimo] = useState(null);
   const [guardando, setGuardando] = useState(false);
   const enCurso = gente.filter((e) => e.estado === "curso");
-  const grupos = GRUPOS_TABLA.map((g) => ({ ...g, ks: g.ks.filter((k) => enCurso.some((e) => leTocaPaso(e, c, k))) })).filter((g) => g.ks.length);
+  const grupos = GRUPOS_TABLA.map((g) => ({ ...g, ks: g.ks.filter((k) => puede(k) && enCurso.some((e) => leTocaPaso(e, c, k))) })).filter((g) => g.ks.length);
   if (!enCurso.length || !grupos.length) return null;
   const g = grupos[Math.min(gi, grupos.length - 1)];
   const nombre = (e) => nombreDe(db, e);

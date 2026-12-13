@@ -296,7 +296,7 @@ export function Nuevo({ db, p, ops, ir, avisar, interesadoId, fechaId }) {
             </label>
             <label>
               Precio (RD$)
-              <input inputMode="numeric" value={f.precio} disabled={!p.pagos} onChange={(e) => set("precio", e.target.value.replace(/[^\d.]/g, ""))} placeholder={curso?.precio == null ? "Sin precio" : ""} />
+              <input inputMode="numeric" value={f.precio} disabled={!p.precio} onChange={(e) => set("precio", e.target.value.replace(/[^\d.]/g, ""))} placeholder={curso?.precio == null ? "Sin precio" : ""} />
             </label>
           </div>
         </div>

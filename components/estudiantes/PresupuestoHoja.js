@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { createClient } from "@/lib/supabase/client";
 import { rd, fechaCursoCorta } from "@/lib/estudiantes/modelo";
 import { presupuestosDe, presupuestoPara, totalHoja, totalSeccion, totalLinea, copiaHoja, HOJA_EJEMPLO, HOJA_VACIA, seccionConMontos } from "@/lib/estudiantes/presupuesto";
 import { IconX, IconPlus } from "@/components/icons";
@@ -232,7 +233,43 @@ export function PresupuestosCurso({ info, setInfo }) {
 
 // Página del curso › Presupuesto: sale el predeterminado de los inscritos, con
 // el total grande; un toque y se manda. El detalle se puede cambiar solo para esta vez.
-export function PedirPresupuesto({ f, c, inscritos, otro, ops, alCerrar }) {
+// V124 (nota 13-dic, "1": "Al momento de solicitar el presupuesto que indique el
+// correo o los correos a donde se va a mandar"): a qué correos se envía (los de
+// Más › Correos automáticos). "Cambiar" lleva ahí (solo el Titular entra).
+let destinosCache = null;
+export function DestinosPresupuesto({ ir, puedeCambiar }) {
+  const [correos, setCorreos] = useState(destinosCache);
+  useEffect(() => {
+    if (destinosCache) return;
+    createClient()
+      .from("app_config")
+      .select("presupuesto_correos")
+      .maybeSingle()
+      .then(({ data, error }) => {
+        // Si no se pudo leer (sin permiso), no se enseña nada.
+        if (error) return setCorreos(false);
+        const c = data?.presupuesto_correos || [];
+        destinosCache = c;
+        setCorreos(c);
+      });
+  }, []);
+  if (!correos) return null;
+  return (
+    <div className={`ce-ph-destinos${correos.length ? "" : " falta"}`}>
+      {correos.length ? `Se envía a: ${correos.join(", ")}` : "No hay correos puestos para el presupuesto."}
+      {puedeCambiar && ir && (
+        <>
+          {" · "}
+          <a onClick={() => ir("correos")} style={{ cursor: "pointer", textDecoration: "underline" }}>
+            {correos.length ? "Cambiar" : "Ponerlos"}
+          </a>
+        </>
+      )}
+    </div>
+  );
+}
+
+export function PedirPresupuesto({ f, c, inscritos, otro, ops, alCerrar, ir, puedeCambiar }) {
   const pre = presupuestoPara(c, inscritos);
   const ultimoPedido = (f.presupuestoDetalle || [])[(f.presupuestoDetalle || []).length - 1];
   const [hoja, setHoja] = useState(() => copiaHoja(pre?.hoja || ultimoPedido?.hoja || null));
@@ -258,7 +295,7 @@ export function PedirPresupuesto({ f, c, inscritos, otro, ops, alCerrar }) {
       )}
       {!pre && (
         <div className="ce-ph-aviso">
-          {c?.nombre} no tiene presupuestos predeterminados. Agrégalos en Más › Catálogo de cursos › {c?.nombre} › Presupuestos.{ultimoPedido ? " Te puse el último que se pidió." : " Mientras, puedes llenarlo aquí o mandar solo la lista de inscritos."}
+          {c?.nombre} no tiene presupuestos predeterminados. Agrégalos en Más › Catálogo de cursos › {c?.nombre} › Presupuestos.{ultimoPedido ? " Te puse el último que se pidió." : " Mientras, puedes llenarlo aquí o enviar solo la lista de inscritos."}
         </div>
       )}
       {conMontos && <div className="ce-ph-grande">{rd(totalHoja(hoja))}</div>}
@@ -266,7 +303,8 @@ export function PedirPresupuesto({ f, c, inscritos, otro, ops, alCerrar }) {
         {abierto ? "Esconder el detalle" : "Ver el detalle"}
       </button>
       {abierto && <HojaEditor hoja={hoja || copiaHoja(HOJA_VACIA)} onChange={setHoja} />}
-      {otro && <div className="hint-text">Se manda otra vez el correo a Dinorah. Se vuelven a marcar como pendientes "realizado" y "entregado".</div>}
+      {otro && <div className="hint-text">Se envía otra vez el correo. Se vuelven a marcar como pendientes "recibido" y "entregado".</div>}
+      <DestinosPresupuesto ir={ir} puedeCambiar={puedeCambiar} />
       <div className="ce-gp-pie">
         <button type="button" className="btn ce-gp-boton" disabled={mandando} onClick={() => mandar(false)}>
           {mandando ? "Enviando…" : "Enviar solicitud"}
@@ -276,7 +314,7 @@ export function PedirPresupuesto({ f, c, inscritos, otro, ops, alCerrar }) {
         </button>
         {!pre && (
           <button type="button" className="ce-ph-link" disabled={mandando} onClick={() => mandar(true)}>
-            Mandar solo la lista, sin montos
+            Enviar solo la lista, sin montos
           </button>
         )}
       </div>

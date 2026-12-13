@@ -14,7 +14,10 @@ import { createClient } from "@/lib/supabase/client";
 // V70: `campo` deja reutilizar este mismo componente para otra lista de
 // correos en app_config (antes solo "solicitudes_correos"); por defecto
 // sigue igual que siempre.
-export default function CorreosAlmacen({ correosIniciales, nota = null, campo = "solicitudes_correos" }) {
+// V124 (maqueta V156, "11. ok"): `rpc` guarda con una función de la base (para
+// que alguien con el permiso "Correos automáticos" pueda, sin ser el Titular).
+// Si esa función todavía no existe (falta el SQL), guarda como antes.
+export default function CorreosAlmacen({ correosIniciales, nota = null, campo = "solicitudes_correos", rpc = null }) {
   const router = useRouter();
   const supabase = createClient();
   const [correos, setCorreos] = useState(correosIniciales || []);
@@ -25,7 +28,12 @@ export default function CorreosAlmacen({ correosIniciales, nota = null, campo = 
   async function guardar(lista) {
     setGuardando(true);
     setMensaje(null);
-    const { error } = await supabase.from("app_config").update({ [campo]: lista }).eq("id", true);
+    let error = null;
+    if (rpc) {
+      ({ error } = await supabase.rpc(rpc, { lista }));
+      if (error && /function|PGRST202|schema cache/i.test(`${error.code || ""} ${error.message || ""}`)) error = "sin-funcion";
+    }
+    if (!rpc || error === "sin-funcion") ({ error } = await supabase.from("app_config").update({ [campo]: lista }).eq("id", true));
     setGuardando(false);
     if (error) {
       setMensaje({ tipo: "error", texto: error.message || "No se pudo guardar." });

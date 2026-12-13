@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { PERMISOS_EST, valorPermisoEst } from "@/lib/estudiantes/modelo";
-import { IconUsers, IconEdit, IconPlus, IconReceipt, IconLock, IconCheck, IconPhone, IconCatalog, IconChat, IconEye, IconX, IconTrash, IconHistory, IconGauge } from "@/components/icons";
+import { IconUsers, IconEdit, IconPlus, IconReceipt, IconLock, IconCheck, IconPhone, IconCatalog, IconChat, IconEye, IconX, IconTrash, IconHistory, IconGauge, IconSend, IconCalendar, IconMail, IconLink } from "@/components/icons";
 
 // ⚙ › Administración de Control Estudiantes (solo el Titular).
 // V55: organizada como la de Buceos ("aquí administración, pónmelo más
@@ -15,14 +15,23 @@ import { IconUsers, IconEdit, IconPlus, IconReceipt, IconLock, IconCheck, IconPh
 // organizado, así como lo tenemos en otros apps"): por sección, como en
 // Buceos, con los seis nuevos en su lugar.
 const SECCIONES = [
-  { t: "Estudiantes", ks: ["est_estudiantes", "est_documentos", "est_cancelar", "est_borrar"] },
-  { t: "Interesados", ks: ["est_interesados"] },
-  { t: "Pagos", ks: ["est_montos", "est_pagos", "est_conciliar"] },
-  { t: "Certificación", ks: ["est_almacen", "est_entregar", "est_pago_instructor"] },
-  { t: "Cursos", ks: ["est_cursos"] },
-  { t: "Bitácora y estadísticas", ks: ["est_bitacora", "est_estadisticas"] },
+  // V124 ("11. ok"): los sub permisos de Estudiantes, debajo de él; y los de las
+  // otras secciones (tabla de la maqueta V156), debajo del suyo.
+  { t: "Estudiantes", ks: ["est_estudiantes", "est_registrar", "est_clases", "est_entregas", "est_editar", "est_cambiar", "est_listo", "est_documentos", "est_cancelar", "est_borrar"] },
+  { t: "Interesados", ks: ["est_interesados", "est_int_editar", "est_int_link", "est_int_inscribir"] },
+  { t: "Pagos", ks: ["est_montos", "est_pagos", "est_precio", "est_pagar", "est_conciliar"] },
+  { t: "Procesar", ks: ["est_almacen", "est_entregar", "est_pago_instructor"] },
+  { t: "Cursos", ks: ["est_itinerario", "est_presupuesto", "est_cursos", "est_cursos_editar", "est_cursos_borrar", "est_cerrar", "est_catalogo"] },
+  { t: "Más", ks: ["est_correos", "est_appgus", "est_historial", "est_bitacora", "est_estadisticas"] },
 ];
-const ICONOS = { est_estudiantes: IconPlus, est_documentos: IconEye, est_cancelar: IconX, est_borrar: IconTrash, est_interesados: IconChat, est_montos: IconEye, est_pagos: IconReceipt, est_conciliar: IconLock, est_almacen: IconCheck, est_entregar: IconPhone, est_pago_instructor: IconReceipt, est_cursos: IconCatalog, est_bitacora: IconHistory, est_estadisticas: IconGauge };
+const ICONOS = {
+  est_estudiantes: IconPlus, est_registrar: IconPlus, est_clases: IconCheck, est_entregas: IconCheck, est_editar: IconEdit, est_cambiar: IconEdit, est_listo: IconCheck, est_documentos: IconEye, est_cancelar: IconX, est_borrar: IconTrash,
+  est_interesados: IconChat, est_int_editar: IconEdit, est_int_link: IconSend, est_int_inscribir: IconPlus,
+  est_montos: IconEye, est_pagos: IconReceipt, est_precio: IconEdit, est_pagar: IconReceipt, est_conciliar: IconLock,
+  est_almacen: IconCheck, est_entregar: IconPhone, est_pago_instructor: IconReceipt,
+  est_itinerario: IconCalendar, est_presupuesto: IconSend, est_cursos: IconCatalog, est_cursos_editar: IconEdit, est_cursos_borrar: IconTrash, est_cerrar: IconCheck, est_catalogo: IconCatalog,
+  est_correos: IconMail, est_appgus: IconLink, est_historial: IconHistory, est_bitacora: IconHistory, est_estadisticas: IconGauge,
+};
 const PERM = Object.fromEntries(PERMISOS_EST.map((x) => [x.k, x]));
 
 const grupoDe = (pf) => (pf.es_titular ? "titular" : pf.is_admin ? "admin" : !pf.permisos?.acceso_estudiantes ? "sin" : "usuario");
@@ -131,7 +140,7 @@ export function AdminEst({ yo, avisar, ir }) {
                               const x = PERM[k];
                               const Icono = ICONOS[k] || IconEdit;
                               return (
-                                <label key={k} className="vj-adm-item">
+                                <label key={k} className={`vj-adm-item${x.padre ? " ce-adm-sub" : ""}${x.padre && !valorPermisoEst(pf.permisos, PERM[x.padre]) ? " off" : ""}`}>
                                   <span className="vj-adm-label">
                                     <Icono size={15} />
                                     <span>
@@ -139,7 +148,7 @@ export function AdminEst({ yo, avisar, ir }) {
                                       <span className="hint-text">{x.sub}</span>
                                     </span>
                                   </span>
-                                  <input type="checkbox" checked={valorPermisoEst(pf.permisos, x)} disabled={guardando === pf.id} onChange={(e) => guardar(pf, { [k]: e.target.checked })} />
+                                  <input type="checkbox" checked={valorPermisoEst(pf.permisos, x)} disabled={guardando === pf.id || (x.padre && !valorPermisoEst(pf.permisos, PERM[x.padre]))} onChange={(e) => guardar(pf, { [k]: e.target.checked })} />
                                 </label>
                               );
                             })}

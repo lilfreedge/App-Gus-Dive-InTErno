@@ -31,7 +31,8 @@ const CORREO_OK = (c) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(c || "").trim(
 export async function POST(request) {
   const supabase = createClient();
   const { user, profile } = await getProfileYUser(supabase);
-  if (!user || !permisosEst(profile).interesados) return NextResponse.json({ error: "No autorizado" }, { status: 403 });
+  // V124 (maqueta V156, "11. ok"): el permiso "Enviar link de curso".
+  if (!user || !permisosEst(profile).int_link) return NextResponse.json({ error: "No autorizado" }, { status: 403 });
 
   const body = await request.json().catch(() => ({}));
   const origen = origenDe(request);

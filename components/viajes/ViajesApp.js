@@ -7,7 +7,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
-import { IconGear, IconLogout, IconShuffle, IconHistory, IconUsers, IconBell } from "@/components/icons";
+import { IconGear, IconLogout, IconShuffle, IconHistory, IconUsers, IconBell, IconEdit } from "@/components/icons";
 import { cargarTodo, viajeAFila, insAFila, buzoAFila, catalogoAFila, nuevoId } from "@/lib/viajes/datos";
 import { ahora, hoyISO, rd, palabraViaje } from "@/lib/viajes/modelo";
 import { Inicio, Buceos, Mas, Calendario } from "./Inicio";
@@ -50,7 +50,7 @@ export function urlDeRuta(r) {
   return `${BASE}/${k}`;
 }
 
-function Topbar({ nombre, nombreCompleto, correo, esTitular, links, activo, ir, verChangelog, campana }) {
+function Topbar({ nombre, nombreCompleto, correo, rol, esTitular, links, activo, ir, verChangelog, campana }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const menuRef = useRef(null);
@@ -86,23 +86,28 @@ function Topbar({ nombre, nombreCompleto, correo, esTitular, links, activo, ir, 
             </button>
             {open && (
               <div className="settings-menu">
+                {/* V124 (nota 13-dic, "9. ok. si"): el orden de App Interno. */}
                 <div className="settings-menu-who">
                   <b>{nombreCompleto}</b>
                   {correo}
+                  {rol ? ` · ${rol}` : ""}
                 </div>
+                <Link href="/mi-perfil?app=buceos" className="settings-menu-link" onClick={() => setOpen(false)}>
+                  <IconEdit size={15} /> Mi Perfil
+                </Link>
                 <a className="settings-menu-link" onClick={() => (setOpen(false), ir("notificaciones"))} style={{ cursor: "pointer" }}>
                   <IconBell size={15} /> Notificaciones
                 </a>
+                {verChangelog && (
+                  <Link href="/changelog?desde=viajes" className="settings-menu-link" onClick={() => setOpen(false)}>
+                    <IconHistory size={15} /> Changelog
+                  </Link>
+                )}
                 {esTitular && (
                   <a className="settings-menu-link" onClick={() => (setOpen(false), ir("administracion"))} style={{ cursor: "pointer" }}>
                     <IconUsers size={15} /> Administración
                     <span className="settings-menu-tag">TITULAR</span>
                   </a>
-                )}
-                {verChangelog && (
-                  <Link href="/changelog?desde=viajes" className="settings-menu-link" onClick={() => setOpen(false)}>
-                    <IconHistory size={15} /> Changelog
-                  </Link>
                 )}
                 <hr />
                 <Link href="/espacio?elegir=1" className="settings-menu-link" onClick={() => setOpen(false)}>
@@ -546,6 +551,7 @@ export default function ViajesApp({ p, yo, personas, calUrl, children }) {
         nombre={yo.corto}
         nombreCompleto={yo.nombre}
         correo={yo.correo}
+        rol={yo.rol}
         esTitular={yo.esTitular}
         verChangelog={yo.verChangelog}
         links={links}

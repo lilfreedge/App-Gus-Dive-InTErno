@@ -6,7 +6,7 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import Link from "next/link";
-import { IconGear, IconLogout, IconLock, IconCheck } from "./icons";
+import { IconGear, IconLogout, IconLock, IconCheck, IconEdit } from "./icons";
 import CampanaNotificaciones from "./CampanaNotificaciones";
 
 // Header liviano para pantallas fuera de "un espacio" (selector de espacio,
@@ -88,6 +88,13 @@ export default function HeaderSimple({ nombre, etiqueta, esTitular, pendientesAp
           </button>
           {open && (
             <div className="settings-menu">
+              {/* V124 (maqueta V160, "9. ok"): el lugar principal de Mi Perfil es la
+                  pantalla de los apps. (El técnico tiene el suyo.) */}
+              {inicio === "/espacio" && (
+                <Link href="/mi-perfil" className="settings-menu-link" onClick={() => setOpen(false)}>
+                  <IconEdit size={15} /> Mi Perfil
+                </Link>
+              )}
               {esTitular && (
                 <Link href="/espacio/accesos" className="settings-menu-link" onClick={() => setOpen(false)}>
                   <IconLock size={15} /> Accesos a apps

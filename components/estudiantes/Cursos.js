@@ -52,7 +52,7 @@ export function Cursos({ db, p, yo, ops, ir }) {
       {/* V103 ("quitemos esa sección de poner un mensaje para los cursos"): sin el mensaje de la lista. */}
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
         <div className="hint-text" style={{ margin: 0 }}>Los cursos que damos. {yo?.esTitular ? "Solo tú puedes borrar." : ""}</div>
-        {p.cursos && !edit && (
+        {p.catalogo && !edit && (
           <button className="btn btn-primary vj-btn" onClick={() => setEdit({ id: nuevoId(), nombre: "", escuelas: [...ESCUELAS], precio: null, pasos: PASOS.map((x) => x.k), llevaExamen: true, activo: true, orden: 99, semana: null, grupo: cats[0]?.id || "", nuevo: true })}>
             <IconPlus size={16} /> Nuevo curso
           </button>
@@ -77,7 +77,7 @@ export function Cursos({ db, p, yo, ops, ir }) {
                 {ESCUELAS.length > 1 && <span className="ce-chip gris">{c.escuelas.join(" · ") || "—"}</span>}
                 {c.semana && <span className="ce-chip gris">Itinerario</span>}
               </span>
-              {p.cursos && (
+              {p.catalogo && (
                 <button className="btn secondary vj-mini" onClick={() => setEdit(c)}>
                   <IconEdit size={14} /> Editar
                 </button>
@@ -102,7 +102,7 @@ export function Cursos({ db, p, yo, ops, ir }) {
               <span key={c.id}>
                 {i > 0 && ", "}
                 {c.nombre}
-                {p.cursos && (
+                {p.catalogo && (
                   <>
                     {" "}
                     (<a className="vj-link" onClick={() => ops.guardarCurso({ ...c, activo: true }, false)}>volver a ponerlo</a>)
@@ -314,14 +314,14 @@ function Categorias({ db, p, ops, cats, activos }) {
               <input
                 className="ce-input"
                 value={nombres[c.id] ?? c.nombre}
-                disabled={!p.cursos}
+                disabled={!p.catalogo}
                 maxLength={40}
                 onChange={(e) => setNombres((x) => ({ ...x, [c.id]: e.target.value }))}
                 onBlur={() => guardarNombre(c)}
                 onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
                 aria-label="Nombre de la categoría"
               />
-              {p.cursos && (
+              {p.catalogo && (
                 <>
                   <button type="button" className="btn secondary vj-mini" disabled={i === 0} onClick={() => mover(i, -1)} aria-label="Subir">
                     ↑
@@ -336,7 +336,7 @@ function Categorias({ db, p, ops, cats, activos }) {
                   {n} curso{n === 1 ? "" : "s"}
                 </span>
               ) : (
-                p.cursos && (
+                p.catalogo && (
                   <button type="button" className="btn secondary vj-mini vj-rojo-txt" onClick={() => ops.borrarCategoria(c)}>
                     Quitar
                   </button>
@@ -345,7 +345,7 @@ function Categorias({ db, p, ops, cats, activos }) {
             </div>
           );
         })}
-        {p.cursos && (
+        {p.catalogo && (
           <div style={{ display: "flex", gap: 6, padding: "10px 0" }}>
             <input className="ce-input" value={nueva} maxLength={40} onChange={(e) => setNueva(e.target.value)} placeholder="Nombre de la categoría nueva" />
             <button
@@ -392,7 +392,7 @@ function Instructores({ db, p, ops }) {
                   </small>
                 )}
               </span>
-              {p.cursos && (
+              {p.catalogo && (
                 <span style={{ display: "flex", gap: 6 }}>
                   {i.firma && (
                     <button className="btn secondary vj-mini" onClick={async () => setVerFirma((await ops.urlArchivo(i.firma)) || "")}>
@@ -415,7 +415,7 @@ function Instructores({ db, p, ops }) {
           </button>
         </div>
       )}
-      {p.cursos && (
+      {p.catalogo && (
         <div style={{ display: "flex", gap: 6, padding: "8px 0" }}>
           <input className="ce-input" value={nuevoInstr} onChange={(e) => setNuevoInstr(e.target.value)} placeholder="Nombre del instructor" />
           <button

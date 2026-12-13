@@ -1519,7 +1519,8 @@ function MisDocumentos({ estado, setEstado, id, tipoDoc, doc, cel, setCel, tiend
     }
     setGuardando(false);
   }
-  const ORDEN = ["curso", "almacen", "certificacion", "entregada"];
+  // V124: sin "Tu certificación está lista" (SNSI se la envía directo al procesarlo).
+  const ORDEN = ["curso", "almacen", "entregada"];
   return (
     <div className="pb-card">
       <div className="pb-t">Mis documentos</div>
@@ -1630,11 +1631,10 @@ function MisDocumentos({ estado, setEstado, id, tipoDoc, doc, cel, setCel, tiend
           {e.estado !== "espera" &&
             [
               { k: "curso", t: "En curso", sub: "Terminando las clases, el pago y el examen." },
-              { k: "almacen", t: "Estamos procesando tu certificación", sub: `La mandamos a ${e.escuela || "la escuela"}.` },
-              { k: "certificacion", t: "Tu certificación está lista", sub: "Te vamos a avisar por WhatsApp." },
-              { k: "entregada", t: "¡Listo, ya estás certificado!", sub: `${e.escuela || "La escuela"} te mandó un correo con tus datos para entrar a su app. ¡Felicidades!` },
+              { k: "almacen", t: "Estamos procesando tu certificación", sub: `La enviamos a ${e.escuela || "la escuela"}.` },
+              { k: "entregada", t: "¡Listo, ya estás certificado!", sub: `${e.escuela || "La escuela"} te envió un correo con tus datos para entrar a su app. ¡Felicidades!` },
             ].map((x) => {
-              const actual = ORDEN.indexOf(e.estado === "avisado" ? "entregada" : e.estado);
+              const actual = ORDEN.indexOf(["avisado", "certificacion"].includes(e.estado) ? "entregada" : e.estado);
               const yo = ORDEN.indexOf(x.k);
               return (
                 <div key={x.k} className="ce-pub-et">

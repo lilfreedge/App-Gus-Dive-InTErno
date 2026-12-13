@@ -5,16 +5,17 @@ import FechaHoy from "@/components/FechaHoy";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { ProcesarEstudiantes } from "./Procesar";
 import { usePathname, useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { achicar, tipoDe } from "@/lib/estudiantes/subir";
 import CampanaNotificaciones from "@/components/CampanaNotificaciones";
 import NotificacionesPagina from "@/components/NotificacionesPagina";
-import { IconGear, IconLogout, IconShuffle, IconHistory, IconUsers } from "@/components/icons";
+import { IconGear, IconLogout, IconShuffle, IconHistory, IconUsers, IconEdit } from "@/components/icons";
 import { cargarTodo, estAFila, buzoAFila, cursoAFila, interesadoAFila, fechaAFila, nuevoId } from "@/lib/estudiantes/datos";
 import { fechaCursoCorta, rd } from "@/lib/estudiantes/modelo";
 import { limpiarItinerario, itinerarioDe, cambiosItinerario, moverItinerario } from "@/lib/estudiantes/itinerario";
-import { Inicio, Lista, Mas, Bitacora, Directorio, DetalleCurso, PorEtapa, AppGusDive, UsoAppGus, CorreosEstudiantes } from "./Inicio";
+import { Inicio, Lista, Mas, Bitacora, Directorio, DetalleCurso, PorEtapa, AppGusDive, UsoAppGus, CorreosEstudiantes, HistorialCursos } from "./Inicio";
 import { Ficha } from "./Ficha";
 import { Nuevo } from "./Nuevo";
 import { Cursos } from "./Cursos";
@@ -97,20 +98,26 @@ function Topbar({ yo, links, activo, ir }) {
           </button>
           {open && (
             <div className="settings-menu">
+              {/* V124 (nota 13-dic, "9"): el mismo orden que App Interno y Equipos de
+                  clientes: Mi Perfil, Changelog, Administración. */}
               <div className="settings-menu-who">
                 <b>{yo.nombre}</b>
                 {yo.correo}
+                {yo.rol ? ` · ${yo.rol}` : ""}
               </div>
+              <Link href="/mi-perfil?app=estudiantes" className="settings-menu-link" onClick={() => setOpen(false)}>
+                <IconEdit size={15} /> Mi Perfil
+              </Link>
+              {yo.verChangelog && (
+                <Link href="/changelog?desde=estudiantes" className="settings-menu-link" onClick={() => setOpen(false)}>
+                  <IconHistory size={15} /> Changelog
+                </Link>
+              )}
               {yo.esTitular && (
                 <a className="settings-menu-link" onClick={() => (setOpen(false), ir("administracion"))} style={{ cursor: "pointer" }}>
                   <IconUsers size={15} /> Administración
                   <span className="settings-menu-tag">TITULAR</span>
                 </a>
-              )}
-              {yo.verChangelog && (
-                <Link href="/changelog?desde=estudiantes" className="settings-menu-link" onClick={() => setOpen(false)}>
-                  <IconHistory size={15} /> Changelog
-                </Link>
               )}
               <hr />
               <Link href="/espacio?elegir=1" className="settings-menu-link" onClick={() => setOpen(false)}>
@@ -183,10 +190,16 @@ export default function EstudiantesApp({ p, yo, personas }) {
     const { error: e } = await promesa;
     if (e) throw e;
   };
-  const log = async (estudianteId, texto, antes, despues) => {
-    const fila = { id: nuevoId(), estudiante_id: estudianteId || null, user_id: yo.id, nombre: yo.corto, texto, antes: antes ?? null, despues: despues ?? null };
-    setDb((d) => ({ ...d, bitacora: [{ id: fila.id, estudianteId: fila.estudiante_id, quien: yo.corto, texto, antes, despues, cuando: new Date().toISOString() }, ...d.bitacora] }));
-    await supabase.from("est_bitacora").insert(fila);
+  // V124 (maqueta V156, "4"): `fechaId` liga lo que se hace al curso (migration_117);
+  // sin el SQL se guarda igual, sin el curso.
+  const log = async (estudianteId, texto, antes, despues, fechaId) => {
+    const fila = { id: nuevoId(), estudiante_id: estudianteId || null, user_id: yo.id, nombre: yo.corto, texto, antes: antes ?? null, despues: despues ?? null, ...(fechaId ? { fecha_id: fechaId } : {}) };
+    setDb((d) => ({ ...d, bitacora: [{ id: fila.id, estudianteId: fila.estudiante_id, fechaId: fechaId || null, quien: yo.corto, texto, antes, despues, cuando: new Date().toISOString() }, ...d.bitacora] }));
+    const { error: e } = await supabase.from("est_bitacora").insert(fila);
+    if (e && fechaId) {
+      const { fecha_id: _x, ...sinFecha } = fila;
+      await supabase.from("est_bitacora").insert(sinFecha);
+    }
   };
   const sello = () => ({ en: new Date().toISOString(), por: yo.corto });
 
@@ -313,14 +326,14 @@ export default function EstudiantesApp({ p, yo, personas }) {
       try {
         const r = await fetch("/api/estudiantes/presupuesto", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ accion: "pedir", fechaId, otro, ...(detalle ? { detalle } : {}) }) });
         const j = await r.json().catch(() => ({}));
-        if (!r.ok || j.error) throw new Error(j.error || "No se pudo mandar el correo del presupuesto.");
+        if (!r.ok || j.error) throw new Error(j.error || "No se pudo enviar el correo del presupuesto.");
         if (j.en) local((d) => ({ ...d, fechas: (d.fechas || []).map((x) => (x.id === fechaId ? { ...x, presupuestoPedidoEn: j.en, ...(j.detalle ? { presupuestoDetalle: j.detalle } : {}), ...(otro ? { presupuestoRealizadoEn: null, presupuestoEntregadoEn: null, presupuestoEntregadoInfo: null } : {}) } : x)) }));
         const ultimo = j.detalle?.[j.detalle.length - 1];
-        await log(null, `${otro ? "Pidió otro presupuesto" : "Pidió el presupuesto"}${ultimo ? `: ${rd(ultimo.total)} (${ultimo.estudiantes} estudiante${ultimo.estudiantes === 1 ? "" : "s"})` : ""}`);
+        await log(null, `${otro ? "Pidió otro presupuesto" : "Pidió el presupuesto"}${ultimo ? `: ${rd(ultimo.total)} (${ultimo.estudiantes} estudiante${ultimo.estudiantes === 1 ? "" : "s"})` : ""}`, undefined, undefined, fechaId);
         if (j.sinDetalle) avisar("El correo salió, pero el detalle no quedó guardado: falta correr migration_103.sql.");
         return true;
       } catch (e) {
-        await log(null, `Presupuesto: ${e.message}`);
+        await log(null, `Presupuesto: ${e.message}`, undefined, undefined, fechaId);
         avisar(e.message);
         return false;
       }
@@ -345,7 +358,7 @@ export default function EstudiantesApp({ p, yo, personas }) {
         const j = await r.json().catch(() => ({}));
         if (!r.ok || j.error) throw new Error(j.error || "No se pudo deshacer.");
         local((d) => ({ ...d, fechas: (d.fechas || []).map((x) => (x.id === f.id ? { ...x, presupuestoRealizadoEn: null } : x)) }));
-        await log(null, `Deshizo "presupuesto recibido": ${nombreCurso || "curso"} · ${fechaCursoCorta(f.inicio)}`);
+        await log(null, `Deshizo "presupuesto recibido": ${nombreCurso || "curso"} · ${fechaCursoCorta(f.inicio)}`, undefined, undefined, f.id);
         return true;
       } catch (e) {
         fallo(e);
@@ -358,7 +371,21 @@ export default function EstudiantesApp({ p, yo, personas }) {
         const j = await r.json().catch(() => ({}));
         if (!r.ok || j.error) throw new Error(j.error || "No se pudo marcar.");
         local((d) => ({ ...d, fechas: (d.fechas || []).map((x) => (x.id === f.id ? { ...x, presupuestoRealizadoEn: j.en } : x)) }));
-        await log(null, `Presupuesto recibido: ${nombreCurso || "curso"} · ${fechaCursoCorta(f.inicio)}`);
+        await log(null, `Presupuesto recibido: ${nombreCurso || "curso"} · ${fechaCursoCorta(f.inicio)}`, undefined, undefined, f.id);
+        return true;
+      } catch (e) {
+        fallo(e);
+        return false;
+      }
+    },
+    // V124 (maquetas V157/V158, "8. ok"): cerrar (o reabrir) un curso. Necesita migration_115.
+    async cerrarFecha(f, cerrar, nombreCurso) {
+      const cambios = cerrar ? { cerradoEn: new Date().toISOString(), cerradoPor: yo.corto } : { cerradoEn: null, cerradoPor: "" };
+      try {
+        const { error } = await supabase.from("est_fechas").update({ cerrado_en: cambios.cerradoEn, cerrado_por: cambios.cerradoPor || null }).eq("id", f.id);
+        if (error) throw new Error(/cerrado/.test(error.message || "") ? "Falta correr en Supabase el SQL de la V124 (todo_v124_una_sola_vez.sql)." : error.message);
+        local((d) => ({ ...d, fechas: (d.fechas || []).map((x) => (x.id === f.id ? { ...x, ...cambios } : x)) }));
+        await log(null, `${cerrar ? "Cerró" : "Reabrió"} el curso ${nombreCurso || ""} · ${fechaCursoCorta(f.inicio)}`.replace("  ", " "), undefined, undefined, f.id);
         return true;
       } catch (e) {
         fallo(e);
@@ -399,7 +426,7 @@ export default function EstudiantesApp({ p, yo, personas }) {
           for (const e of de) await guardar(supabase.from("est_estudiantes").update(estAFila({ fechaInicio: f.inicio })).eq("id", e.id));
           if (de.length) local((d) => ({ ...d, estudiantes: d.estudiantes.map((e) => (e.fechaId === f.id ? { ...e, fechaInicio: f.inicio } : e)) }));
         }
-        await log(null, `${esNueva ? "Agregó una fecha" : "Cambió la fecha"}: ${c.nombre} · ${fechaCursoCorta(f.inicio)}${f.cupo ? ` · cupo ${f.cupo}` : ""}`);
+        await log(null, `${esNueva ? "Agregó una fecha" : "Cambió la fecha"}: ${c.nombre} · ${fechaCursoCorta(f.inicio)}${f.cupo ? ` · cupo ${f.cupo}` : ""}`, undefined, undefined, f.id);
         // V84 (maqueta V84, idea c): aviso en el celular a los clientes que
         // lo activaron en el app Gus Dive. El servidor decide si aplica
         // (curso en el link, fecha próxima) y lo manda una sola vez.
@@ -434,7 +461,7 @@ export default function EstudiantesApp({ p, yo, personas }) {
         fechas: (d.fechas || []).map((x) => (x.id === f.id ? { ...x, conItinerario: true, itinerario: it, ...(confirmar ? { itinerarioConfirmadoEn: fila.itinerario_confirmado_en } : {}) } : x)),
       }));
       const yaEstaba = !!previa.itinerarioConfirmadoEn;
-      await log(null, `${yaEstaba ? "Cambió el itinerario" : "Confirmó el itinerario"}: ${c?.nombre || "curso"} · ${fechaCursoCorta(f.inicio)}${cambios.length ? ` (${cambios.join("; ")})` : ""}`);
+      await log(null, `${yaEstaba ? "Cambió el itinerario" : "Confirmó el itinerario"}: ${c?.nombre || "curso"} · ${fechaCursoCorta(f.inicio)}${cambios.length ? ` (${cambios.join("; ")})` : ""}`, undefined, undefined, f.id);
       avisar(yaEstaba ? "Itinerario guardado" : "Itinerario confirmado");
       return true;
     },
@@ -452,7 +479,7 @@ export default function EstudiantesApp({ p, yo, personas }) {
         if (quitar.length) await supabase.from("est_estudiantes").update({ estado: "cancelado", actualizado_en: new Date().toISOString() }).in("id", quitar.map((e) => e.id));
         local((d) => ({ ...d, fechas: (d.fechas || []).filter((x) => x.id !== f.id), estudiantes: d.estudiantes.map((e) => (e.fechaId === f.id ? { ...e, fechaId: null, ...(e.estado === "curso" ? { estado: "cancelado" } : {}) } : e)) }));
         for (const e of quitar) await log(e.id, `Se borró su curso (${c.nombre} · ${fechaCursoCorta(f.inicio)})`, "En curso", "Cancelado");
-        await log(null, `Borró la fecha: ${c.nombre} · ${fechaCursoCorta(f.inicio)}${quitar.length ? ` (${quitar.length} estudiante${quitar.length === 1 ? "" : "s"} quedaron cancelados)` : ""}`);
+        await log(null, `Borró la fecha: ${c.nombre} · ${fechaCursoCorta(f.inicio)}${quitar.length ? ` (${quitar.length} estudiante${quitar.length === 1 ? "" : "s"} quedaron cancelados)` : ""}`, undefined, undefined, f.id);
         avisar("Fecha borrada");
         return true;
       } catch (e) {
@@ -612,7 +639,7 @@ export default function EstudiantesApp({ p, yo, personas }) {
       try {
         const r = await fetch("/api/estudiantes/manual", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ estudianteId: est.id }) });
         const j = await r.json().catch(() => ({}));
-        if (!r.ok) throw new Error(j.error || "No se pudo mandar el manual.");
+        if (!r.ok) throw new Error(j.error || "No se pudo enviar el manual.");
         return j;
       } catch (e) {
         fallo(e);
@@ -648,15 +675,17 @@ export default function EstudiantesApp({ p, yo, personas }) {
   // V74 (pedido explícito, con foto: "pon interesados entre inicio y
   // cursos") -- Interesados se mueve de entre Calendario y Más a entre
   // Inicio y Cursos.
+  // V124 (nota 13-dic: "Pon interesados después de cursos"): Inicio, Cursos,
+  // Interesados, Estudiantes, Calendario, Más.
   const links = [
     { r: "inicio", t: "Inicio" },
-    ...(p.interesados ? [{ r: "interesados", t: "Interesados" }] : []),
     { r: "cursos", t: "Cursos" },
+    ...(p.interesados ? [{ r: "interesados", t: "Interesados" }] : []),
     { r: "estudiantes", t: "Estudiantes" },
     { r: "calendario", t: "Calendario" },
     { r: "mas", t: "Más" },
   ];
-  const activo = ruta === "estudiantes" || ruta.startsWith("estudiante:") || ruta.startsWith("nuevo") ? "estudiantes" : ["bitacora", "estadisticas", "administracion", "basedatos", "notificaciones", "appgus", "usoapp", "correos"].includes(ruta) ? "mas" : ruta.startsWith("curso:") ? "cursos" : ruta.split(":")[0];
+  const activo = ruta === "estudiantes" || ruta.startsWith("estudiante:") || ruta.startsWith("nuevo") ? "estudiantes" : ["bitacora", "estadisticas", "administracion", "basedatos", "notificaciones", "appgus", "usoapp", "correos", "procesar", "historial"].includes(ruta) ? "mas" : ruta.startsWith("curso:") ? "cursos" : ruta.split(":")[0];
   const q = { db, p, yo, ops, ir, avisar, personas };
 
   let cuerpo = null;
@@ -678,14 +707,18 @@ export default function EstudiantesApp({ p, yo, personas }) {
   else if (ruta.startsWith("estudiante:")) {
     const id = ruta.split(":")[1];
     cuerpo = db.estudiantes.some((x) => x.id === id) ? <Ficha key={id} {...q} id={id} /> : <div className="hint-text">Ese estudiante no existe.</div>;
-  } else if (ruta === "nuevo" || ruta.startsWith("nuevo:")) cuerpo = p.estudiantes ? <Nuevo key={ruta} {...q} interesadoId={ruta.split(":")[1] || null} fechaId={ruta.split(":")[2] || null} /> : <Inicio {...q} />;
+  } else if (ruta === "nuevo" || ruta.startsWith("nuevo:")) cuerpo = p.registrar ? <Nuevo key={ruta} {...q} interesadoId={ruta.split(":")[1] || null} fechaId={ruta.split(":")[2] || null} /> : <Inicio {...q} />;
   else if (ruta.startsWith("curso:")) cuerpo = <DetalleCurso key={ruta} {...q} fechaId={ruta.split(":")[1]} avisarDeEntrada={ruta.split(":")[2] === "avisar"} />;
   else if (ruta === "calendario") cuerpo = <Calendario {...q} />;
   else if (ruta === "interesados" || ruta.startsWith("interesados:")) cuerpo = p.interesados ? <Interesados key={ruta} {...q} abrirId={ruta.split(":")[1] || null} /> : <Inicio {...q} />;
   else if (ruta === "basedatos") cuerpo = <Cursos {...q} />;
-  else if (ruta === "appgus") cuerpo = <AppGusDive {...q} />;
+  else if (ruta === "appgus") cuerpo = p.appgus ? <AppGusDive {...q} /> : <Inicio {...q} />;
+  // V124 (maquetas V156–V158, "6. ok"): Más › Procesar estudiantes.
+  else if (ruta === "procesar") cuerpo = p.almacen ? <ProcesarEstudiantes {...q} /> : <Inicio {...q} />;
+  // V124 ("8. ok"): Más › Historial de cursos (los cerrados).
+  else if (ruta === "historial") cuerpo = p.historial ? <HistorialCursos {...q} /> : <Inicio {...q} />;
   else if (ruta === "usoapp") cuerpo = yo.esTitular ? <UsoAppGus {...q} /> : <Inicio {...q} />;
-  else if (ruta === "correos") cuerpo = yo.esTitular ? <CorreosEstudiantes {...q} /> : <Inicio {...q} />;
+  else if (ruta === "correos") cuerpo = p.correos ? <CorreosEstudiantes {...q} /> : <Inicio {...q} />;
   else if (ruta === "mas") cuerpo = <Mas {...q} />;
   else if (ruta === "bitacora") cuerpo = p.bitacora ? <Bitacora {...q} /> : <Inicio {...q} />;
   // V67 ("4"): Más › Estadísticas, con su permiso.

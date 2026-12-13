@@ -108,9 +108,12 @@ export function Interesados({ db, p, yo, ops, ir, avisar, abrirId = null }) {
           Interesados
         </h1>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-          <button className="btn btn-primary vj-btn" onClick={() => setNuevo({ ...VACIO, curso: cursos[0] || "" })}>
-            <IconPlus size={16} /> Agregar interesado
-          </button>
+          {/* V124 (maqueta V156, "11. ok"): con el permiso "Agregar y editar". */}
+          {p.int_editar && (
+            <button className="btn btn-primary vj-btn" onClick={() => setNuevo({ ...VACIO, curso: cursos[0] || "" })}>
+              <IconPlus size={16} /> Agregar interesado
+            </button>
+          )}
           {/* V62 ("249"): "Lo mismo para Me interesa". V74 (pedido
               explícito, con foto: cambiar el nombre del botón y el mensaje
               de WhatsApp). */}
@@ -181,7 +184,7 @@ export function Interesados({ db, p, yo, ops, ir, avisar, abrirId = null }) {
               // frenaba el toque, así que tocar a la derecha de los botones
               // no abría la ficha. Ahora solo los dos botones lo frenan.
               <div style={{ display: "flex", gap: 6, marginTop: 8 }}>
-                {p.estudiantes && (
+                {p.int_inscribir && p.registrar && (
                   <button className="btn vj-btn ce-int-insc" onClick={(e) => (e.stopPropagation(), ir(`nuevo:${x.id}`))}>
                     Inscribir
                   </button>
@@ -326,7 +329,7 @@ function DetalleInteresado({ x, db, p, yo, ops, ir, cursos, cerrar, avisar }) {
     } else {
       const r = await fetch("/api/estudiantes/interesado/correo-curso", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: x.id, fechaId: fecha.id }) });
       const j = await r.json().catch(() => ({}));
-      if (!r.ok) throw new Error(j.error || "No se pudo mandar el correo.");
+      if (!r.ok) throw new Error(j.error || "No se pudo enviar el correo.");
       avisar(`Correo enviado a ${x.correo}`);
     }
     ops.guardarInteresado(
@@ -346,7 +349,7 @@ function DetalleInteresado({ x, db, p, yo, ops, ir, cursos, cerrar, avisar }) {
           derecha; Inscribir y WhatsApp quedan como los dos botones
           principales, del mismo tamaño, Inscribir con el amarillo del
           app. */}
-      {p.interesados && (
+      {p.int_editar && (
         <div style={{ display: "flex", justifyContent: "flex-end" }}>
           <button className="ce-int-editar-top" onClick={() => (setF(x), setEditando((e) => !e))}>
             <IconEdit size={13} /> {editando ? "Cerrar datos" : "Editar datos"}
@@ -360,13 +363,13 @@ function DetalleInteresado({ x, db, p, yo, ops, ir, cursos, cerrar, avisar }) {
           enviar link de curso más atractivo, así como está el de
           'inscribir', y ponlo encima" y "cambiar inscribir por 'inscribir
           desde la tienda'"). */}
-      {p.interesados && !cerradoYa && (x.cel || x.correo) && (
+      {p.int_link && !cerradoYa && (x.cel || x.correo) && (
         <button className="btn vj-btn ce-int-insc ce-int-link-grande" onClick={() => setEligiendo(eligiendo === "link" ? null : "link")}>
           Enviar link de curso
         </button>
       )}
       <div className="ce-int-acc">
-        {p.estudiantes && !cerradoYa && (
+        {p.int_inscribir && p.registrar && !cerradoYa && (
           <button className="btn vj-btn ce-int-insc" onClick={() => setEligiendo(eligiendo === "inscribir" ? null : "inscribir")}>
             Inscribir desde la tienda
           </button>
@@ -439,7 +442,7 @@ function DetalleInteresado({ x, db, p, yo, ops, ir, cursos, cerrar, avisar }) {
           pasó?" es un solo selector, el comentario y Guardar quedan en
           la misma fila. La fecha para recordar se quitó de aquí (se
           sigue pudiendo poner desde "Editar datos"). */}
-      {p.interesados && !cerradoYa && (
+      {p.int_editar && !cerradoYa && (
         <div className="ce-int-nuevo">
           <div className="ce-int-fila-rapida">
             <select className="ce-int-sel" value={tipo} onChange={(e) => setTipo(e.target.value)}>
@@ -542,7 +545,7 @@ export function ElegirCurso({ db, x, modo, ir, cerrar, alInscribir, alMandar, av
     try {
       await alMandar(sel.f, por);
     } catch (e) {
-      avisar(e.message || "No se pudo mandar.");
+      avisar(e.message || "No se pudo enviar.");
     }
     setMandando("");
   }
@@ -551,7 +554,7 @@ export function ElegirCurso({ db, x, modo, ir, cerrar, alInscribir, alMandar, av
       <div className="ce-elegir">
         <b>No hay ningún curso abierto{suyo ? ` de ${suyo.nombre}` : ""}.</b>
         <div className="hint-text" style={{ margin: "4px 0 10px" }}>
-          Cuando abras uno, aquí te sale para {link ? "mandarle el link" : "inscribirlo"}.
+          Cuando abras uno, aquí te sale para {link ? "enviarle el link" : "inscribirlo"}.
         </div>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
           <button className="btn btn-primary vj-btn" onClick={() => ir("cursos")}>

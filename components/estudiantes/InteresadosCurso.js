@@ -38,7 +38,7 @@ export default function InteresadosCurso({ db, p, yo, ops, ir, avisar, f, c, ele
     try {
       const r = await fetch("/api/estudiantes/interesado/correo-curso", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ids: marcados.map((x) => x.id), fechaId: f.id }) });
       const j = await r.json().catch(() => ({}));
-      if (!r.ok) throw new Error(j.error || "No se pudieron mandar los correos.");
+      if (!r.ok) throw new Error(j.error || "No se pudieron enviar los correos.");
       const k = (j.enviados || []).length;
       setHecho(k);
       setEligiendo(false);
@@ -46,7 +46,7 @@ export default function InteresadosCurso({ db, p, yo, ops, ir, avisar, f, c, ele
       await ops.recargar();
       avisar(`Correo enviado a ${k}`);
     } catch (e) {
-      avisar(e.message || "No se pudieron mandar los correos.");
+      avisar(e.message || "No se pudieron enviar los correos.");
     }
     setMandando(false);
   }
@@ -68,7 +68,7 @@ export default function InteresadosCurso({ db, p, yo, ops, ir, avisar, f, c, ele
     titulo = "¿A quién le mandas el correo?";
     texto = "Quita la marca al que no quieras avisar.";
   } else if (hecho != null) {
-    titulo = `Listo: se le mandó a ${hecho}`;
+    titulo = `Listo: se le envió a ${hecho}`;
     texto = sinCorreo.length ? `${sinCorreo.length === 1 ? "A 1 le falta" : `A ${sinCorreo.length} les falta`} el correo: escríbele por WhatsApp. Cuando alguno se inscriba, sale solo de esta lista.` : "Cuando alguno se inscriba, sale solo de esta lista.";
   }
 
@@ -77,7 +77,7 @@ export default function InteresadosCurso({ db, p, yo, ops, ir, avisar, f, c, ele
       <div className="ce-avisar">
         <b>{titulo}</b>
         <div className="ce-avisar-h">{texto}</div>
-        {p.interesados && !eligiendo && candidatos.length > 0 && (
+        {p.int_link && !eligiendo && candidatos.length > 0 && (
           <button className="btn btn-primary vj-btn" onClick={() => (setHecho(null), setEligiendo(true))}>
             Avisarles por correo
           </button>
@@ -100,7 +100,7 @@ export default function InteresadosCurso({ db, p, yo, ops, ir, avisar, f, c, ele
                 {abrioLink(x) && <span className="ce-chip azul">Abrió el link</span>}
                 {av && <span className="ce-chip ok">Avisado el {fechaCorta(av.slice(0, 10))}</span>}
                 {!x.correo && <span className="ce-chip gris">Sin correo</span>}
-                {!x.correo && !av && x.cel && p.interesados && (
+                {!x.correo && !av && x.cel && p.int_link && (
                   <button className="btn vj-mini ce-wa" onClick={() => porWhatsApp(x)}>
                     <IconoWA on /> WhatsApp
                   </button>

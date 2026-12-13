@@ -2,9 +2,9 @@
 
 import { useEffect, useState } from "react";
 import { Buscar, IconoWA } from "@/components/viajes/Piezas";
-import { IconHistory, IconPlus, IconCatalog, IconEdit, IconChart, IconLink, IconUsers, IconMail } from "@/components/icons";
-import { listoParaAlmacen, pagoInstructorPendiente, debe, pagoListo, rd, avance, faltaDe, fechaCorta, hoyISO, nombreEtapa, soloDigitos, fechasDe, fechaCursoCorta, ocupados, quedan, linkWhatsApp, leTocaPaso, hechoPaso } from "@/lib/estudiantes/modelo";
-import { nuevoId } from "@/lib/estudiantes/datos";
+import { IconHistory, IconPlus, IconCatalog, IconEdit, IconChart, IconLink, IconUsers, IconMail, IconCheck } from "@/components/icons";
+import { listoParaAlmacen, pagoInstructorPendiente, debe, pagoListo, rd, avance, faltaDe, fechaCorta, hoyISO, nombreEtapa, soloDigitos, fechasDe, fechaCursoCorta, ocupados, quedan, linkWhatsApp, leTocaPaso, hechoPaso, cierreCurso } from "@/lib/estudiantes/modelo";
+import { nuevoId, filaABitacora } from "@/lib/estudiantes/datos";
 import CompartirLink, { svgQr, urlCompleta, VentanaQr } from "@/components/CompartirLink";
 import MenuMas from "@/components/MenuMas";
 import { sumarDias, fechaLarga, formatoCel } from "@/lib/viajes/modelo";
@@ -13,9 +13,10 @@ import InteresadosCurso, { interesadosDeCurso } from "./InteresadosCurso";
 import { ElegirCurso } from "./Interesados";
 import QrEntrega from "./QrEntrega";
 import { TablaPasos } from "./PasosGrupo";
+import Seguimiento from "./Seguimiento";
 import { itinerarioDe } from "@/lib/estudiantes/itinerario";
 import { pideCertificado } from "@/lib/estudiantes/declaracion";
-import { PedirPresupuesto, PedidosGuardados } from "./PresupuestoHoja";
+import { PedirPresupuesto, PedidosGuardados, DestinosPresupuesto } from "./PresupuestoHoja";
 import { ConfirmarItinerario, TarjetaItinerario } from "./Itinerario";
 import { esOwd, esNitrox, owdDeNitrox, nitroxDeOwd } from "@/lib/estudiantes/junto";
 import { createClient } from "@/lib/supabase/client";
@@ -118,6 +119,8 @@ export function TarjetaCurso({ db, f, onClick, abierta }) {
           {f.nota ? ` · ${f.nota}` : ""}
         </span>
         {/* V110: ya no sale "Itinerario sin confirmar" (se confirma al crear el curso). */}
+        {/* V124 ("8. ok"): ya se puede cerrar. */}
+        {f.conCierre && !f.cerradoEn && cierreCurso(db, f, c).listo && <span className="ce-av v ce-tcurso-listo">Todo listo · se puede cerrar</span>}
       </span>
       <span className="ce-tcurso-k">
         <b>{k}</b>
@@ -276,9 +279,9 @@ export function DetalleCurso({ db, p, yo, ops, ir, avisar, fechaId, avisarDeEntr
             opciones={[
               { t: "Copiar link de registro", d: "El link de este curso, para pegarlo donde quieras.", onClick: copiarLink },
               { t: "Código QR del link", d: "Para imprimir y ponerlo en la tienda.", onClick: () => setQrLink(true) },
-              p.cursos && { t: "Editar", d: "Fecha, cupo, instructor, nota y grupo de WhatsApp.", onClick: () => (form ? setForm(null) : abrirEditar()) },
+              p.cursos_editar && { t: "Editar", d: "Fecha, cupo, instructor, nota y grupo de WhatsApp.", onClick: () => (form ? setForm(null) : abrirEditar()) },
               { t: "Ver en el calendario", d: "Los cursos y los buceos de la semana.", onClick: () => ir("calendario") },
-              p.cursos && { t: "Borrar este curso", d: gente.length ? "Sus estudiantes ya no salen en el curso (quedan en la base)." : "No tiene estudiantes.", onClick: borrar, peligro: true },
+              p.cursos_borrar && { t: "Borrar este curso", d: gente.length ? "Sus estudiantes ya no salen en el curso (quedan en la base)." : "No tiene estudiantes.", onClick: borrar, peligro: true },
             ]}
           />
         </span>
@@ -286,12 +289,50 @@ export function DetalleCurso({ db, p, yo, ops, ir, avisar, fechaId, avisarDeEntr
 
       {/* V122 (maqueta V134, "vamos con el A"; V136): la línea de avisos. El
           presupuesto va primero; cada aviso lleva a su pestaña. */}
+      {/* V124 (maquetas V157/V158, "8. ok"): cerrar el curso cuando ya está todo
+          listo; cerrado, sale de "Cursos abiertos" y queda en Más › Historial de cursos. */}
+      {f.conCierre &&
+        (f.cerradoEn ? (
+          <div className="ce-cierre cerrado">
+            Curso cerrado el {fechaCursoCorta(new Date(new Date(f.cerradoEn).getTime() - 4 * 3600000).toISOString().slice(0, 10))}
+            {f.cerradoPor ? ` por ${f.cerradoPor}` : ""}.
+            {p.cerrar && (
+              <button type="button" className="btn secondary vj-mini" onClick={() => window.confirm("¿Reabrir este curso? Vuelve a salir en Cursos abiertos.") && ops.cerrarFecha(f, false, c?.nombre)}>
+                Reabrir
+              </button>
+            )}
+          </div>
+        ) : (
+          f.inicio <= hoyISO() &&
+          (() => {
+            const ci = cierreCurso(db, f, c);
+            return ci.listo ? (
+              <div className="ce-cierre listo">
+                <span>
+                  <b>Todo listo:</b> todos procesados, pago al instructor y presupuesto entregado.
+                </span>
+                {p.cerrar && (
+                  <button type="button" className="btn btn-primary vj-mini" onClick={() => window.confirm("¿Cerrar este curso? Sale de Cursos abiertos y queda en Más › Historial de cursos.") && ops.cerrarFecha(f, true, c?.nombre)}>
+                    Cerrar curso
+                  </button>
+                )}
+              </div>
+            ) : (
+              <div className="ce-cierre">Para cerrar el curso falta: {ci.falta.join(", ")}.</div>
+            );
+          })()
+        ))}
       <div className="ce-linea">
         {/* V123 (maqueta V144, "8. ok"): los cupos pasan a Info; cada aviso lleva ›
             y, menos el presupuesto, deja en la lista solo a esos estudiantes. */}
-        <button type="button" className={`ce-av ${presAv.c}`} onClick={() => setTab("presupuesto")}>
-          {presAv.t} ›
-        </button>
+        {/* V124 (nota 13-dic: "Al momento de que se entrega el presupuesto, puede
+            borrarse de arriba"): ya entregado (o recibido, si no lleva QR), solo
+            se ve dentro de la pestaña Presupuesto. */}
+        {presAv.c !== "v" && (
+          <button type="button" className={`ce-av ${presAv.c}`} onClick={() => setTab("presupuesto")}>
+            {presAv.t} ›
+          </button>
+        )}
         {p.montos && deben > 0 && (
           <button type="button" className={`ce-av r${filtro === "debe" ? " sel" : ""}`} aria-pressed={filtro === "debe"} onClick={() => verFiltro("debe")}>
             {deben} {deben === 1 ? "debe" : "deben"} pago ›
@@ -327,7 +368,7 @@ export function DetalleCurso({ db, p, yo, ops, ir, avisar, fechaId, avisarDeEntr
 
       {/* V100 (maqueta V102): el itinerario de este curso; V122: en su pestaña. */}
       {tab === "itinerario" && (
-        <TarjetaItinerario f={f} c={c} ops={ops} abiertaInicial nitrox={llevaTeoriaNitrox(db, c)} gente={gente.map((e) => ({ id: e.id, nombre: buzoDe(db, e).nombre, cel: buzoDe(db, e).cel }))} />
+        <TarjetaItinerario f={f} c={c} ops={ops} puede={p.itinerario} abiertaInicial nitrox={llevaTeoriaNitrox(db, c)} gente={gente.map((e) => ({ id: e.id, nombre: buzoDe(db, e).nombre, cel: buzoDe(db, e).cel }))} />
       )}
       {tab === "itinerario" && f.conItinerario !== false && !(itinerarioDe(f, c) || []).length && <div className="card hint-text">Este curso no tiene itinerario. Se arma en Catálogo de cursos › el curso › Editar.</div>}
 
@@ -346,13 +387,18 @@ export function DetalleCurso({ db, p, yo, ops, ir, avisar, fechaId, avisarDeEntr
         </div>
         {/* V98 (maqueta V99, "30. sí"): lo que se pidió queda guardado aquí, con su detalle. */}
         <PedidosGuardados f={f} extra={esOWD ? `Gorras: ${gorrasListas} de ${gente.length}` : ""} />
-        {!f.presupuestoPedidoEn && !pedir && (
-          <button className="btn btn-primary vj-btn" style={{ marginTop: 8 }} onClick={() => setPedir("nuevo")}>
-            Mandar correo de presupuesto
-          </button>
+        {/* V124 (nota 13-dic, "1. sí"): "Enviar" en vez de "Mandar", y a qué correos va. */}
+        {/* V124 (maqueta V156, "11. ok"): los botones, con el permiso "Presupuesto". */}
+        {p.presupuesto && !f.presupuestoPedidoEn && !pedir && (
+          <>
+            <button className="btn btn-primary vj-btn" style={{ marginTop: 8 }} onClick={() => setPedir("nuevo")}>
+              Enviar correo de presupuesto
+            </button>
+            <DestinosPresupuesto ir={ir} puedeCambiar={p.correos} />
+          </>
         )}
-        {pedir && <PedirPresupuesto f={f} c={c} inscritos={gente.filter((e) => e.estado !== "espera").length} otro={pedir === "otro"} ops={ops} alCerrar={() => setPedir(false)} />}
-        {f.presupuestoPedidoEn && !f.presupuestoRealizadoEn && (
+        {pedir && <PedirPresupuesto f={f} c={c} inscritos={gente.filter((e) => e.estado !== "espera").length} otro={pedir === "otro"} ops={ops} alCerrar={() => setPedir(false)} ir={ir} puedeCambiar={p.correos} />}
+        {p.presupuesto && f.presupuestoPedidoEn && !f.presupuestoRealizadoEn && (
           <button className="btn btn-primary vj-btn" style={{ marginTop: 8 }} onClick={async () => { if ((await ops.marcarPresupuesto(f, c?.nombre)) !== false) setMarcadoAqui(Date.now()); }}>
             {/* V110 (pedido explícito): "realizado" pasa a "recibido". */}
             Marcar como recibido
@@ -365,13 +411,15 @@ export function DetalleCurso({ db, p, yo, ops, ir, avisar, fechaId, avisarDeEntr
               Entregado al instructor el {fechaCursoCorta(String(f.presupuestoEntregadoEn).slice(0, 10))}
             </div>
           ) : (
-            <button className="btn btn-primary vj-btn" style={{ marginTop: 8 }} onClick={() => setQr(true)}>
-              Entregar al instructor (QR)
-            </button>
+            p.presupuesto && (
+              <button className="btn btn-primary vj-btn" style={{ marginTop: 8 }} onClick={() => setQr(true)}>
+                Entregar al instructor (QR)
+              </button>
+            )
           )
         )}
         {/* V113: "Deshacer" chiquito por si se marcó sin querer (2 minutos). */}
-        {puedeDeshacer && (
+        {p.presupuesto && puedeDeshacer && (
           <div style={{ marginTop: 8 }}>
             <button type="button" className="ce-ph-link ce-deshacer" onClick={() => ops.desmarcarPresupuesto(f, c?.nombre)}>
               Deshacer
@@ -415,10 +463,10 @@ export function DetalleCurso({ db, p, yo, ops, ir, avisar, fechaId, avisarDeEntr
             </div>
           ) : (
             <div className="card hint-text" style={{ margin: 0 }}>
-              Todavía no tiene estudiantes. Mándales el link de registro o avísales a los interesados.
+              Todavía no tiene estudiantes. Envíales el link de registro o avísales a los interesados.
             </div>
           )}
-          {p.estudiantes && <TablaPasos db={db} c={c} gente={gente} ops={ops} />}
+          {(p.clases || p.entregas) && <TablaPasos db={db} c={c} gente={gente} ops={ops} p={p} />}
         </>
       )}
 
@@ -430,7 +478,7 @@ export function DetalleCurso({ db, p, yo, ops, ir, avisar, fechaId, avisarDeEntr
               {espera.map((e) => (
                 <div key={e.id} className="pg-fila-espera">
                   <FilaDeCurso db={db} est={e} ir={ir} espera p={p} />
-                  {p.estudiantes && hayCupo && (
+                  {p.cambiar && hayCupo && (
                     <button className="btn secondary vj-mini" onClick={() => pasar(e)}>
                       Pasarlo a este curso
                     </button>
@@ -475,7 +523,67 @@ export function DetalleCurso({ db, p, yo, ops, ir, avisar, fechaId, avisarDeEntr
           )}
         </div>
       )}
+      {/* V124 (maqueta V156, "4": "una bitácora de cada curso solamente a mí"). */}
+      {tab === "datos" && yo?.esTitular && <BitacoraCurso db={db} f={f} c={c} />}
     </>
+  );
+}
+
+// V124 (maqueta V156, "4": "para poder ver cada movimiento que se haga dentro del
+// curso. Ya sea pedir el presupuesto, cuando se recibió, cuando se pidió. Ver
+// también qué estudiante se actualiza y cuándo. Todo quiero."): solo el Titular.
+// Lo de sus estudiantes (por el estudiante) y lo del curso (fecha_id,
+// migration_117; desde la V124). La entrega del presupuesto con el QR no pasa por
+// la bitácora: sale de la fecha guardada en el curso.
+function BitacoraCurso({ db, f, c }) {
+  const [filas, setFilas] = useState(null);
+  const ids = db.estudiantes.filter((e) => e.fechaId === f.id).map((e) => e.id);
+  const clave = ids.join(",");
+  useEffect(() => {
+    let vivo = true;
+    const s = createClient();
+    Promise.all([
+      ids.length ? s.from("est_bitacora").select("*").in("estudiante_id", ids).order("creado_en", { ascending: false }).limit(400) : Promise.resolve({ data: [] }),
+      s.from("est_bitacora").select("*").eq("fecha_id", f.id).order("creado_en", { ascending: false }).limit(200),
+    ]).then(([a, b]) => {
+      if (!vivo) return;
+      const todas = [...(a.data || []), ...(b.error ? [] : b.data || [])].map(filaABitacora);
+      const unicas = [...new Map(todas.map((x) => [x.id, x])).values()];
+      if (f.presupuestoEntregadoEn) unicas.push({ id: "entrega", quien: f.presupuestoEntregadoInfo?.nombre || "El instructor", texto: "Recibió el presupuesto (con el QR)", cuando: f.presupuestoEntregadoEn });
+      setFilas(unicas.sort((x, y) => String(y.cuando).localeCompare(String(x.cuando))));
+    });
+    return () => {
+      vivo = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [f.id, clave, f.presupuestoEntregadoEn]);
+  const nombreDe = (id) => db.buzos.find((b) => b.id === db.estudiantes.find((e) => e.id === id)?.buzoId)?.nombre || "";
+  const cuando = (iso) => new Date(iso).toLocaleString("es-DO", { timeZone: "America/Santo_Domingo", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
+  return (
+    <div className="card ce-bit-curso">
+      <b>Bitácora del curso</b> <span className="hint-text">(solo tú)</span>
+      {filas === null ? (
+        <div className="hint-text">Cargando…</div>
+      ) : !filas.length ? (
+        <div className="hint-text">Todavía no hay nada anotado de este curso.</div>
+      ) : (
+        filas.map((x) => (
+          <div key={x.id} className="ce-bit-fila">
+            <span className="ce-bit-cuando">{cuando(x.cuando)}</span>
+            <span>
+              <b>{x.quien || "—"}</b>
+              {x.estudianteId ? ` · ${nombreDe(x.estudianteId)}` : ""} · {x.texto}
+              {(x.antes || x.despues) && (
+                <small>
+                  {x.antes ? `${x.antes} → ` : ""}
+                  {x.despues || ""}
+                </small>
+              )}
+            </span>
+          </div>
+        ))
+      )}
+    </div>
   );
 }
 
@@ -551,9 +659,8 @@ function FilaDeCurso({ db, est, ir, espera, p, nitrox = false }) {
   );
 }
 
-export function Inicio({ db, p, ir, avisar }) {
+export function Inicio({ db, p, ops, ir, avisar }) {
   const n = (k) => db.estudiantes.filter((e) => FILTROS.find((f) => f.k === k).f(e, db)).length;
-  const porCobrar = db.estudiantes.filter((e) => e.estado !== "cancelado").reduce((a, e) => a + (debe(e) || 0), 0);
   const hoy = hoyISO();
   const haceUnaSemana = new Date(Date.now() - 7 * 86400000).toISOString().slice(0, 10);
   const proximos = (db.fechas || [])
@@ -620,30 +727,10 @@ export function Inicio({ db, p, ir, avisar }) {
           ))}
         </>
       )}
+      {/* V124 (maquetas V156–V158, "13. B"): el Seguimiento es una ventana con
+          pestañas y el botón de cada cosa ahí mismo; sin "Pendiente por cobrar". */}
       <div className="section-title">Seguimiento</div>
-      <div className="ce-cuadros">
-        {cuadros.map((c) => {
-          const v = n(c.k);
-          return (
-            <button key={c.k} className={`ce-cuadro${c.rojo && v > 0 ? " rojo" : ""}`} onClick={() => ir(`cursos:${c.k}`)}>
-              <b>{v}</b>
-              <span>{c.t}</span>
-            </button>
-          );
-        })}
-        {p.interesados && (
-          <button className={`ce-cuadro${intHoy.length ? " rojo" : ""}`} onClick={() => ir("interesados")}>
-            <b>{intNuevos}</b>
-            <span>Interesados nuevos{intHoy.length ? ` · ${intHoy.length} para escribirles hoy` : ""}</span>
-          </button>
-        )}
-        {p.montos && (
-          <button className="ce-cuadro" onClick={() => ir("cursos:debe")}>
-            <b>{rd(porCobrar)}</b>
-            <span>Pendiente por cobrar</span>
-          </button>
-        )}
-      </div>
+      <Seguimiento db={db} p={p} ops={ops} ir={ir} avisar={avisar} />
       {atencion.length > 0 && (
         <>
           <div className="section-title">Necesitan atención</div>
@@ -662,7 +749,7 @@ export function Inicio({ db, p, ir, avisar }) {
         <div className="card" style={{ marginTop: 14 }}>
           <b>Todavía no hay estudiantes.</b>
           <div className="hint-text" style={{ marginTop: 4 }}>
-            Mándale el link de registro (está en Cursos), o regístralo tú desde Estudiantes.
+            Envíale el link de registro (está en Cursos), o regístralo tú desde Estudiantes.
           </div>
         </div>
       )}
@@ -683,7 +770,7 @@ export function Lista({ db, p, yo, ops, ir, avisar }) {
   const [inscribiendo, setInscribiendo] = useState(null); // V80: id del interesado que se va a inscribir
   const alCrear = (f, c) => {
     const ints = interesadosDeCurso(db, c.nombre);
-    if (p.interesados && ints.length) setCreado({ fechaId: f.id, curso: c.nombre, inicio: f.inicio, n: ints.length, conCorreo: ints.filter((x) => x.correo).length });
+    if (p.int_link && ints.length) setCreado({ fechaId: f.id, curso: c.nombre, inicio: f.inicio, n: ints.length, conCorreo: ints.filter((x) => x.correo).length });
   };
   // V57 -- "123": solo los cursos abiertos (cada fecha es un curso), con
   // cuántos estudiantes tiene; "+ Crear curso"; la lista de espera por curso.
@@ -694,7 +781,9 @@ export function Lista({ db, p, yo, ops, ir, avisar }) {
   const haceUnaSemana = new Date(Date.now() - 7 * 86400000).toISOString().slice(0, 10);
   const deFecha = (f) => db.estudiantes.filter((e) => e.fechaId === f.id && e.estado !== "cancelado");
   const abiertos = (db.fechas || [])
-    .filter((f) => f.activo && (f.inicio >= haceUnaSemana || deFecha(f).some((e) => e.estado === "curso")))
+    // V124 ("8. ok"): los cerrados se van al Historial; y se quedan mientras alguien
+    // esté en curso o por procesar.
+    .filter((f) => f.activo && !f.cerradoEn && (f.inicio >= haceUnaSemana || deFecha(f).some((e) => ["curso", "almacen"].includes(e.estado))))
     .sort((a, b) => a.inicio.localeCompare(b.inicio));
   // V101 (maqueta V105): el Nitrox que va con un Open Water no sale aquí (ya tiene semana).
   const sinFecha = db.estudiantes.filter((e) => e.estado === "curso" && !e.fechaId && !owdJuntoDe(db, e));
@@ -729,7 +818,7 @@ export function Lista({ db, p, yo, ops, ir, avisar }) {
           Cursos abiertos
         </h1>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-          {p.cursos && !db.sinFechas && (
+          {p.cursos_editar && !db.sinFechas && (
             <button className="btn btn-primary vj-btn" onClick={() => setForm({ cursoId: "", inicio: "", cupo: "", instructor: "", nota: "" })}>
               <IconPlus size={16} /> Crear curso
             </button>
@@ -775,7 +864,7 @@ export function Lista({ db, p, yo, ops, ir, avisar }) {
                   <FilaEstudiante key={e.id} db={db} est={e} ir={ir} p={p} />
                 ))}
                 {!gente.length && <div className="hint-text">Todavía no tiene estudiantes.</div>}
-                {p.cursos &&
+                {p.cursos_editar &&
                   (form?.id === f.id ? (
                     <FormCurso db={db} form={form} setForm={setForm} yo={yo} ops={ops} avisar={avisar} />
                   ) : (
@@ -838,7 +927,7 @@ export function Lista({ db, p, yo, ops, ir, avisar }) {
                       <div className="ce-est ce-int-fila-curso" role="button" tabIndex={0} onClick={() => ir(`interesados:${x.id}`)}>
                         <div className="ce-est-t">
                           <b>{x.nombre}</b>
-                          {p.estudiantes ? (
+                          {p.int_inscribir && p.registrar ? (
                             <button className="btn vj-btn ce-int-insc ce-int-insc-mini" onClick={(e) => (e.stopPropagation(), setInscribiendo(inscribiendo === x.id ? null : x.id))}>
                               Inscribir
                             </button>
@@ -851,7 +940,7 @@ export function Lista({ db, p, yo, ops, ir, avisar }) {
                       {inscribiendo === x.id && <ElegirCurso db={db} x={x} modo="inscribir" ir={ir} cerrar={() => setInscribiendo(null)} alInscribir={(f) => ir(`nuevo:${x.id}:${f.id}`)} alMandar={async () => {}} avisar={avisar} />}
                     </div>
                   ))}
-                {p.cursos && g.c && !db.sinFechas && (
+                {p.cursos_editar && g.c && !db.sinFechas && (
                   <button className="btn secondary vj-mini" style={{ marginTop: 8 }} onClick={() => setForm({ cursoId: g.c.id, inicio: "", cupo: "", instructor: "", nota: "" })}>
                     <IconPlus size={14} /> Crear un curso de {g.nombre}
                   </button>
@@ -1126,7 +1215,7 @@ export function Directorio({ db, p, ir }) {
         <h1 className="page-title" style={{ margin: 0 }}>
           Estudiantes
         </h1>
-        {p.estudiantes && (
+        {p.registrar && (
           <button className="btn btn-primary vj-btn" onClick={() => ir("nuevo")}>
             <IconPlus size={16} /> Nuevo estudiante
           </button>
@@ -1167,16 +1256,20 @@ export function Directorio({ db, p, ir }) {
   );
 }
 
-export function Mas({ yo, p, ir }) {
+export function Mas({ db, yo, p, ir }) {
   // V55: como el Más de los otros apps ("El menú de más se ve extraño,
   // corregir"), y con la Base de datos de los cursos ("ponme en 'más' un
   // botón de base de datos").
+  const nProc = (db?.estudiantes || []).filter((e) => e.estado === "almacen").length;
   const opciones = [
+    // V124 (maquetas V156–V158, "6. ok"): los "Listo para procesar", solo para procesarlos.
+    ...(p.almacen ? [{ r: "procesar", t: `Procesar estudiantes${nProc ? ` (${nProc})` : ""}`, sub: "Su nombre, fecha de nacimiento y correo para SNSI; el No. y Procesado.", I: IconCheck }] : []),
+    // V124 ("8. ok"): los cursos cerrados.
+    // V124 (maqueta V156, "11. ok"): Historial, Correos y App Gus Dive con su permiso.
+    ...(p.historial ? [{ r: "historial", t: "Historial de cursos", sub: "Los cursos cerrados.", I: IconHistory }] : []),
     // V76 (pedido explícito, con foto: "Cambiar base de datos por 'catalogo
     // de cursos'").
     { r: "basedatos", t: "Catálogo de cursos", sub: "Los cursos que damos y los instructores.", I: IconCatalog },
-    // V85 (maqueta V85, "1, a"): darle el app de los clientes a la gente.
-    { r: "appgus", t: "App Gus Dive (para los clientes)", sub: "El link, el código QR y mandarlo por WhatsApp.", I: IconLink },
     // V67 ("4"): Estadísticas; y la Bitácora con su permiso ("3").
     ...(p.estadisticas ? [{ r: "estadisticas", t: "Estadísticas", sub: "Estudiantes, cursos, cobros, interesados y certificaciones.", I: IconChart }] : []),
     ...(p.bitacora ? [{ r: "bitacora", t: "Bitácora", sub: "Todo lo que se ha hecho, con quién y cuándo.", I: IconHistory }] : []),
@@ -1184,10 +1277,12 @@ export function Mas({ yo, p, ir }) {
     // V110 (pedido explícito: "cada app debe tener su sección de correos
     // automáticos por separado"): ya no lleva a la de App Interno; es una
     // pantalla de este app, solo con sus correos.
-    ...(yo?.esTitular ? [{ r: "correos", t: "Correos automáticos", sub: "Quién recibe la solicitud de presupuesto de cada curso.", I: IconMail }] : []),
-    // V85 (nota del 15-nov: "solo yo tendré acceso a esto"): solo el Titular.
-    // V97 ("QUIEN USA EL APP PONMELO DE ULTIMO"): al final de la lista.
-    ...(yo?.esTitular ? [{ r: "usoapp", t: "Quién usa el app Gus Dive", sub: "Los buzos que han entrado al app, y cuándo fue la última vez.", I: IconUsers }] : []),
+    ...(p.correos ? [{ r: "correos", t: "Correos automáticos", sub: "Quién recibe la solicitud de presupuesto de cada curso.", I: IconMail }] : []),
+    // V85 (maqueta V85, "1, a"): darle el app de los clientes a la gente.
+    // V124 (nota 13-dic: "Pon 'quién usa el app gus dive' dentro de 'app gus
+    // dive' y ponlo de último en el listado de 'más'"): de último, y "Quién usa"
+    // (solo el Titular) pasa a estar dentro.
+    ...(p.appgus ? [{ r: "appgus", t: "App Gus Dive (para los clientes)", sub: yo?.esTitular ? "El link, el código QR y quién lo usa." : "El link, el código QR y enviarlo por WhatsApp.", I: IconLink }] : []),
     // V76 (pedido explícito, con foto: "Quitame administracion de mas y
     // ponmelo en settings asi como lo tenemos en los otros apps") -- ya
     // estaba en Settings (el engranaje); aquí era un duplicado. Como en
@@ -1324,7 +1419,7 @@ export function AppGusDive({ ir, avisar, yo }) {
             Copiar link
           </button>
           <a className="btn vj-btn ce-wa" href={`https://wa.me/?text=${encodeURIComponent(`${MSG_APP_GUS} ${url}`)}`} target="_blank" rel="noopener noreferrer">
-            <IconoWA on /> Mandar por WhatsApp
+            <IconoWA on /> Enviar por WhatsApp
           </a>
           <button className="btn secondary vj-btn" onClick={() => setImprimir(true)}>
             Imprimir el QR
@@ -1333,6 +1428,20 @@ export function AppGusDive({ ir, avisar, yo }) {
       </div>
       )}
       {imprimir && activa && <VentanaQr url={url} titulo="Descarga el app de Gus Dive" onCerrar={() => setImprimir(false)} />}
+      {/* V124 (nota 13-dic): "Quién usa el app Gus Dive" ahora está aquí (solo el Titular). */}
+      {yo?.esTitular && (
+        <button type="button" className="card hub-link-card vj-mas-card ce-mas-card" style={{ marginTop: 14 }} onClick={() => ir("usoapp")}>
+          <div className="hub-link-card-inner">
+            <div className="hub-link-icon">
+              <IconUsers size={20} />
+            </div>
+            <div>
+              <div className="hub-link-title">Quién usa el app Gus Dive</div>
+              <div className="hub-link-desc">Los buzos que han entrado al app, y cuándo fue la última vez.</div>
+            </div>
+          </div>
+        </button>
+      )}
     </>
   );
 }
@@ -1351,6 +1460,7 @@ const cuandoUso = (iso) => {
   return dia === hoy ? `hoy ${hora}` : `${fechaCursoCorta(dia)} ${hora}`;
 };
 // V110: Más › Correos automáticos de Control Estudiantes (solo el Titular).
+// V124: con el permiso "Correos automáticos" (el Titular y los administradores siempre).
 // Hoy el único correo de este app con destinatarios es el del presupuesto
 // (app_config.presupuesto_correos, el mismo que antes estaba en App Interno).
 export function CorreosEstudiantes({ ir }) {
@@ -1379,6 +1489,7 @@ export function CorreosEstudiantes({ ir }) {
           <CorreosAlmacen
             correosIniciales={correos}
             campo="presupuesto_correos"
+            rpc="est_guardar_correos_presupuesto"
             nota="Cada vez que se manda la solicitud de presupuesto de un curso, a estos correos les llega (con el total, el detalle, los inscritos y las gorras de OWD). Se pueden poner varios."
           />
         </SeccionColapsable>
@@ -1404,8 +1515,8 @@ export function UsoAppGus({ ir }) {
   const lista = (datos?.personas || []).filter((x) => !t || `${x.nombre} ${x.cel}`.toLowerCase().includes(t));
   return (
     <>
-      <a className="back-link" onClick={() => ir("mas")} style={{ cursor: "pointer" }}>
-        ← Más
+      <a className="back-link" onClick={() => ir("appgus")} style={{ cursor: "pointer" }}>
+        ← App Gus Dive
       </a>
       <h1 className="page-title">Quién usa el app Gus Dive</h1>
       <div className="hint-text" style={{ marginBottom: 12 }}>
@@ -1487,6 +1598,44 @@ export function Bitacora({ db, ir }) {
         ))}
         {!filas.length && <div className="hint-text" style={{ padding: "10px 0" }}>Nada todavía.</div>}
       </div>
+    </>
+  );
+}
+
+// V124 (maquetas V157/V158, "8. ok": "esos cursos cerrados que figuren en un
+// 'historial de cursos' en más"): los cursos cerrados, del más nuevo al más
+// viejo, por año, con buscador. Al tocar uno se abre su página (ahí se reabre).
+export function HistorialCursos({ db, ir }) {
+  const [q, setQ] = useState("");
+  const t = q.trim().toLowerCase();
+  const sinSql = (db.fechas || []).length > 0 && !(db.fechas || []).some((f) => f.conCierre);
+  const lista = (db.fechas || [])
+    .filter((f) => f.cerradoEn)
+    .map((f) => ({ f, c: db.cursos.find((x) => x.id === f.cursoId) }))
+    .filter(({ f, c }) => !t || `${c?.nombre || ""} ${f.instructor || ""} ${f.inicio}`.toLowerCase().includes(t))
+    .sort((a, b) => b.f.inicio.localeCompare(a.f.inicio));
+  const anos = [...new Set(lista.map(({ f }) => f.inicio.slice(0, 4)))];
+  return (
+    <>
+      <a className="back-link" onClick={() => ir("mas")} style={{ cursor: "pointer" }}>
+        ← Más
+      </a>
+      <h1 className="page-title">Historial de cursos</h1>
+      {sinSql && <div className="card aviso-box">Falta correr en Supabase el SQL de la V124 (todo_v124_una_sola_vez.sql).</div>}
+      <input className="ce-input" placeholder="Buscar por curso o instructor…" value={q} onChange={(e) => setQ(e.target.value)} style={{ marginBottom: 10 }} />
+      {!lista.length && <div className="card hint-text">{t ? "No hay cursos cerrados con eso." : "Todavía no hay cursos cerrados. Se cierran desde la página de cada curso cuando ya está todo listo."}</div>}
+      {anos.map((a) => (
+        <div key={a}>
+          <h3 className="ce-hist-ano">{a}</h3>
+          {lista
+            .filter(({ f }) => f.inicio.startsWith(a))
+            .map(({ f }) => (
+              <div key={f.id} className="ce-abierto">
+                <TarjetaCurso db={db} f={f} onClick={() => ir(`curso:${f.id}`)} />
+              </div>
+            ))}
+        </div>
+      ))}
     </>
   );
 }

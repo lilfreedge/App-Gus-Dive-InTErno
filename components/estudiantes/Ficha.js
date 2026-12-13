@@ -3,6 +3,7 @@
 import { Fragment, useState, useEffect } from "react";
 import { Atras } from "@/components/viajes/Piezas";
 import { IconoWA, CampoCel } from "@/components/viajes/Piezas";
+import { DatosSnsi, FormProcesar } from "./Procesar";
 import { IconCheck, IconEdit, IconCamera, IconEye } from "@/components/icons";
 import {
   PASOS,
@@ -350,7 +351,7 @@ function LugarNacimiento({ b, p, ops, yo, auto }) {
     setLeyendo(false);
   }
   useEffect(() => {
-    if (auto && p.estudiantes && b.docFoto && !b.lugar && !deEsta && !iaSinLlave) leer();
+    if (auto && p.editar && b.docFoto && !b.lugar && !deEsta && !iaSinLlave) leer();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [b.id, b.docFoto]);
   function confirmar(valor) {
@@ -387,7 +388,7 @@ function LugarNacimiento({ b, p, ops, yo, auto }) {
         {b.lugar}
         <span className="ce-lugar-nota">
           {lec?.confirmadoPor ? `${lec.corregido ? "Escrito" : "Confirmado"} por ${lec.confirmadoPor}` : "Confirmado"}
-          {p.estudiantes && (
+          {p.editar && (
             <>
               {" · "}
               <a className="vj-link" onClick={() => setTexto(b.lugar)}>
@@ -405,7 +406,7 @@ function LugarNacimiento({ b, p, ops, yo, auto }) {
       <div className="ce-lugar-caja leido">
         <b>Leído de la cédula: {deEsta.texto}</b>
         <div className="ce-lugar-bts">
-          {p.estudiantes && (
+          {p.editar && (
             <>
               <button type="button" className="btn vj-mini ce-lugar-ok" onClick={() => confirmar(deEsta.texto)}>
                 Confirmar
@@ -423,14 +424,14 @@ function LugarNacimiento({ b, p, ops, yo, auto }) {
     cuerpo = (
       <div className="ce-lugar-caja">
         <span className="ce-lugar-nota">{error || (deEsta?.motivo ? MOTIVO_LUGAR[deEsta.motivo] || MOTIVO_LUGAR.no_se_lee : b.docFoto ? "Sin confirmar." : "Sin cédula subida.")}</span>
-        {(p.estudiantes || verCedula) && (
+        {(p.editar || verCedula) && (
           <div className="ce-lugar-bts">
-            {p.estudiantes && (
+            {p.editar && (
               <button type="button" className="btn secondary vj-mini" onClick={() => setTexto("")}>
                 Escribirlo
               </button>
             )}
-            {p.estudiantes && b.docFoto && !deEsta && !iaSinLlave && (
+            {p.editar && b.docFoto && !deEsta && !iaSinLlave && (
               <button type="button" className="btn secondary vj-mini" onClick={leer}>
                 Leer de la cédula
               </button>
@@ -447,6 +448,9 @@ function LugarNacimiento({ b, p, ops, yo, auto }) {
     </div>
   );
 }
+
+// V124 (sub permisos): los pasos que son "Entregas"; los demás son clases.
+const ENTREGAS = ["record", "identificacion", "foto", "equipos", "gorra"];
 
 export function Ficha({ db, p, yo, ops, ir, avisar, id }) {
   const est = db.estudiantes.find((x) => x.id === id);
@@ -476,7 +480,8 @@ export function Ficha({ db, p, yo, ops, ir, avisar, id }) {
   const sello = ops.sello();
   const falta = faltaDe(est, c);
   // V55: la lista de espera cuenta como el paso 1 (todavía no empieza).
-  const idx = est.estado === "cancelado" ? -1 : ETAPAS.findIndex((e) => e.k === (est.estado === "avisado" ? "entregada" : est.estado === "espera" ? "curso" : est.estado));
+  // V124: "certificacion" (el paso viejo "Llegó la certificación") cuenta como terminado.
+  const idx = est.estado === "cancelado" ? -1 : ETAPAS.findIndex((e) => e.k === (["avisado", "certificacion"].includes(est.estado) ? "entregada" : est.estado === "espera" ? "curso" : est.estado));
   const fecha = est.fechaId ? (db.fechas || []).find((f) => f.id === est.fechaId) : null;
   // V101 (maqueta V105, "75. sí", "76. B"): el Nitrox que va con el Open Water
   // (misma semana; la teoría la cuadra con el instructor), y al revés.
@@ -508,7 +513,8 @@ export function Ficha({ db, p, yo, ops, ir, avisar, id }) {
     setTambien(v === "listo" && otrosParaPaso(db, est, k).length ? k : null);
   }
   // V95: "Deshacer" sale solo en la última marca del camino, para no dañar el orden.
-  const CADENA = ["mandado", "recibido", "drive", "procesado", "cert", "avisado", "entregada"];
+  // V124: el aviso por WhatsApp es opcional y no cuenta en la cadena.
+  const CADENA = ["mandado", "recibido", "drive", "procesado"];
   const ultimaMarca = [...CADENA].reverse().find((k) => etapas[k]);
   const sinEtapa = (k) => {
     const o = { ...etapas };
@@ -516,17 +522,14 @@ export function Ficha({ db, p, yo, ops, ir, avisar, id }) {
     return o;
   };
   const DESHACER = {
-    mandado: p.estudiantes && est.estado === "almacen" && (() => cambiar({ estado: "curso", etapas: sinEtapa("mandado") }, 'Deshizo "Mandado a procesar"', "Pendiente procesar", "En curso")),
+    mandado: p.listo && est.estado === "almacen" && (() => cambiar({ estado: "curso", etapas: sinEtapa("mandado") }, 'Deshizo "Listo para procesar"', "Pendiente procesar", "En curso")),
     recibido: p.almacen && est.estado === "almacen" && (() => cambiar({ etapas: sinEtapa("recibido") }, 'Deshizo "Recibido para procesar"', cuando(etapas.recibido), "Pendiente")),
     drive: p.almacen && est.estado === "almacen" && (() => cambiar({ etapas: sinEtapa("drive") }, 'Deshizo "Subido al Drive"', cuando(etapas.drive), "Pendiente")),
+    // V124: "Procesado" lo deja terminado; deshacerlo lo devuelve a "Listo para procesar".
     procesado:
       p.almacen &&
-      est.estado === "almacen" &&
-      (() => {
-        // El No. de certificación se queda escrito para volver a marcarlo.
-        setCert(est.numeroCert || "");
-        return cambiar({ etapas: sinEtapa("procesado") }, 'Deshizo "Procesado"', est.numeroCert ? `No. ${est.numeroCert}` : cuando(etapas.procesado), "Pendiente");
-      }),
+      ["almacen", "entregada", "certificacion"].includes(est.estado) &&
+      (() => cambiar({ estado: "almacen", etapas: sinEtapa("procesado") }, 'Deshizo "Procesado"', est.numeroCert ? `No. ${est.numeroCert}` : cuando(etapas.procesado), "Pendiente procesar")),
     cert: p.almacen && est.estado === "certificacion" && (() => cambiar({ estado: "almacen", etapas: sinEtapa("cert") }, 'Deshizo "Llegó la certificación"', "Certificación", "Pendiente procesar")),
     avisado: p.entregar && ["entregada", "avisado"].includes(est.estado) && (() => cambiar({ estado: "certificacion", etapas: sinEtapa("avisado") }, 'Deshizo "Le avisaron"', "Avisado", "Certificación")),
   };
@@ -563,7 +566,7 @@ export function Ficha({ db, p, yo, ops, ir, avisar, id }) {
       const msj = `Hola ${String(b.nombre || "").trim().split(/\s+/)[0]}, aquí tienes el manual del curso ${est.curso || c?.nombre || ""} para que vayas estudiando: ${r.url}`;
       window.open(linkWhatsApp(b.cel, msj), "_blank", "noopener");
     }
-    cambiar({ etapas: { ...etapas, manual: { ...sello, via: r.via } } }, "Mandó el manual del curso", null, r.via === "correo" ? "Por correo" : "Por WhatsApp");
+    cambiar({ etapas: { ...etapas, manual: { ...sello, via: r.via } } }, "Envió el manual del curso", null, r.via === "correo" ? "Por correo" : "Por WhatsApp");
     avisar(r.via === "correo" ? "Manual enviado por correo" : "Se abrió WhatsApp con el link del manual");
   }
   async function subir(e, tipo) {
@@ -583,10 +586,10 @@ export function Ficha({ db, p, yo, ops, ir, avisar, id }) {
     // V121: la copia en el Drive, sola (un momento después, cuando ya está guardado).
     setTimeout(() => ops.copiaDrive(est).then(() => setDriveVer((n) => n + 1)), 1500);
   }
+  // V124: avisarle es opcional; solo queda anotado quién avisó y cuándo.
   function avisarWA() {
     window.open(linkWhatsApp(b.cel, mensajeCertificacion(est, b)), "_blank", "noopener");
-    // V55: avisarle lo deja terminado; no hay tarjeta que buscar ("87").
-    if (est.estado === "certificacion") cambiar({ estado: "entregada", etapas: { ...etapas, avisado: sello } }, "Le avisó por WhatsApp que su certificación está lista", "Certificación lista", "Avisado");
+    cambiar({ ...(est.estado === "certificacion" ? { estado: "entregada" } : {}), etapas: { ...etapas, avisado: sello } }, "Le avisó por WhatsApp", null, "Avisado");
   }
 
   return (
@@ -612,7 +615,7 @@ export function Ficha({ db, p, yo, ops, ir, avisar, id }) {
             <b>{est.curso}</b>
             {fecha ? ` · ${fechaCursoCorta(fecha.inicio)}` : owdJunto ? "" : est.fechaInicio ? ` · ${fechaCorta(est.fechaInicio)}` : ""}
           </span>
-          {p.estudiantes && (["curso", "espera"].includes(est.estado) || yo.esTitular) && (
+          {p.cambiar && (["curso", "espera"].includes(est.estado) || yo.esTitular) && (
             <button type="button" className="btn secondary vj-mini" onClick={() => setEditCurso(true)}>
               Cambiar
             </button>
@@ -650,7 +653,7 @@ export function Ficha({ db, p, yo, ops, ir, avisar, id }) {
       {est.estado === "cancelado" ? (
         <div className="aviso-box" style={{ marginTop: 10 }}>
           Dado de baja de este curso.{" "}
-          {p.estudiantes && (
+          {p.cambiar && (
             <button className="btn secondary vj-mini" onClick={() => cambiar({ estado: "curso" }, "Reabrió el curso", "Dado de baja", "En curso")}>
               Reabrir
             </button>
@@ -676,7 +679,7 @@ export function Ficha({ db, p, yo, ops, ir, avisar, id }) {
             )}
             {/* V61 ("199", opción A de la maqueta V60): cada curso con cupo
                 como una fila, con "Pasarlo aquí". */}
-            {p.estudiantes && fechasLibres.length > 0 && (
+            {p.cambiar && fechasLibres.length > 0 && (
               <>
                 <div className="ce-quiere-sub">Pasarlo a un curso:</div>
                 {fechasLibres.map((f) => {
@@ -707,7 +710,7 @@ export function Ficha({ db, p, yo, ops, ir, avisar, id }) {
               </>
             )}
             <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginTop: 12 }}>
-              {p.cursos && !fechasLibres.length && (
+              {p.cursos_editar && !fechasLibres.length && (
                 <button className="btn secondary vj-mini" onClick={() => ir("cursos")}>
                   Crear un curso
                 </button>
@@ -737,7 +740,7 @@ export function Ficha({ db, p, yo, ops, ir, avisar, id }) {
       )}
 
       {/* V121 (maqueta V126, "3. ok"): lo que aceptó y marcó en el link al registrarse. */}
-      <DeclaracionSalud est={est} etapas={etapas} puede={p.estudiantes} marcar={() => cambiar({ etapas: { ...etapas, certMedico: sello } }, "Recibió el certificado médico", "Pendiente", "Recibido")} />
+      <DeclaracionSalud est={est} etapas={etapas} puede={p.editar} marcar={() => cambiar({ etapas: { ...etapas, certMedico: sello } }, "Recibió el certificado médico", "Pendiente", "Recibido")} />
       {!enEspera && est.estado !== "cancelado" && <RecordEntrenamiento db={db} est={est} b={b} c={c} fecha={fecha} />}
 
       {/* V57 ("122. ok"): en lista de espera no salen los pasos del curso; la ficha es como un perfil. */}
@@ -766,7 +769,7 @@ export function Ficha({ db, p, yo, ops, ir, avisar, id }) {
               </span>
               <span className="ce-seg">
                 {ESTADOS_PASO.map((o) => (
-                  <button key={o.v} type="button" disabled={!p.estudiantes || est.estado !== "curso"} className={v === o.v ? o.v : ""} onClick={() => marcarPaso(x.k, o.v)}>
+                  <button key={o.v} type="button" disabled={!(ENTREGAS.includes(x.k) ? p.entregas : p.clases) || est.estado !== "curso"} className={v === o.v ? o.v : ""} onClick={() => marcarPaso(x.k, o.v)}>
                     {o.t}
                   </button>
                 ))}
@@ -796,7 +799,7 @@ export function Ficha({ db, p, yo, ops, ir, avisar, id }) {
         {c?.llevaExamen !== false && (
           <div className="ce-ck">
             Examen
-            <select value={est.examen} disabled={!p.estudiantes || est.estado !== "curso"} onChange={(e) => cambiar({ examen: e.target.value, etapas: { ...etapas, pasosEn: (({ examen: _x, ...r }) => (e.target.value === "aprobado" ? { ...r, examen: hoyISO() } : r))(etapas.pasosEn || {}) } }, "Examen", nombreExamen(est.examen), nombreExamen(e.target.value))}>
+            <select value={est.examen} disabled={!p.clases || est.estado !== "curso"} onChange={(e) => cambiar({ examen: e.target.value, etapas: { ...etapas, pasosEn: (({ examen: _x, ...r }) => (e.target.value === "aprobado" ? { ...r, examen: hoyISO() } : r))(etapas.pasosEn || {}) } }, "Examen", nombreExamen(est.examen), nombreExamen(e.target.value))}>
               {EXAMEN.map((o) => (
                 <option key={o.v} value={o.v}>
                   {o.t}
@@ -805,22 +808,23 @@ export function Ficha({ db, p, yo, ops, ir, avisar, id }) {
             </select>
           </div>
         )}
-        {est.estado === "curso" && p.estudiantes && (
+        {est.estado === "curso" && p.listo && (
           <>
             <button
               className="btn btn-primary vj-btn"
               style={{ marginTop: 10 }}
               disabled={!listoParaAlmacen(est, c)}
-              onClick={() => cambiar({ estado: "almacen", etapas: { ...etapas, mandado: sello } }, "Lo mandó a procesar", "En curso", "Pendiente procesar")}
+              onClick={() => cambiar({ estado: "almacen", etapas: { ...etapas, mandado: sello } }, "Lo marcó listo para procesar", "En curso", "Pendiente procesar")}
             >
-              Mandar a procesar
+              {/* V124 (nota 13-dic, "1. sí. mandar a procesar cámbialo por 'listo para procesar'"). */}
+              Listo para procesar
             </button>
             <div className="hint-text" style={{ marginTop: 6 }}>
               {falta.length ? `Falta: ${falta.join(", ")}.` : "Está todo listo."}
             </div>
           </>
         )}
-        {etapas.mandado && <Hecho titulo="Mandado a procesar" sello={etapas.mandado} deshacer={deshacerDe("mandado")} aviso="Vuelve al paso 1 (Curso)." />}
+        {etapas.mandado && <Hecho titulo="Listo para procesar" sello={etapas.mandado} deshacer={deshacerDe("mandado")} aviso="Vuelve al paso 1 (Curso)." />}
       </div>
 
       </>)}
@@ -846,7 +850,8 @@ export function Ficha({ db, p, yo, ops, ir, avisar, id }) {
             <span>Debe</span>
           </div>
         </div>
-        {p.pagos && (
+        {/* V124 (maqueta V156, "11. ok"): "Poner el precio" y "Registrar pagos", por separado. */}
+        {p.precio && (
           <div className="ce-ck">
             Precio del curso
             <span style={{ display: "flex", gap: 6, alignItems: "center" }}>
@@ -898,7 +903,7 @@ export function Ficha({ db, p, yo, ops, ir, avisar, id }) {
             ))}
           </div>
         )}
-        {p.pagos &&
+        {p.pagar &&
           (pago ? (
             <div className="ce-form">
               <div className="ce-form-fila">
@@ -943,7 +948,7 @@ export function Ficha({ db, p, yo, ops, ir, avisar, id }) {
               </button>
               {/* V64 ("282"): el No. de factura. V120 (maqueta V124, "17"): ahora va dentro de
                   "Registrar pago"; aquí solo sale el que ya tenía el estudiante, para verlo o cambiarlo. */}
-              {est.factura && <CampoFacturaEst est={est} cambiar={cambiar} puede={p.pagos || p.estudiantes} />}
+              {est.factura && <CampoFacturaEst est={est} cambiar={cambiar} puede={p.pagar || p.estudiantes} />}
               {/* V90 (maqueta v91, "5"): botón de ADM Cloud sin funcionar, solo para ver cómo quedará. */}
               {yo?.esTitular && (
                 <button type="button" className="btn secondary vj-mini" disabled title="Próximamente: facturar en ADM Cloud" style={{ opacity: 0.55, cursor: "not-allowed" }}>
@@ -953,7 +958,7 @@ export function Ficha({ db, p, yo, ops, ir, avisar, id }) {
             </div>
           ))}
         {/* V119 (maqueta V123, "295. ok"): el manual del curso. */}
-        {manualCurso && (p.estudiantes || p.pagos) && (
+        {manualCurso && (p.entregas || p.pagos) && (
           <>
             {ofrecerManual && (
               <div className="ce-manual-aviso">
@@ -976,10 +981,10 @@ export function Ficha({ db, p, yo, ops, ir, avisar, id }) {
             {confManual ? (
               <div className="ce-manual-aviso">
                 <b>Todavía le falta pagar {rd(debe(est))}.</b>
-                <div>¿Mandar el manual igual?</div>
+                <div>¿Enviar el manual igual?</div>
                 <div style={{ display: "flex", gap: 8, marginTop: 8 }}>
                   <button className="btn btn-primary vj-btn" disabled={mandandoManual} onClick={mandarManual}>
-                    Sí, mandarlo
+                    Sí, enviarlo
                   </button>
                   <button className="btn secondary vj-btn" onClick={() => setConfManual(false)}>
                     Cancelar
@@ -989,7 +994,7 @@ export function Ficha({ db, p, yo, ops, ir, avisar, id }) {
             ) : (
               !ofrecerManual && (
                 <button className="btn secondary vj-btn" style={{ marginTop: 6 }} disabled={mandandoManual} onClick={() => (debe(est) > 0 ? setConfManual(true) : mandarManual())}>
-                  {mandandoManual ? "Mandando…" : etapas.manual ? "Volver a mandar el manual" : "Enviar manual"}
+                  {mandandoManual ? "Enviando…" : etapas.manual ? "Volver a enviar el manual" : "Enviar manual"}
                 </button>
               )
             )}
@@ -999,73 +1004,48 @@ export function Ficha({ db, p, yo, ops, ir, avisar, id }) {
 
       {!enEspera && (<>
       </>)}
-      {/* ---------------------------------------------------- 2. Pendiente procesar (antes "Almacén" y "Procesando"; V67 "2. B") */}
+      {/* ---------------------------------------------------- 2. Procesar en SNSI */}
+      {/* V124 (maquetas V157/V158, nota 13-dic): "Listo para procesar" → aquí (o en
+          Más › Procesar estudiantes) el No. y "Procesado" → terminó: SNSI le envía su
+          certificación por correo. Ya no está "Llegó la certificación" ni el paso de
+          avisar: el WhatsApp queda como botón opcional. Para procesarlo se ve su
+          nombre, fecha de nacimiento y correo. */}
       <div className={`ce-etapa${idx < 1 ? " gris" : ""}`}>
         <h4>
-          2. Pendiente procesar {idx > 1 && <IconCheck size={16} />}
+          2. Procesar en SNSI {idx > 1 && <IconCheck size={16} />}
         </h4>
         {idx < 1 ? (
-          <div className="hint-text">Procesado (No. de certificación)</div>
+          <div className="hint-text">Cuando le den "Listo para procesar".</div>
         ) : (
           <>
-            {/* V121 (maqueta V126, "4. ok": "todo el proceso en el app"): sin "Lo recibí" ni
-                "Lo subí al Drive"; queda el No. de certificación. La copia en el Drive la
-                hace el app sola. Lo que ya estaba marcado se sigue viendo. */}
             {etapas.recibido && <Hecho titulo="Recibido para procesar" sello={etapas.recibido} />}
             {etapas.drive && <Hecho titulo="Subido al Drive" sello={etapas.drive} />}
             {etapas.procesado ? (
-                <Hecho titulo="Procesado" sello={etapas.procesado} extra={est.numeroCert ? `No. ${est.numeroCert}` : ""} deshacer={deshacerDe("procesado")} aviso="Vuelve a quedar pendiente; el No. de certificación se queda escrito." />
-              ) : (
-                p.almacen && (
-                  <div className="ce-ck">
-                    No. de certificación
-                    <span style={{ display: "flex", gap: 6 }}>
-                      <input className="ce-input-corto" style={{ width: 150 }} value={cert} onChange={(e) => setCert(e.target.value.toUpperCase())} placeholder="OWD2139…" />
-                      <button
-                        className="btn btn-primary vj-mini"
-                        disabled={!cert.trim()}
-                        onClick={async () => {
-                          await cambiar({ numeroCert: cert.trim(), etapas: { ...etapas, procesado: sello } }, "Lo procesó", null, `No. ${cert.trim()}`);
-                          // "53. si y viceversa": su nivel en Buceos se pone solo.
-                          await ops.cambiarBuzo(b, { agencia: est.escuela || b.agencia, cert: cert.trim(), ...(NIVELES.includes(est.curso) ? { nivel: est.curso } : {}) });
-                        }}
-                      >
-                        Procesado
-                      </button>
-                    </span>
+              <>
+                <Hecho titulo="Procesado" sello={etapas.procesado} extra={est.numeroCert ? `No. ${est.numeroCert}` : ""} deshacer={deshacerDe("procesado")} aviso="Vuelve a quedar por procesar; el No. de certificación se queda escrito." />
+                <div className="ce-proc-ok">SNSI le envía su certificación por correo{b.correo ? ` a ${b.correo}` : ""}.</div>
+              </>
+            ) : (
+              est.estado === "almacen" && (
+                <>
+                  <div className="hint-text" style={{ margin: "0 0 6px" }}>
+                    Se procesa aquí mismo (también sale en Más › Procesar estudiantes).
                   </div>
-                )
-              )}
-            {etapas.procesado && est.estado === "almacen" && p.almacen && (
-              <button className="btn btn-primary vj-btn" style={{ marginTop: 8 }} onClick={() => cambiar({ estado: "certificacion", etapas: { ...etapas, cert: sello } }, "Llegó la certificación", "Pendiente procesar", "Certificación")}>
-                Llegó la certificación
+                  <DatosSnsi b={b} avisar={avisar} />
+                  {p.almacen && <FormProcesar key={est.id} est={est} b={b} ops={ops} avisar={avisar} />}
+                </>
+              )
+            )}
+            {/* Opcional: avisarle por WhatsApp (no es un paso). */}
+            {idx >= 2 && p.entregar && b.cel && (
+              <button className="btn secondary vj-mini ce-wa-opc" style={{ marginTop: 8 }} onClick={avisarWA}>
+                <IconoWA on /> {etapas.avisado ? "Volver a avisarle por WhatsApp" : "Avisarle por WhatsApp (opcional)"}
               </button>
             )}
+            {etapas.avisado && <Hecho titulo="Le avisaron por WhatsApp" sello={etapas.avisado} />}
           </>
         )}
         <CopiaDrive buzoId={b.id} est={est} ops={ops} ver={driveVer} />
-      </div>
-
-      {/* ---------------------------------------------------- 3-5 */}
-      <div className={`ce-etapa${idx < 2 ? " gris" : ""}`}>
-        <h4>3. Certificación {idx > 2 && <IconCheck size={16} />}</h4>
-        {etapas.cert ? <Hecho titulo="Llegó la certificación" sello={etapas.cert} deshacer={deshacerDe("cert")} aviso="Vuelve a Pendiente procesar." /> : <div className="hint-text">Cuando llegue, se marca aquí.</div>}
-      </div>
-      <div className={`ce-etapa${idx < 2 ? " gris" : ""}`}>
-        <h4>4. Avisarle {idx >= 3 && <IconCheck size={16} />}</h4>
-        {idx >= 2 && p.entregar && b.cel && (
-          <>
-            <button className="btn vj-btn ce-wa" onClick={avisarWA}>
-              <IconoWA on /> {etapas.avisado ? "Volver a avisar por WhatsApp" : "Avisar por WhatsApp"}
-            </button>
-            {!etapas.avisado && <div className="hint-text" style={{ marginTop: 6 }}>Abre WhatsApp con el mensaje listo y queda guardado quién avisó y cuándo.</div>}
-          </>
-        )}
-        {idx >= 2 && !b.cel && <div className="hint-text">No tiene celular guardado. Ponlo en Sus datos.</div>}
-        {etapas.avisado && <Hecho titulo="Le avisaron" sello={etapas.avisado} deshacer={deshacerDe("avisado")} aviso="Vuelve a Certificación." />}
-        {/* V55: sin "La recogió" ("87": le llega un correo de la escuela). */}
-        {etapas.entregada && <Hecho titulo="La recogió" sello={etapas.entregada} />}
-        {idx < 2 && <div className="hint-text">Avisar por WhatsApp (le llega un correo de {est.escuela || "la escuela"} con sus datos para entrar a su app).</div>}
       </div>
 
       {/* ---------------------------------------------------- Pago instructor */}
@@ -1112,7 +1092,7 @@ export function Ficha({ db, p, yo, ops, ir, avisar, id }) {
       <div className="ce-etapa">
         <h4>
           Sus datos
-          {p.estudiantes && !editDatos && (
+          {p.editar && !editDatos && (
             <button className="btn secondary vj-mini" onClick={() => setEditDatos(true)}>
               <IconEdit size={14} /> Editar
             </button>
@@ -1193,7 +1173,7 @@ export function Ficha({ db, p, yo, ops, ir, avisar, id }) {
               <span key={d.k} className="ce-doc ok" title="No tienes permiso para ver documentos">
                 <IconCheck size={15} /> {d.t}
               </span>
-            ) : p.estudiantes ? (
+            ) : p.editar ? (
               <label key={d.k} className="ce-doc" style={{ cursor: "pointer" }}>
                 <IconCamera size={15} /> {subiendo === d.k ? "Subiendo…" : `Subir ${d.t.toLowerCase()}`}
                 {/* V54: la cédula también en PDF o HEIC (nota 1-nov). */}

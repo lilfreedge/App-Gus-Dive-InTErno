@@ -21,6 +21,8 @@ export default async function AlquilerLayout() {
     correo: user.email || "",
     esTitular: !!profile.es_titular,
     verChangelog: tieneAcceso(profile, "changelog"),
+    // V124 (nota 13-dic, "9. ok. si"): el rol en el menú de la tuerca, como App Interno.
+    rol: profile.es_titular ? "Titular" : profile.permisos?.rol_operativo ? "Operativo" : profile.is_admin ? "Administrador" : "Usuario",
   };
   // Precios y equipos: el Titular, los administradores o quien tenga
   // "alq_equipos" (lo mismo que revisa la base, alq_puede('alq_equipos')).

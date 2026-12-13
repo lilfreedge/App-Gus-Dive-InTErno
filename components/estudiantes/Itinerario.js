@@ -162,7 +162,8 @@ export function ConfirmarItinerario({ f, c, ops, titulo, alTerminar, alSaltar, a
 // En la página del curso: el itinerario y si ya se confirmó.
 // `gente`: los inscritos [{ nombre, cel }]. V101 ("64. ok, no está de más"):
 // si se cambia un itinerario ya confirmado, ofrece avisarles por WhatsApp.
-export function TarjetaItinerario({ f, c, ops, gente = [], nitrox = false, abiertaInicial = false }) {
+// V124 (maqueta V156, "11. ok"): `puede` = el permiso "Itinerario" (sin él, solo se ve).
+export function TarjetaItinerario({ f, c, ops, gente = [], nitrox = false, abiertaInicial = false, puede = true }) {
   const [editando, setEditando] = useState(false);
   const [aviso, setAviso] = useState(null); // los cambios, para avisar
   // V108 ("que el itinerario esté cerrado y que cuando uno lo abra sea tipo dropdown"): cerrada al entrar.
@@ -239,9 +240,11 @@ export function TarjetaItinerario({ f, c, ops, gente = [], nitrox = false, abier
               </button>
             </div>
           )}
-          <button className="btn secondary vj-btn" style={{ marginTop: 10 }} onClick={() => setEditando(true)}>
-            Cambiar
-          </button>
+          {puede && (
+            <button className="btn secondary vj-btn" style={{ marginTop: 10 }} onClick={() => setEditando(true)}>
+              Cambiar
+            </button>
+          )}
         </>
       )}
     </div>

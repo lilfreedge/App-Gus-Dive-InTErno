@@ -7,7 +7,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
-import { IconGear, IconLogout, IconShuffle, IconHistory } from "@/components/icons";
+import { IconGear, IconLogout, IconShuffle, IconHistory, IconEdit } from "@/components/icons";
 import { cargarTodo, alquilerAFila, itemAFila, buzoAFila, filaABuzo, nuevoId } from "@/lib/alquiler/datos";
 import { moraDe, rd, hoyISO } from "@/lib/alquiler/modelo";
 import { Inicio, Lista, Detalle, Nuevo, Retornos, RetornosLista, Equipos, Mas, Bitacora, Precios, Estadisticas, Reporte, ReporteSemana, Clientes, FichaCliente, CorreosAlquiler } from "./Pantallas";
@@ -70,10 +70,15 @@ function Topbar({ yo, links, activo, ir }) {
             </button>
             {open && (
               <div className="settings-menu">
+                {/* V124 (nota 13-dic, "9. ok. si"): el orden de App Interno. */}
                 <div className="settings-menu-who">
                   <b>{yo.nombre}</b>
                   {yo.correo}
+                  {yo.rol ? ` · ${yo.rol}` : ""}
                 </div>
+                <Link href="/mi-perfil?app=alquiler" className="settings-menu-link" onClick={() => setOpen(false)}>
+                  <IconEdit size={15} /> Mi Perfil
+                </Link>
                 {yo.verChangelog && (
                   <Link href="/changelog?desde=alquiler" className="settings-menu-link" onClick={() => setOpen(false)}>
                     <IconHistory size={15} /> Changelog

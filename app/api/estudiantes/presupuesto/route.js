@@ -22,7 +22,8 @@ export async function POST(request) {
   const supabase = createClient();
   const { user, profile } = await getProfileYUser(supabase);
   const p = permisosEst(profile);
-  if (!user || !(p.estudiantes || p.cursos)) return NextResponse.json({ error: "No autorizado" }, { status: 403 });
+  // V124 (maqueta V156, "11. ok"): también el permiso "Presupuesto".
+  if (!user || !p.presupuesto || !(p.estudiantes || p.cursos)) return NextResponse.json({ error: "No autorizado" }, { status: 403 });
 
   const body = await request.json().catch(() => ({}));
   const id = String(body.fechaId || "");

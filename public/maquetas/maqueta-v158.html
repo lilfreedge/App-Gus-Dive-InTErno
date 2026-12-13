@@ -1,0 +1,218 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Maqueta V158 simulación</title>
+<style>
+:root{--pg:#e9eef2;--ink:#1a2733;--sub:#5c6b78;--card:#fff;--line:#d5dee5}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--pg:#11181f;--ink:#e6edf2;--sub:#9fb0bd;--card:#1a242d;--line:#2e3b46}}
+:root[data-theme="dark"]{--pg:#11181f;--ink:#e6edf2;--sub:#9fb0bd;--card:#1a242d;--line:#2e3b46}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--pg);color:var(--ink);overflow-x:clip}
+.maq{background:#1a2733;color:#fff;padding:14px 16px;font-size:14px;line-height:1.5}.maq b{font-size:16px}
+.wrap{max-width:1100px;margin:0 auto;padding:16px 16px 48px}
+.sec{margin:0 0 34px}.sec h2{font-size:19px;margin:0 0 8px}
+.q2{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;font-size:14px;line-height:1.6;margin-bottom:12px}
+.cuatro{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;align-items:start}
+@media (max-width:980px){.cuatro{grid-template-columns:1fr 1fr}}
+@media (max-width:560px){.cuatro{grid-template-columns:1fr}}
+.lab{font-size:13px;font-weight:800;letter-spacing:.05em;margin:0 0 6px;text-transform:uppercase}.lab.h{color:#8a97a3}.lab.n{color:#1f8f4e}
+.tel{background:#f3f6f9;border:1px solid #cfd8df;border-radius:20px;overflow:hidden;color:#1a2733;font-size:13px}
+.tel .gh{background:#4ebae8;text-align:center;padding:7px;color:#c0392b;font-weight:900;font-size:17px;letter-spacing:.06em;position:relative}
+.tel .gh i{position:absolute;right:0;top:0;background:#f6ce46;color:#222;font-style:normal;font-size:10px;font-weight:800;padding:3px 7px;border-radius:0 0 0 9px}
+.hoja{background:#fff;margin:10px;border-radius:14px;padding:12px;line-height:1.5}
+.hoja h4{margin:0 0 4px;font-size:15px}
+.hoja h5{margin:8px 0 2px;font-size:13px}
+.hoja .gris{color:#8a97a3;font-size:12px}
+.hoja ul{margin:4px 0 0;padding-left:18px}.hoja li{margin:4px 0}
+.nuevo{background:#e8f6ee;border-left:3px solid #1f8f4e;border-radius:4px;padding:1px 5px;display:block}
+.viejo{background:#fdecea;border-left:3px solid #cd3b28;border-radius:4px;padding:1px 5px;display:block}
+.imp{background:#f0f4f8;border-radius:10px;padding:8px 10px}.imp ol{margin:4px 0 0;padding-left:18px}.imp li{margin:3px 0}
+.q{background:#fff8e1;border:1.5px solid #f3d27a;border-radius:14px;padding:12px 16px;font-size:14.5px;line-height:1.6;color:#3d2c00}
+.q ol{margin:0;padding-left:20px}
+.par{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+@media (max-width:820px){.par{grid-template-columns:1fr}}
+.tacha{color:#b3261e;text-decoration:line-through}
+
+.ap{background:#f4f6f8;border:1px solid #cfd8df;border-radius:14px;padding:12px;color:#1a2733;font-size:13.5px}
+.cd{background:#fff;border:1px solid #e3eaef;border-radius:12px;padding:11px 12px;margin-bottom:8px}
+.cd h4{margin:0 0 6px;font-size:15px}
+.bp{display:inline-block;background:#8a6d1a;color:#fff;border-radius:9px;padding:7px 12px;font-weight:800;font-size:13px}
+.bs{display:inline-block;background:#fff;color:#0a3d62;border:1px solid #cfd8de;border-radius:9px;padding:6px 11px;font-weight:800;font-size:12.5px}
+.gris{color:#6b7a87;font-size:12.5px}
+.ok{color:#1f8f4e;font-weight:800}
+.nv{background:#e8f6ee;border-left:3px solid #1f8f4e;border-radius:4px;padding:2px 6px}
+.qt{background:#fdecea;border-left:3px solid #cd3b28;border-radius:4px;padding:2px 6px}
+.tach{text-decoration:line-through;color:#b3261e}
+.chip{display:inline-block;border-radius:999px;padding:4px 10px;font-size:12.5px;font-weight:800;border:1.5px solid #e3d3a6;background:#fff8e6;color:#6b4a00}
+.chip.v{background:#e8f6ee;color:#1f6b44;border-color:#bfe3cc}
+.tabs{display:flex;gap:14px;border-bottom:2px solid #e3eaef;margin:8px 0 10px;font-weight:800;font-size:13px;color:#6b7a87;flex-wrap:wrap}
+.tabs span{padding:5px 0}.tabs .on{color:#5b4300;border-bottom:3px solid #8a6d1a;margin-bottom:-2px}
+.cab{display:flex;gap:10px;align-items:center;margin-bottom:6px}
+.dia{background:#fbf1d0;border-radius:10px;width:50px;text-align:center;padding:4px 0;color:#6b4a00;font-weight:800;font-size:10.5px;line-height:1.2}.dia b{display:block;font-size:19px;color:#2b2200}
+.tit{font-size:16px;font-weight:800;color:#0a3d62}
+.fl{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid #eef2f5}.fl:last-child{border-bottom:none}
+.nav{display:flex;gap:6px;flex-wrap:wrap;background:#f0cf5f;padding:9px;border-radius:12px}
+.nav span{background:#e6c04d;border-radius:999px;padding:5px 11px;font-weight:800;font-size:12.5px;color:#3d2c00}
+.nav span.on{background:#2b2200;color:#f0cf5f}
+.nav span.mv{outline:2.5px solid #1f8f4e;outline-offset:1px}
+.menu{background:#fff;border:1px solid #e3eaef;border-radius:12px;padding:8px 0;max-width:280px;box-shadow:0 6px 16px rgba(0,0,0,.08)}
+.menu div{padding:7px 14px;font-size:13.5px}.menu .who{border-bottom:1px solid #eef2f5;padding-bottom:9px}
+.menu .who small{display:block;color:#6b7a87}
+.menu hr{border:0;border-top:1px solid #eef2f5;margin:4px 0}
+.menu .tag{font-size:10.5px;font-weight:800;color:#cd3b28;background:#fdecea;border-radius:6px;padding:1px 6px;margin-left:6px}
+.menu .rojo{color:#c0392b}
+.mas .it{display:flex;gap:10px;align-items:center;background:#fff;border:1px solid #e3eaef;border-radius:12px;padding:9px 11px;margin-bottom:7px}
+.mas .ic{width:30px;height:30px;border-radius:50%;background:#f0cf5f;flex:0 0 auto}
+.mas b{display:block;font-size:13.5px;color:#0a3d62}.mas small{color:#6b7a87;font-size:12px}
+.mas .it.nuevo{outline:2.5px solid #1f8f4e;outline-offset:1px}
+.perm .r{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid #eef2f5}
+.perm .r.sub{padding-left:22px}
+.perm .r.sub b{font-weight:700}
+.perm small{display:block;color:#6b7a87;font-size:12px}
+.perm .ck{width:16px;height:16px;border:1.5px solid #1e5fbf;border-radius:4px;background:#1e5fbf;flex:0 0 auto}
+.perm .ck.no{background:#fff;border-color:#9aa6b0}
+.perm .r.sub.nuevo{background:#eef8f2}
+.cuad{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.cuad div{background:#fff;border:1px solid #e3eaef;border-radius:10px;padding:8px}
+.cuad b{display:block;font-size:20px;color:#5b4300}.cuad span{font-size:12px;font-weight:700;color:#5c6b78}
+.flujo{display:flex;gap:4px;align-items:stretch;flex-wrap:wrap}
+.flujo .p{flex:1 1 90px;background:#fff;border:1px solid #e3eaef;border-radius:10px;padding:7px 8px;text-align:center}
+.flujo .p b{display:block;font-size:19px;color:#5b4300}.flujo .p span{font-size:11.5px;font-weight:700;color:#5c6b78}
+.flujo .a{align-self:center;color:#8a97a3;font-weight:900}
+.tabla2{width:100%;border-collapse:collapse;font-size:13px;background:var(--card)}
+.tabla2 td,.tabla2 th{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+.tabla2 th{font-size:12px;color:var(--sub)}
+.bit{font-size:12.5px}.bit .e{display:flex;gap:8px;padding:5px 0;border-bottom:1px dashed #e3eaef}.bit .e i{color:#8a97a3;font-style:normal;min-width:82px}
+.mail{background:#fff;border:1px solid #e3eaef;border-radius:12px;overflow:hidden;font-size:13px}
+.mail .y{background:#f6ce46;padding:10px 12px}.mail .y small{display:block;font-size:10.5px;font-weight:800;letter-spacing:.1em}
+.mail .z{background:#4ebae8;text-align:center;padding:12px;color:#c0392b;font-weight:900;font-size:20px;position:relative;letter-spacing:.06em}
+.mail .z i{position:absolute;right:0;top:0;background:#f6ce46;color:#222;font-style:normal;font-size:10px;font-weight:800;padding:4px 8px;border-radius:0 0 0 10px}
+.mail .c{padding:10px 12px;line-height:1.5}
+.duda{background:#fff8e1;border:1.5px dashed #e0a800;border-radius:8px;padding:5px 8px;font-size:12.5px;color:#5c4400;margin:6px 0}
+
+.snsi{background:#f7f9fb;border:1px solid #e3eaef;border-radius:8px;padding:4px 8px;font-size:12.5px}
+.snsi div{display:flex;gap:8px;align-items:center;padding:3px 0}
+.snsi span{color:#6b7a87;min-width:58px}
+.snsi b{flex:1}
+.snsi u{color:#1e7fb8;font-weight:800;cursor:pointer}
+
+.sim{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:14px;align-items:start}
+@media (max-width:860px){.sim{grid-template-columns:1fr}}
+button.bp,button.bs{font-family:inherit;cursor:pointer;border:0}
+button.bs{border:1px solid #cfd8de}
+button.bp:disabled{opacity:.35;cursor:default}
+.est{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid #eef2f5}
+.est:last-child{border-bottom:none}
+.est small{display:block;color:#6b7a87;font-size:12px}
+.no{border:1px solid #cfd8de;border-radius:8px;padding:6px 8px;font:inherit;font-size:12.5px;width:120px}
+.tabsb{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.tabsb button{border:1.5px solid #e3d3a6;background:#fff8e6;color:#6b4a00;border-radius:999px;padding:5px 10px;font:inherit;font-size:12.5px;font-weight:800;cursor:pointer}
+.tabsb button.on{background:#2b2200;color:#f0cf5f;border-color:#2b2200}
+.vac{color:#6b7a87;font-size:13px;padding:10px 0}
+.ck2{display:flex;gap:8px;align-items:center;padding:4px 0;font-size:13px}
+.ck2 i{width:18px;height:18px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-style:normal;font-size:12px;font-weight:900;background:#eef2f5;color:#8a97a3}
+.ck2.si i{background:#1f8f4e;color:#fff}
+.paso{border:1px solid #e3eaef;border-radius:10px;padding:8px 10px;margin-bottom:6px;background:#fff}
+.paso.ok{border-color:#bfe3cc;background:#f3fbf6}
+.paso.off{opacity:.5}
+.paso h5{margin:0 0 3px;font-size:13.5px}
+.log{font-size:12px;color:#5c6b78;background:#fff;border:1px dashed #cfd8de;border-radius:8px;padding:6px 8px;margin-top:8px;min-height:22px}
+.reset{float:right;font-size:12px}
+</style>
+</head><body>
+<div class="maq"><b>Maqueta V158 · Simulación de procesar, cerrar curso y seguimiento</b><br>Con tu corrección del 7 (procesar también desde la ficha, y para procesar: nombre, fecha de nacimiento y correo). Nombres y correos de prueba. Toca los botones: todo se mueve.</div>
+<div class="wrap">
+<div class="sec"><h2>7, 8 y 13. Simulación: toca los botones</h2><div class="q2" style="margin-bottom:12px"><b>Hoy</b> el camino es: <span class="qt">Mandar a procesar</span> → poner el No. → <span class="qt">Llegó la certificación</span> → Avisar por WhatsApp. <b>Después</b> (como dijiste): <span class="nv">Listo para procesar</span> → se pone el No. y <span class="nv">Procesado</span>, en Más › "Procesar estudiantes" <b>o directo en la ficha del estudiante</b> → listo (SNSI le envía su certificación por correo). Para procesarlo se muestra su <b>nombre, fecha de nacimiento y correo</b> (cada uno con "Copiar"). El WhatsApp queda como botón opcional, no como paso. Curso de prueba: Open Water Diver, lun 14 dic, con 3 estudiantes. <button class="bs reset" id="reset">Empezar de nuevo</button></div><div class="sim"><div><div class="lab n">Ficha de un estudiante</div><div class="ap"><div class="tabsb" id="fichaSel"></div><div id="ficha"></div></div><div style="height:12px"></div><div class="lab n">8. El curso</div><div class="ap" id="curso"></div><div style="height:12px"></div><div class="lab n">Más › Historial de cursos</div><div class="ap" id="hist"></div></div><div><div class="lab n">13. Seguimiento <span class="gris" style="text-transform:none;letter-spacing:0">(escoge cómo se ve)</span></div><div class="tabsb" id="verAB"><button data-v="B" class="on">B · Ventana "Seguimiento" (la que prefiero)</button><button data-v="A">A · Camino en el Inicio</button></div><div class="ap" id="seg"></div><div style="height:12px"></div><div class="lab n">6. Más › Procesar estudiantes</div><div class="ap" id="proc"></div><div class="log" id="log">Lo que pasa sale aquí.</div></div></div></div><div class="sec"><h2>3. El correo del presupuesto (ya entendí tus capturas)</h2><div class="par"><div><div class="lab h">Hoy · en rojo lo que se quita</div><div class="mail"><div class="c" style="padding-bottom:4px"><b style="color:#c0392b">GUS</b> &nbsp; <b>SNSI</b></div><div class="y"><small class="qt" style="display:inline-block;border:0">GUS DIVE CENTER</small><b style="display:block">Presupuesto y gorras · Open Water Diver, lun 14 dic</b></div><div class="c">Hola,<br>Este es el presupuesto para el curso de <b>Open Water Diver</b> del <b>lun 14 dic</b>:<div style="background:#f4f7f9;border-radius:8px;text-align:center;padding:8px;margin:6px 0"><small class="gris">Presupuesto total</small><br><b style="font-size:20px">RD$11,100</b><br><small class="gris">1 estudiante</small></div><b>Gorras: 1</b><br><span class="qt">Una por cada estudiante de OWD inscrito.</span><br><br><b>Inscritos (1)</b><br>1. Ana Pérez<div style="margin-top:8px"><b>Yolas</b><div class="qt">Sábado: 2 yolas · capacidad 5 buzos · total real 1<br>Domingo: 2 yolas · capacidad 5 buzos · total real 1</div></div><div class="gris" style="margin-top:6px">La Caleta 1 · La Caleta 2 … (las tablas siguen igual)</div></div></div></div><div><div class="lab n">Después</div><div class="mail"><div class="z">GUS<i>SNSI</i></div><div class="c" style="text-align:center;font-size:17px;font-weight:800;padding-bottom:0">Presupuesto y gorras<br><span style="font-size:14px">Open Water Diver · lun 14 dic</span></div><div class="c">Hola,<br>Este es el presupuesto para el curso de <b>Open Water Diver</b> del <b>lun 14 dic</b>:<div style="background:#f4f7f9;border-radius:8px;text-align:center;padding:8px;margin:6px 0"><small class="gris">Presupuesto total</small><br><b style="font-size:20px">RD$11,100</b><br><small class="gris">1 estudiante</small></div><div class="nv"><b>Inscritos y gorras: 1</b><br>1. Ana Pérez</div><div class="gris" style="margin-top:8px">La Caleta 1 · La Caleta 2 … (las tablas siguen igual)</div></div></div></div></div><div class="q2" style="margin-top:10px">Sin "GUS DIVE CENTER", arriba como los links; sin las líneas de las yolas; sin "Una por cada estudiante de OWD inscrito."; y "Gorras" e "Inscritos" juntos en un solo bloque. Esto ya lo estoy programando.</div></div><div class="sec"><h2>9. Sí: así está en App Interno y en Equipos de clientes</h2><div class="cuatro"><div><div class="lab h">App Interno (hoy)</div><div class="menu"><div class="who"><b>Pipe</b><small>felipe@ejemplo.com · Titular</small></div><div>Mi Perfil</div><div>Changelog</div><div>Manual</div><div>Administración <span class="tag">TITULAR</span></div><hr><div>Cambiar de app</div><div class=rojo>Cerrar sesión</div></div></div><div><div class="lab h">Equipos de clientes (hoy)</div><div class="menu"><div class="who"><b>Pipe</b><small>felipe@ejemplo.com · Titular</small></div><div>Mi Perfil</div><div>Changelog</div><div>Administración</div><hr><div>Cambiar de app</div><div class=rojo>Cerrar sesión</div></div></div><div><div class="lab h">Control Estudiantes (hoy)</div><div class="menu"><div class="who"><b>Pipe</b><small>felipe@ejemplo.com</small></div><div>Administración <span class="tag">TITULAR</span></div><div>Changelog</div><hr><div>Cambiar de app</div><div class=rojo>Cerrar sesión</div></div></div><div><div class="lab n">Control Estudiantes (después)</div><div class="menu"><div class="who"><b>Pipe</b><small>felipe@ejemplo.com · <span class="ok">Titular</span></small></div><div><span class="nv">Mi Perfil</span></div><div>Changelog</div><div>Administración <span class="tag">TITULAR</span></div><hr><div>Cambiar de app</div><div class=rojo>Cerrar sesión</div></div></div></div><div class="q2" style="margin-top:10px">El "Manual" solo lo tiene App Interno. Buceos y Alquiler hoy están como Control Estudiantes (Administración primero, sin Mi Perfil).</div></div><div class="sec"><h2>Preguntas</h2><div class="q"><ol>
+<li value="8">¿Así lo de cerrar el curso?</li>
+<li value="9">¿Pongo el menú igual también en Buceos y Alquiler?</li>
+<li value="13">¿A o B?</li>
+</ol></div></div>
+</div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const INI=()=>({est:[
+  {id:'a',n:'Ana Pérez',c:'ana@ejemplo.com',nac:'14/03/1995',clases:true,examen:true,pago:true,e:'curso',no:''},
+  {id:'l',n:'Luis Gómez',c:'',nac:'02/08/1990',clases:true,examen:false,pago:true,e:'curso',no:''},
+  {id:'k',n:'Carla Díaz',c:'carla@ejemplo.com',nac:'21/11/2001',clases:true,examen:true,pago:true,e:'curso',no:''}],
+  instr:false,pres:false,cerrado:false,ver:'B',tab:'term',sel:'a',procMes:3,wa:{}});
+let s=INI();
+const log=t=>{$('log').textContent=t;};
+const termino=e=>e.clases&&e.examen&&e.pago;
+const falta=e=>[!e.clases&&'clases',!e.examen&&'examen',!e.pago&&'pago'].filter(Boolean);
+const faltaProc=e=>[!e.c&&'el correo',!e.nac&&'la fecha de nacimiento'].filter(Boolean);
+const datosSnsi=(e,id)=>'<div class="snsi"><div><span>Nombre</span><b>'+e.n+'</b><u>Copiar</u></div><div><span>Nació</span><b>'+(e.nac||'<i style="color:#c0392b">falta</i>')+'</b>'+(e.nac?'<u>Copiar</u>':'')+'</div><div><span>Correo</span><b>'+(e.c||'<i style="color:#c0392b">falta</i>')+'</b>'+(e.c?'<u>Copiar</u>':'<button class="bs" data-correo="'+id+'">Poner correo</button>')+'</div></div>';
+const filaProc=(e,ph)=>datosSnsi(e,e.id)+'<div style="display:flex;gap:6px;margin:6px 0 2px"><input class="no" data-no="'+e.id+'" placeholder="'+ph+'"><button class="bp" data-proc="'+e.id+'">Procesado</button></div>';
+const enCurso=()=>s.est.filter(e=>e.e==='curso'&&!termino(e));
+const term=()=>s.est.filter(e=>e.e==='curso'&&termino(e));
+const porProc=()=>s.est.filter(e=>e.e==='listo');
+const procs=()=>s.est.filter(e=>e.e==='procesado');
+const todosProc=()=>s.est.every(e=>e.e==='procesado');
+const instrPend=()=>s.est.every(e=>e.clases&&e.examen)&&!s.instr;
+const listo=()=>todosProc()&&s.instr&&s.pres;
+function marcarListo(id){const e=s.est.find(x=>x.id===id);e.e='listo';log(e.n+': "Listo para procesar". Ya sale en Más › Procesar estudiantes.');pinta();}
+function procesar(id,btn){const e=s.est.find(x=>x.id===id);const inp=(btn&&btn.parentElement.querySelector('input'))||document.querySelector('[data-no="'+id+'"]');const v=(inp&&inp.value.trim())||'';if(!v){log('Escribe el No. de certificación de '+e.n+'.');return;}if(faltaProc(e).length){log('A '+e.n+' le falta '+faltaProc(e).join(' y ')+'.');return;}e.no=v;e.e='procesado';log(e.n+': Procesado con el No. '+v+'. SNSI le envía su certificación a '+e.c+'. Ya terminó.');pinta();}
+function pinta(){
+  // ficha selector
+  $('fichaSel').innerHTML=s.est.map(e=>'<button data-sel="'+e.id+'" class="'+(s.sel===e.id?'on':'')+'">'+e.n+'</button>').join('');
+  const e=s.est.find(x=>x.id===s.sel);
+  const p1=e.e==='curso';
+  let h='<div class="paso '+(p1?'':'ok')+'"><h5>1. El curso</h5>';
+  h+='<div class="gris">Clases '+(e.clases?'✓':'—')+' · Examen '+(e.examen?'✓':'—')+' · Pago '+(e.pago?'✓':'—')+'</div>';
+  if(p1){ if(termino(e)) h+='<div style="margin-top:6px"><button class="bp" data-listo="'+e.id+'">Listo para procesar</button></div>'; else h+='<div class="gris" style="margin-top:4px">Le falta: '+falta(e).join(', ')+'. '+(!e.examen?'<button class="bs" data-exa="'+e.id+'">Marcar examen aprobado</button>':'')+'</div>'; }
+  else h+='<div class="ok" style="font-size:12.5px;margin-top:4px">Listo para procesar ✓</div>';
+  h+='</div><div class="paso '+(e.e==='procesado'?'ok':e.e==='listo'?'':'off')+'"><h5>2. Procesar en SNSI</h5>';
+  if(e.e==='procesado') h+='<div style="font-size:12.5px">Procesado · No. '+e.no+'</div><div class="nv" style="font-size:12.5px;margin-top:4px">SNSI le envió su certificación a '+e.c+'. Ya terminó.</div><div style="margin-top:6px"><button class="bs" data-wa="'+e.id+'">'+(s.wa[e.id]?'WhatsApp enviado ✓':'Avisarle por WhatsApp (opcional)')+'</button></div>';
+  else if(e.e==='listo') h+='<div class="gris" style="margin-bottom:4px">Se puede procesar aquí mismo (también sale en Más › Procesar estudiantes).</div>'+filaProc(e,'No. de certificación');
+  else h+='<div class="gris">Cuando le den "Listo para procesar".</div>';
+  h+='</div><div class="paso off"><h5 class="tach">3. Certificación · Llegó la certificación</h5><div class="gris">Se quita.</div></div>';
+  $('ficha').innerHTML=h;
+  // proc
+  const pp=porProc();
+  $('proc').innerHTML='<b>Procesar estudiantes ('+pp.length+')</b>'+(pp.length?pp.map(e=>'<div class="est" style="display:block">'+filaProc(e,'No. de certificación')+'</div>').join(''):'<div class="vac">Nadie por procesar.</div>');
+  // curso
+  const chk=[[todosProc(),'Todos procesados ('+procs().length+' de '+s.est.length+')'],[s.instr,'Pago al instructor'],[s.pres,'Presupuesto entregado']];
+  if(s.cerrado){$('curso').innerHTML='<div class="vac">Este curso ya está cerrado. Está en el historial (abajo).</div>';}
+  else $('curso').innerHTML='<div class="cd" style="border-left:4px solid '+(listo()?'#1f8f4e':'#8a6d1a')+'"><div style="display:flex;gap:10px;align-items:center"><div class="dia">LUN<b>14</b>DIC</div><div style="flex:1"><b>Open Water Diver</b><div class="gris">Wilson Suarez · 3 estudiantes</div>'+(listo()?'<span class="chip v" style="margin-top:4px">Todo listo · se puede cerrar</span>':'')+'</div></div></div>'
+    +'<b style="font-size:13px">Para cerrar el curso:</b>'+chk.map(([ok,t])=>'<div class="ck2 '+(ok?'si':'')+'"><i>'+(ok?'✓':'')+'</i>'+t+'</div>').join('')
+    +'<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">'+(!s.pres?'<button class="bs" data-pres="1">Entregar presupuesto</button>':'')+'<button class="bp" data-cerrar="1" '+(listo()?'':'disabled')+'>Cerrar curso</button></div>';
+  $('hist').innerHTML=s.cerrado?'<div class="est"><span><b>Open Water Diver · lun 14 dic</b><small>Wilson Suarez · 3 estudiantes · cerrado hoy por Pipe</small></span><button class="bs" data-reabrir="1">Reabrir</button></div>':'<div class="vac">Todavía no hay cursos cerrados.</div>';
+  // seguimiento
+  const c={curso:enCurso().length,term:term().length,proc:pp.length,hecho:procs().length,instr:instrPend()?1:0,cerrar:(listo()&&!s.cerrado)?1:0};
+  document.querySelectorAll('#verAB button').forEach(b=>b.classList.toggle('on',b.dataset.v===s.ver));
+  if(s.ver==='A'){
+    $('seg').innerHTML='<b>Seguimiento</b><div class="flujo" style="margin-top:8px"><div class="p"><b>'+c.curso+'</b><span>En curso</span></div><div class="a">›</div><div class="p"><b>'+c.term+'</b><span>Terminaron el curso</span></div><div class="a">›</div><div class="p"><b>'+c.proc+'</b><span>Por procesar en SNSI</span></div><div class="a">›</div><div class="p"><b>'+(s.procMes+c.hecho)+'</b><span>Procesados este mes</span></div></div>'
+     +'<div style="height:8px"></div><b style="font-size:12.5px">También pendiente</b><div class="cuad" style="margin-top:4px"><div><b>'+c.instr+'</b><span>Pago al instructor</span></div><div><b>0</b><span>Interesados nuevos</span></div><div><b>'+c.cerrar+'</b><span>Cursos para cerrar</span></div></div>'
+     +'<div class="gris" style="margin-top:8px">Tocar un cuadro abre la lista de esos estudiantes (como hoy). Los botones se usan en la ficha.</div>';
+  } else {
+    const T=[['term','Terminaron el curso',c.term],['proc','Por procesar en SNSI',c.proc],['instr','Pago al instructor',c.instr],['cerrar','Cursos para cerrar',c.cerrar]];
+    let h2='<b>Seguimiento</b><div class="tabsb">'+T.map(([k,t,n])=>'<button data-tab="'+k+'" class="'+(s.tab===k?'on':'')+'">'+t+' ('+n+')</button>').join('')+'</div>';
+    if(s.tab==='term') h2+=term().length?term().map(e=>'<div class="est"><span><b>'+e.n+'</b><small>OWD lun 14 dic · terminó todo</small></span><button class="bp" data-listo="'+e.id+'">Listo para procesar</button></div>').join(''):'<div class="vac">Nadie. '+(enCurso().length?enCurso().length+' siguen en curso.':'')+'</div>';
+    if(s.tab==='proc') h2+=pp.length?pp.map(e=>'<div class="est" style="display:block">'+filaProc(e,'No.')+'</div>').join(''):'<div class="vac">Nadie por procesar.</div>';
+    if(s.tab==='instr') h2+=c.instr?'<div class="est"><span><b>Wilson Suarez</b><small>3 estudiantes · OWD lun 14 dic</small></span><button class="bp" data-instr="1">Marcar pagado</button></div>':'<div class="vac">'+(s.instr?'Ya se le pagó.':'Todavía no han terminado las clases y el examen.')+'</div>';
+    if(s.tab==='cerrar') h2+=c.cerrar?'<div class="est"><span><b>Open Water Diver · lun 14 dic</b><small>Todo listo</small></span><button class="bp" data-cerrar="1">Cerrar curso</button></div>':'<div class="vac">'+(s.cerrado?'Ya se cerró.':'Ninguno todavía (mira "Para cerrar el curso" a la izquierda).')+'</div>';
+    $('seg').innerHTML=h2;
+  }
+}
+document.addEventListener('click',ev=>{
+  const t=ev.target.closest('button');if(!t)return;const d=t.dataset;
+  if(d.sel){s.sel=d.sel;}
+  else if(d.listo){marcarListo(d.listo);return;}
+  else if(d.proc){procesar(d.proc,t);return;}
+  else if(d.exa){s.est.find(x=>x.id===d.exa).examen=true;log('Luis: examen aprobado. Ya terminó todo.');}
+  else if(d.correo){s.est.find(x=>x.id===d.correo).c='luis@ejemplo.com';log('Se puso el correo de Luis.');}
+  else if(d.wa){s.wa[d.wa]=true;log('Se abrió WhatsApp (opcional).');}
+  else if(d.instr){s.instr=true;log('Pago al instructor marcado.');}
+  else if(d.pres){s.pres=true;log('Presupuesto entregado al instructor.');}
+  else if(d.cerrar){if(!listo())return;s.cerrado=true;log('Curso cerrado. Sale de "Cursos abiertos" y queda en Más › Historial de cursos.');}
+  else if(d.reabrir){s.cerrado=false;log('Curso reabierto.');}
+  else if(d.tab){s.tab=d.tab;}
+  else if(d.v){s.ver=d.v;}
+  else if(t.id==='reset'){s=INI();log('Empezamos de nuevo.');}
+  else return;
+  pinta();
+});
+pinta();
+}
+</script>
+
+</body></html>

@@ -139,7 +139,7 @@ export default function TopbarClientes({
                 <b>{nombreCompleto}</b>
                 {correo} · {rolLabel}
               </div>
-              <Link href="/app-clientes/perfil" className="settings-menu-link" onClick={() => setOpen(false)}>
+              <Link href="/mi-perfil?app=clientes" className="settings-menu-link" onClick={() => setOpen(false)}>
                 <IconEdit size={15} /> Mi Perfil
               </Link>
               {verChangelog && (
