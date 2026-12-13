@@ -12,6 +12,13 @@ import { useState } from "react";
 // reemplaza los <PlaceholderShot /> de abajo por <img src="/changelog/..." />.
 const ENTRADAS = [
   {
+    version: "V126",
+    fecha: "13 de diciembre, 2026",
+    titulo: "Olvidé mi contraseña funciona de nuevo",
+    descripcion:
+      "El link del correo de \"¿Olvidaste tu contraseña?\" mandaba a una dirección que no existe (localhost). Se arregló la dirección del app en la configuración de Supabase, y la pantalla que recibe el link ahora entiende el formato que manda Supabase, así que lleva directo a poner la contraseña nueva. El link hay que abrirlo en el mismo celular o computadora donde se pidió. Sin SQL nuevo.",
+  },
+  {
     version: "V125",
     fecha: "13 de diciembre, 2026",
     titulo: "Órdenes por cliente en el Inicio, quién leyó las notas internas solo para el Titular y Solo ver debajo del nombre",

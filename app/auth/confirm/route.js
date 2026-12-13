@@ -27,6 +27,30 @@ export async function GET(request) {
   const token_hash = searchParams.get("token_hash");
   const type = searchParams.get("type");
   const next = searchParams.get("next") || "/espacio";
+  // V125 (Wilson, "olvidé mi contraseña" lo mandaba a localhost): las plantillas
+  // de correo de Supabase son las de siempre (sin SMTP propio no se pueden
+  // cambiar), así que el link llega aquí con ?code=… (flujo PKCE) en vez de
+  // token_hash. Se cambia el code por la sesión y se sigue a `next`.
+  const code = searchParams.get("code");
+
+  if (code) {
+    const cookieStore = cookies();
+    const supabase = createServerClient(process.env.NEXT_PUBLIC_SUPABASE_URL, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY, {
+      cookies: {
+        getAll() {
+          return cookieStore.getAll();
+        },
+        setAll(cookiesToSet) {
+          cookiesToSet.forEach(({ name, value, options }) => cookieStore.set(name, value, options));
+        },
+      },
+    });
+    const { error } = await supabase.auth.exchangeCodeForSession(code);
+    if (!error) return NextResponse.redirect(`${origin}${next.startsWith("/") ? next : "/espacio"}`);
+    return NextResponse.redirect(
+      `${origin}/login?error=${encodeURIComponent("El enlace no funcionó. Pide uno nuevo y ábrelo en el mismo celular o computadora donde lo pediste.")}`
+    );
+  }
 
   if (token_hash && type) {
     const cookieStore = cookies();
