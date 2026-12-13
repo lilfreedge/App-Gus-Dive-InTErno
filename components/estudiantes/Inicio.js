@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { Buscar, IconoWA } from "@/components/viajes/Piezas";
 import { IconHistory, IconPlus, IconCatalog, IconEdit, IconChart, IconLink, IconUsers, IconMail } from "@/components/icons";
-import { listoParaAlmacen, pagoInstructorPendiente, debe, pagoListo, rd, avance, faltaDe, fechaCorta, hoyISO, nombreEtapa, soloDigitos, fechasDe, textoCupo, fechaCursoCorta, ocupados, quedan, linkWhatsApp, leTocaPaso, hechoPaso } from "@/lib/estudiantes/modelo";
+import { listoParaAlmacen, pagoInstructorPendiente, debe, pagoListo, rd, avance, faltaDe, fechaCorta, hoyISO, nombreEtapa, soloDigitos, fechasDe, fechaCursoCorta, ocupados, quedan, linkWhatsApp, leTocaPaso, hechoPaso } from "@/lib/estudiantes/modelo";
 import { nuevoId } from "@/lib/estudiantes/datos";
 import CompartirLink, { svgQr, urlCompleta, VentanaQr } from "@/components/CompartirLink";
 import MenuMas from "@/components/MenuMas";
@@ -141,6 +141,8 @@ export function DetalleCurso({ db, p, yo, ops, ir, avisar, fechaId, avisarDeEntr
   // esperan cupo (lo que salía antes) y, debajo, los interesados de ese
   // curso, con el botón para avisarles por correo.
   const [tab, setTab] = useState(avisarDeEntrada ? "interesados" : "estudiantes");
+  // V123 (maqueta V144, "8. ok"): al tocar un aviso, la lista enseña solo a esos.
+  const [filtro, setFiltro] = useState(null); // null | "debe" | "record" | "gorra"
   // V91 (maqueta v92, aprobada): "Pedir otro presupuesto" y el QR del instructor.
   // V98 (maqueta V99): el pedido del presupuesto ("nuevo" | "otro" | false).
   const [pedir, setPedir] = useState(false);
@@ -219,6 +221,18 @@ export function DetalleCurso({ db, p, yo, ops, ir, avisar, fechaId, avisarDeEntr
         : { t: necesitaQr ? "Presupuesto entregado" : "Presupuesto recibido", c: "v" };
   // Los que todavía no tienen el récord de entrenamiento (en el paso 1).
   const sinRecord = gente.filter((e) => e.estado === "curso" && leTocaPaso(e, c, "record") && !hechoPaso(e, "record"));
+  // V123 (nota 12-dic: "también debe de salir que hace falta entregar gorra").
+  const sinGorra = gente.filter((e) => e.estado === "curso" && leTocaPaso(e, c, "gorra") && !hechoPaso(e, "gorra"));
+  const FILTROS_CURSO = {
+    debe: { t: "Solo los que deben pago", f: (e) => debe(e) > 0 },
+    record: { t: "Solo los que tienen el récord de entrenamiento pendiente", f: (e) => sinRecord.includes(e) },
+    gorra: { t: "Solo los que no tienen la gorra", f: (e) => sinGorra.includes(e) },
+  };
+  const verFiltro = (k) => {
+    setTab("estudiantes");
+    setFiltro((x) => (x === k ? null : k));
+  };
+  const genteLista = filtro && FILTROS_CURSO[filtro] ? gente.filter(FILTROS_CURSO[filtro].f) : gente;
   const rutaLink = `/estudiante?curso=${encodeURIComponent(f.id)}`;
   function copiarLink() {
     const url = urlCompleta(rutaLink);
@@ -231,11 +245,12 @@ export function DetalleCurso({ db, p, yo, ops, ir, avisar, fechaId, avisarDeEntr
       avisar(url);
     }
   }
+  // V123 (nota 12-dic: "Pon interesados al lado de info").
   const tabs = [
     { k: "estudiantes", t: "Estudiantes", n: gente.length },
-    { k: "interesados", t: "Interesados", n: espera.length + intsCurso.length },
     { k: "itinerario", t: "Itinerario" },
     { k: "presupuesto", t: "Presupuesto", punto: presAv.c === "a" },
+    { k: "interesados", t: "Interesados", n: espera.length + intsCurso.length },
     // V113: "cambia datos por 'info de curso'". V122: "Info".
     { k: "datos", t: "Info" },
   ];
@@ -251,7 +266,8 @@ export function DetalleCurso({ db, p, yo, ops, ir, avisar, fechaId, avisarDeEntr
         <div style={{ minWidth: 0 }}>
           <h1 className="page-title">{c?.nombre || "Curso"}</h1>
           <div className="hint-text">
-            {[f.instructor || "Instructor por definir", `del ${fechaCursoCorta(f.inicio)} al ${fechaCursoCorta(fin)}`].join(" · ")}
+            {/* V123 (nota 12-dic: "Quita 'del lun 14 dic al dom 20 dic'. Para que se vea menos cargado"). */}
+            {f.instructor || "Instructor por definir"}
           </div>
         </div>
         {/* V122 (maqueta V134, A): Compartir link, Editar y lo demás, en ···. */}
@@ -271,20 +287,24 @@ export function DetalleCurso({ db, p, yo, ops, ir, avisar, fechaId, avisarDeEntr
       {/* V122 (maqueta V134, "vamos con el A"; V136): la línea de avisos. El
           presupuesto va primero; cada aviso lleva a su pestaña. */}
       <div className="ce-linea">
+        {/* V123 (maqueta V144, "8. ok"): los cupos pasan a Info; cada aviso lleva ›
+            y, menos el presupuesto, deja en la lista solo a esos estudiantes. */}
         <button type="button" className={`ce-av ${presAv.c}`} onClick={() => setTab("presupuesto")}>
-          {presAv.t}
+          {presAv.t} ›
         </button>
-        <button type="button" className="ce-av" onClick={() => setTab("estudiantes")}>
-          {f.cupo == null ? `${gente.length} estudiante${gente.length === 1 ? "" : "s"}` : `${gente.length} de ${f.cupo} cupos`}
-        </button>
-        {p.montos && (
-          <button type="button" className={`ce-av${deben ? " r" : ""}`} onClick={() => setTab("estudiantes")}>
-            {deben} {deben === 1 ? "debe" : "deben"}
+        {p.montos && deben > 0 && (
+          <button type="button" className={`ce-av r${filtro === "debe" ? " sel" : ""}`} aria-pressed={filtro === "debe"} onClick={() => verFiltro("debe")}>
+            {deben} {deben === 1 ? "debe" : "deben"} pago ›
           </button>
         )}
         {sinRecord.length > 0 && (
-          <button type="button" className="ce-av a" onClick={() => setTab("estudiantes")}>
-            {sinRecord.length} con récord de entrenamiento pendiente
+          <button type="button" className={`ce-av a${filtro === "record" ? " sel" : ""}`} aria-pressed={filtro === "record"} onClick={() => verFiltro("record")}>
+            {sinRecord.length} récord de entrenamiento pendiente ›
+          </button>
+        )}
+        {sinGorra.length > 0 && (
+          <button type="button" className={`ce-av a${filtro === "gorra" ? " sel" : ""}`} aria-pressed={filtro === "gorra"} onClick={() => verFiltro("gorra")}>
+            {sinGorra.length} sin gorra ›
           </button>
         )}
       </div>
@@ -378,11 +398,20 @@ export function DetalleCurso({ db, p, yo, ops, ir, avisar, fechaId, avisarDeEntr
               {conNitrox} con Nitrox · Teoría Nitrox por cuadrar con el instructor
             </div>
           )}
+          {filtro && FILTROS_CURSO[filtro] && (
+            <div className="ce-filtro-curso">
+              <span>{FILTROS_CURSO[filtro].t}</span>
+              <button type="button" onClick={() => setFiltro(null)}>
+                Ver todos
+              </button>
+            </div>
+          )}
           {gente.length > 0 ? (
             <div className="card vj-lista">
-              {gente.map((e) => (
+              {genteLista.map((e) => (
                 <FilaDeCurso key={e.id} db={db} est={e} ir={ir} p={p} nitrox={!!nitroxJuntoDe(db, e)} />
               ))}
+              {!genteLista.length && <div className="hint-text" style={{ padding: "10px 12px", margin: 0 }}>Ya no queda nadie aquí.</div>}
             </div>
           ) : (
             <div className="card hint-text" style={{ margin: 0 }}>
@@ -433,9 +462,10 @@ export function DetalleCurso({ db, p, yo, ops, ir, avisar, fechaId, avisarDeEntr
             <span>Instructor</span>
             <b>{f.instructor || "Por definir"}</b>
           </div>
+          {/* V123 (nota 12-dic: "Quiero que 1 de 2 cupos salga en info"). */}
           <div className="vj-dato">
-            <span>Cupo</span>
-            <b>{textoCupo(db, f)}</b>
+            <span>Cupos</span>
+            <b>{f.cupo == null ? `${gente.length} estudiante${gente.length === 1 ? "" : "s"} · sin límite` : `${gente.length} de ${f.cupo}`}</b>
           </div>
           {f.nota && (
             <div className="vj-dato">
@@ -457,11 +487,22 @@ function FilaDeCurso({ db, est, ir, espera, p, nitrox = false }) {
   const a = avance(est, c);
   const falta = est.estado === "curso" ? faltaDe(est, c) : [];
   const d = debe(est);
-  // V122 (maqueta V136, foto 3): lo que le falta, cada cosa en su etiqueta.
+  // V123 (maqueta V144, "9. C"): siempre los mismos cuadritos (verde ya está,
+  // amarillo falta): Récord, Gorra, Cédula, Foto y Equipo. Cédula y foto cuentan
+  // si las subió o si se marcaron en la tabla. Aparte, el certificado médico.
+  const enCurso = est.estado === "curso";
+  const cuadritos = enCurso
+    ? [
+        leTocaPaso(est, c, "record") && { t: "Récord", ok: hechoPaso(est, "record") },
+        leTocaPaso(est, c, "gorra") && { t: "Gorra", ok: hechoPaso(est, "gorra") },
+        { t: "Cédula", ok: !!b.docFoto || hechoPaso(est, "identificacion") },
+        { t: "Foto", ok: !!b.foto || hechoPaso(est, "foto") },
+        leTocaPaso(est, c, "equipos") && { t: "Equipo", ok: hechoPaso(est, "equipos") },
+      ].filter(Boolean)
+    : [];
   const avisosEst = [
-    !b.foto && "Falta foto",
-    !b.docFoto && "Falta cédula",
-    est.estado === "curso" && leTocaPaso(est, c, "record") && !hechoPaso(est, "record") && "Récord de entrenamiento pendiente",
+    !enCurso && !b.foto && "Falta foto",
+    !enCurso && !b.docFoto && "Falta cédula",
     pideCertificado(est.etapas?.declaracion) && !est.etapas?.certMedico && "Necesita certificado médico",
   ].filter(Boolean);
   const sub = espera
@@ -486,6 +527,15 @@ function FilaDeCurso({ db, est, ir, espera, p, nitrox = false }) {
             <i style={{ width: `${a.pct}%` }} />
           </span>
         )}
+        {!espera && cuadritos.length > 0 && (
+          <span className="ce-cuadritos">
+            {cuadritos.map((x) => (
+              <i key={x.t} className={x.ok ? "ok" : ""} title={x.ok ? `${x.t}: listo` : `${x.t}: falta`}>
+                {x.t}
+              </i>
+            ))}
+          </span>
+        )}
         {/* V122 (maqueta V136): los avisos de cada estudiante. */}
         {!espera && avisosEst.length > 0 && (
           <span className="ce-avisos-est">
@@ -496,7 +546,7 @@ function FilaDeCurso({ db, est, ir, espera, p, nitrox = false }) {
         )}
       </span>
       {/* V67 ("3"): sin "Ver montos", no sale lo del pago. */}
-      {p?.montos === false ? null : d > 0 ? <span className="vj-chip rojo">Debe {rd(d)}</span> : pagoListo(est) ? <span className="vj-chip verde">Pagado</span> : <span className="vj-chip gris">Sin precio</span>}
+      {p?.montos === false ? null : d > 0 ? <span className="vj-chip rojo">Debe pago</span> : pagoListo(est) ? <span className="vj-chip verde">Pagado</span> : <span className="vj-chip gris">Sin precio</span>}
     </button>
   );
 }
@@ -906,6 +956,7 @@ export function CalendarioLunes({ valor, onChange, marcados = [] }) {
 
 // V57 -- Crear o editar un curso (una fecha de un curso de la Base de datos).
 function FormCurso({ db, form, setForm, yo, ops, avisar, alCrear }) {
+  const [infoDia, setInfoDia] = useState(false);
   const c = db.cursos.find((x) => x.id === form.cursoId);
   // V100 (maqueta V102, "56. me gusta la C pero agrégale la casilla
   // obligatoria que tiene la B"): después de crear el curso, el segundo paso
@@ -962,7 +1013,18 @@ function FormCurso({ db, form, setForm, yo, ops, avisar, alCrear }) {
             calendario me gusta"): un calendario donde solo se tocan los
             lunes; en verde los que ya tienen ese mismo curso abierto. */}
         <div className="ce-campo-fecha">
-          <span>Empieza el</span>
+          {/* V123 (nota 12-dic, "2. ok"): la "i" para cuando el curso empieza otro día. */}
+          <span>
+            Empieza el
+            <button type="button" className="ce-info-i" aria-label="¿El curso empieza otro día?" aria-expanded={infoDia} onClick={() => setInfoDia(!infoDia)}>
+              i
+            </button>
+          </span>
+          {infoDia && (
+            <div className="ce-info-pop">
+              ¿El curso empieza otro día? Escoge el lunes de esa semana. Cuando el curso esté creado, cambias los días en &quot;Confirma el itinerario&quot; (o después, en la pestaña Itinerario).
+            </div>
+          )}
           <CalendarioLunes valor={form.inicio} onChange={(v) => setForm({ ...form, inicio: v })} marcados={c ? (db.fechas || []).filter((x) => x.activo && x.cursoId === c.id && x.id !== form.id).map((x) => x.inicio) : []} />
         </div>
       </div>

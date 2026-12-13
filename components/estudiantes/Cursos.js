@@ -578,6 +578,15 @@ function EditarCurso({ c, ops, yo, cats = CATEGORIAS_BASE, cerrar }) {
             al estudiante desde su ficha con "Enviar manual". */}
         <div className="ce-pasos-grupo-t">Manual del curso (PDF)</div>
         <ManualCurso id={f.id} manual={f.info?.manual} ops={ops} setManual={(m) => set("info", { ...(f.info || {}), manual: m || null })} />
+        {/* V123 (maqueta V148, "11. a"): qué leer para la primera clase; sale en el
+            correo del manual en un recuadro rojo. Vacío, no sale. */}
+        <label>
+          Qué leer para la primera clase
+          <input value={f.info?.leer || ""} maxLength={80} onChange={(e) => set("info", { ...(f.info || {}), leer: e.target.value })} placeholder="Ej. los capítulos 1 y 2" />
+          <span className="hint-text" style={{ margin: 0, fontWeight: 400 }}>
+            Sale en el correo del manual: &quot;Importante: antes de la primera clase debes leer … del manual.&quot; Vacío, no sale.
+          </span>
+        </label>
         {/* V55: solo SNSI, así que no se escoge escuela. */}
         {ESCUELAS.length > 1 && (
           <>

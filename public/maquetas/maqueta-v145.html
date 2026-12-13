@@ -1,0 +1,240 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Maqueta V145 declaración y manual</title>
+<style>
+:root{--pg:#e9eef2;--ink:#1a2733;--sub:#5c6b78;--card:#fff;--line:#d5dee5}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--pg:#11181f;--ink:#e6edf2;--sub:#9fb0bd;--card:#1a242d;--line:#2e3b46}}
+:root[data-theme="dark"]{--pg:#11181f;--ink:#e6edf2;--sub:#9fb0bd;--card:#1a242d;--line:#2e3b46}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--pg);color:var(--ink);overflow-x:clip}
+.maq{background:#1a2733;color:#fff;padding:14px 16px;font-size:14px;line-height:1.5}.maq b{font-size:16px}
+.wrap{max-width:1000px;margin:0 auto;padding:16px 16px 48px}
+.sec{margin:0 0 36px}.sec h2{font-size:19px;margin:0 0 4px}.sec p.d{margin:0 0 12px;color:var(--sub);font-size:14px;line-height:1.55}
+.par{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+.tres{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;align-items:start}
+@media (max-width:820px){.par,.tres{grid-template-columns:1fr}}
+.lab{font-size:13px;font-weight:800;letter-spacing:.05em;margin:0 0 6px;text-transform:uppercase}.lab.h{color:#8a97a3}.lab.n{color:#1f8f4e}
+.scr{background:#f4f6f8;border:1px solid #cfd8df;border-radius:16px;overflow:hidden;color:#1a2733;font-size:13.5px}
+.bar{background:#0a3d62;color:#fff;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:13px}
+.bar .ic{display:flex;gap:10px;align-items:center}
+.bell{position:relative;width:20px;height:20px;display:inline-block}
+.bell svg{width:20px;height:20px}
+.bell i{position:absolute;top:-5px;right:-7px;background:#cd3b28;color:#fff;font-style:normal;font-size:10px;font-weight:800;border-radius:999px;padding:0 5px;line-height:15px}
+.in{padding:12px}
+.ord{background:#fff;border:1px solid #e3eaef;border-radius:12px;overflow:hidden}
+.o{display:flex;justify-content:space-between;gap:8px;padding:9px 11px;border-bottom:1px solid #eef2f5;align-items:center}
+.o:last-child{border-bottom:none}
+.o b{font-size:13px}.o small{display:block;color:#c0392b;font-size:11.5px;font-weight:600}
+.o .no{color:#6b7a87;font-weight:600}
+.o .f{font-weight:800;color:#0a3d62;font-size:12.5px;white-space:nowrap}
+.chip{display:inline-block;border-radius:999px;padding:2px 8px;font-size:11px;font-weight:800;margin-left:4px;vertical-align:1px}
+.chip.nota{background:#fff1c9;color:#7a4b00;border:1px solid #f0d39a}
+.chip.nota:before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:#e08a00;margin-right:5px;vertical-align:1px}
+.chip.ep{background:#fdf1e2;color:#a35a00}
+.ht{font-size:12px;font-weight:800;color:#0a3d62;margin:2px 2px 8px}
+.ficha{background:#fff;border:1px solid #e3eaef;border-radius:12px;padding:11px}
+.ficha .k{font-size:11px;color:#6b7a87}.ficha .v{font-weight:800;margin-bottom:6px}
+.ni{background:#eef3f7;border:1px solid #e3eaef;border-radius:12px;padding:9px;margin-top:8px}
+.ni .t{font-size:11px;font-weight:800;color:#5c6b78;letter-spacing:.04em;text-transform:uppercase;margin-bottom:6px}
+.nota{background:#fff;border:1px solid #e3eaef;border-radius:10px;padding:8px 9px;font-size:13px}
+.nota.new{border:2px solid #e3a500;background:#fffaf0}
+.nota .m{display:flex;justify-content:space-between;font-size:11.5px;color:#6b7a87;margin-bottom:3px;gap:6px}
+.nota .m .q{color:#c0392b;font-weight:700}
+.nueva{background:#e3a500;color:#fff;border-radius:6px;font-size:10px;font-weight:800;padding:1px 6px;margin-left:5px}
+.leida{margin-top:6px;font-size:12px;color:#1f6b44;font-weight:700}
+.leida.no{color:#8a97a3}
+.btok{display:inline-block;margin-top:7px;background:#0a3d62;color:#fff;border-radius:8px;padding:6px 10px;font-weight:800;font-size:12.5px}
+.add{display:flex;gap:6px;margin-top:8px}.add span{flex:1;border:1px solid #cfd8de;border-radius:8px;padding:6px 8px;color:#9aa6b0;background:#fff;font-size:12.5px}.add b{background:#8395a7;color:#fff;border-radius:8px;padding:6px 10px;font-size:12.5px}
+.camp{background:#fff;border:1px solid #cfd8de;border-radius:12px;box-shadow:0 8px 22px rgba(0,0,0,.12);margin:8px 12px 12px auto;width:92%}
+.camp .h{font-weight:800;padding:9px 11px;border-bottom:1px solid #eef2f5;font-size:13px}
+.camp .it{padding:9px 11px;border-bottom:1px solid #eef2f5;font-size:12.5px;line-height:1.4}.camp .it:last-child{border-bottom:none}
+.camp .it small{display:block;color:#8a97a3;font-size:11px}
+.camp .it.nl{background:#f4f9ff}
+.toast{margin:10px 12px 0;background:#fff;border:1px solid #cfd8de;border-left:5px solid #1f8f4e;border-radius:12px;box-shadow:0 8px 22px rgba(0,0,0,.14);padding:10px 11px;display:flex;gap:10px;align-items:center;font-size:13px}
+.toast b{display:block}.toast small{color:#6b7a87;font-size:12px}
+.toast .ver{margin-left:auto;background:#0a3d62;color:#fff;border-radius:8px;padding:5px 9px;font-weight:800;font-size:12px;white-space:nowrap}
+.toast .x{color:#8a97a3;font-weight:800;padding:0 2px}
+.ops{display:flex;gap:7px;flex-wrap:wrap;margin:0 0 12px}
+.op{border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:8px 13px;font-size:13.5px;font-weight:800;cursor:pointer;font-family:inherit;color:var(--ink)}
+.op.on{border-color:#cd3b28;background:#fdecea;color:#8a1f12}
+.nota2{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;font-size:14px;line-height:1.55;margin-top:12px}
+.nota2 p{margin:0 0 6px}
+.cl{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px}
+@media (max-width:700px){.cl{grid-template-columns:1fr}}
+.ci{display:flex;gap:8px;align-items:flex-start;padding:8px;border:1px solid var(--line);border-radius:10px;cursor:pointer;font-size:13.5px;line-height:1.35;background:var(--card)}
+.ci input{margin-top:2px;width:16px;height:16px;flex:0 0 auto}
+.ci small{display:block;color:var(--sub);font-size:12px}
+.back{color:#1e6091;font-weight:700;font-size:13px;margin-bottom:4px;display:block}
+.miga{font-size:12px;color:#5c6b78;margin-bottom:6px}.miga b{color:#1e6091}
+.flecha{font-size:13px;line-height:1.7;background:#fff;border:1px solid #e3eaef;border-radius:12px;padding:10px 12px}
+.flecha .ok{color:#1f6b44;font-weight:800}.flecha .mal{color:#c0392b;font-weight:800}
+
+.chip.esp{background:#efe9fb;color:#5b3aa6;border:1px solid #d6c8f3}
+.chip.ya{background:#e8f6ee;color:#1f6b44;border:1px solid #bfe3cc}
+.chip.ll{background:#e6f1fb;color:#1e6091}
+.box{background:#f5f1fd;border:1.5px solid #d6c8f3;border-radius:12px;padding:10px;margin-top:8px;font-size:13px;color:#3f2a78}
+.box b{display:block;margin-bottom:2px}
+.box .bt2{display:inline-block;margin-top:7px;border:1px solid #cfd8de;background:#fff;color:#0a3d62;border-radius:8px;padding:5px 9px;font-weight:800;font-size:12px}
+.pick{background:#fff;border:1px solid #cfd8de;border-radius:12px;margin-top:8px;overflow:hidden}
+.pick .h{padding:8px 10px;font-weight:800;font-size:12.5px;border-bottom:1px solid #eef2f5}
+.pick .r{padding:9px 10px;border-bottom:1px solid #eef2f5;font-size:13px;display:flex;justify-content:space-between;gap:6px}
+.pick .r:last-child{border-bottom:none}.pick .r.on{background:#f5f1fd;font-weight:700}
+.pick small{color:#6b7a87}
+.btn1{display:inline-block;background:#0a3d62;color:#fff;border-radius:9px;padding:8px 12px;font-weight:800;font-size:13px}
+.btn2{display:inline-block;background:#fff;color:#0a3d62;border:1px solid #cfd8de;border-radius:9px;padding:8px 12px;font-weight:800;font-size:13px}
+.lista{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 16px;font-size:14px;line-height:1.6}
+.lista ol{margin:0;padding-left:20px}
+.q{background:#fff8e1;border:1.5px solid #f3d27a;border-radius:14px;padding:12px 16px;font-size:14.5px;line-height:1.6;color:#3d2c00}
+.q ol{margin:0;padding-left:20px}
+
+.reglas{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+@media (max-width:820px){.reglas{grid-template-columns:1fr 1fr}}
+@media (max-width:460px){.reglas{grid-template-columns:1fr}}
+.regla{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;font-size:14px;line-height:1.45}
+.regla .n{display:inline-flex;width:24px;height:24px;border-radius:50%;background:#0a3d62;color:#fff;font-weight:800;font-size:13px;align-items:center;justify-content:center;margin-bottom:6px}
+.regla b{display:block;margin-bottom:4px}
+.regla small{display:inline-block;font-size:12px;font-weight:800;border-radius:999px;padding:1px 8px}
+.regla small.tu{background:#e6eef5;color:#0a3d62}
+.regla small.yo{background:#e8f6ee;color:#1f6b44}
+.ej{background:var(--card);border:1px dashed var(--line);border-radius:14px;padding:12px 14px;font-size:14px;line-height:1.55;margin-top:12px}
+.rec{display:inline-block;font-size:11px;font-weight:800;color:#1f6b44;background:#e8f6ee;border-radius:999px;padding:1px 7px;margin-left:4px}
+.chip.ya:before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:#1f8f4e;margin-right:5px;vertical-align:1px}
+.boxv{background:#eef8f2;border:1.5px solid #bfe3cc;border-radius:12px;padding:10px;margin-top:8px;font-size:13px;color:#1f5a3a}
+.boxv b{display:block;margin-bottom:2px}
+.gr,.o small.gr{color:#6b7a87;font-weight:600}
+.o .f{flex-shrink:0}
+.tec{background:#fff;border:1px solid #e3eaef;border-radius:12px;padding:10px 11px;margin-bottom:8px}
+.tec .t{font-size:16px;font-weight:800}
+.tec .s{font-size:12.5px;color:#5c6b78;margin-top:3px}
+.pill{display:inline-block;margin-left:6px;font-size:11.5px;font-weight:800;border-radius:999px;padding:2px 8px;vertical-align:2px;white-space:nowrap}
+.pill.r{color:#c0392b;background:#fdecea}
+.pill.m{color:#5b3aa6;background:#efe9fb}
+.donde{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 16px;font-size:14px;line-height:1.6;margin-bottom:12px}
+.donde ol{margin:0;padding-left:20px}
+
+.mk{outline:2.5px solid #cd3b28;outline-offset:2px;border-radius:6px}
+.mkv{outline:2.5px solid #1f8f4e;outline-offset:2px;border-radius:6px}
+.flecha{font-size:12px;font-weight:800;margin-top:6px}.flecha.r{color:#cd3b28}.flecha.v{color:#1f8f4e}
+.chip.cnt{background:#e6eef5;color:#0a3d62;border:1px solid #c9d8e6}
+.grupo{border:1.5px solid #c9d8e6;border-radius:12px;margin:8px;overflow:hidden;background:#fbfdff}
+.grupo .gh{background:#e6eef5;color:#0a3d62;font-weight:800;font-size:12px;padding:6px 10px}
+.boxc{background:#f3f7fb;border:1.5px solid #c9d8e6;border-radius:12px;padding:10px;margin-top:8px;font-size:13px;color:#0a3d62}
+.boxc b{display:block;margin-bottom:4px}
+.boxc .li{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-top:1px solid #dde7ef;font-size:12.5px}
+.boxc .li:first-of-type{border-top:none}
+.boxc .li u{color:#1e6091;text-decoration:none;font-weight:800}
+.tabla{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;font-size:13.5px}
+.tabla th,.tabla td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+.tabla th{font-size:12px;color:var(--sub);text-transform:uppercase;letter-spacing:.04em}
+.tabla td.n{font-weight:800;color:var(--sub);width:28px}
+.tabla td.w{color:var(--sub);width:30%}
+.tabla tr:last-child td{border-bottom:none}
+.tabla .sm{display:block;color:var(--sub);font-size:12.5px;margin-top:2px}
+@media (max-width:640px){.tabla td.w{width:auto}.tabla thead{display:none}.tabla tr{display:block;border-bottom:1px solid var(--line);padding:6px 0}.tabla td{display:block;border:none;padding:3px 10px}.tabla td.n{display:inline-block}}
+.perm{background:#fff;border:1px solid #e3eaef;border-radius:12px;overflow:hidden}
+.perm .r{display:flex;justify-content:space-between;align-items:center;padding:9px 11px;border-bottom:1px solid #eef2f5;font-size:13px;gap:8px}
+.perm .r:last-child{border-bottom:none}
+.perm .r.nuevo{background:#eef8f2}
+.sw{width:34px;height:20px;border-radius:999px;background:#cfd8de;position:relative;flex:0 0 auto}
+.sw:after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff}
+.sw.on{background:#1f8f4e}.sw.on:after{left:16px}
+.nv{font-size:10.5px;font-weight:800;color:#fff;background:#1f8f4e;border-radius:5px;padding:1px 5px;margin-left:6px}
+.conf{background:#fff;border:1px solid #cfd8de;border-radius:12px;padding:10px;margin-top:8px;font-size:13px;box-shadow:0 6px 16px rgba(0,0,0,.08)}
+
+.chip.cnt b{font-weight:900}
+.tarj{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.tj{border:1.5px solid #c9d8e6;background:#fff;border-radius:10px;padding:6px 8px;font-size:12px;line-height:1.3;min-width:0;flex:1 1 30%}
+.tj b{display:block;color:#0a3d62;font-size:12.5px}
+.tj.esta{border-color:#0a3d62;background:#e6eef5}
+.tj small{color:#5c6b78}
+.pt{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:0}
+.pt.g{background:#1f8f4e}.pt.s{background:#9aa6b0}.pt.m{background:#7a5bd0}
+.prog{height:7px;border-radius:999px;background:#dde7ef;overflow:hidden;margin:6px 0 4px}.prog i{display:block;height:100%;width:33%;background:#1f8f4e}
+
+.mini{background:#fff;border:1px solid #e3eaef;border-radius:12px;padding:12px;font-size:13.5px;color:#1a2733}
+.av{display:inline-block;border-radius:999px;padding:4px 10px;font-size:12.5px;font-weight:800;margin:0 5px 6px 0;border:1.5px solid #e3d3a6;background:#fff8e6;color:#6b4a00}
+.av.b{background:#fff;color:#1a2733;border-color:#d5dee5}
+.av.r{background:#fdecea;color:#a12a1c;border-color:#f3c3bb}
+.av.v{background:#e8f6ee;color:#1f6b44;border-color:#bfe3cc}
+.av.nv{outline:2.5px solid #1f8f4e;outline-offset:2px}
+.tabs{display:flex;gap:16px;border-bottom:2px solid #e3eaef;margin-top:10px;font-weight:800;font-size:13px;color:#6b7a87;flex-wrap:wrap}
+.tabs span{padding:6px 0}.tabs .on{color:#5b4300;border-bottom:3px solid #8a6d1a;margin-bottom:-2px}
+.cab{display:flex;gap:10px;align-items:center}
+.dia{background:#fbf1d0;border-radius:10px;width:54px;text-align:center;padding:5px 0;color:#6b4a00;font-weight:800;font-size:11px;line-height:1.2}.dia b{display:block;font-size:20px;color:#2b2200}
+.tit{font-size:17px;font-weight:800;color:#0a3d62}.sub{font-size:12.5px;color:#5c6b78}
+.tach{text-decoration:line-through;text-decoration-color:#cd3b28;text-decoration-thickness:2px}
+.est{background:#fff;border:1px solid #e3eaef;border-radius:12px;padding:10px 12px;margin-top:8px}
+.est .top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.est .nm{font-weight:800}.est .et{font-size:12.5px;color:#5c6b78}
+.pbar{height:6px;border-radius:999px;background:#e9edf0;margin:5px 0 6px;max-width:220px;overflow:hidden}.pbar i{display:block;height:100%;width:12%;background:#8a6d1a}
+.tag{display:inline-block;border-radius:999px;padding:2px 8px;font-size:11.5px;font-weight:800;background:#fff3d6;color:#6b4a00;margin:0 4px 4px 0}
+.tag.r{background:#fdecea;color:#a12a1c}
+.falta{font-size:12.5px;color:#6b4a00;font-weight:700}
+.chk{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+.chk span{font-size:11.5px;font-weight:700;border-radius:8px;padding:2px 7px;border:1px solid #e3eaef;color:#5c6b78}
+.chk span.ok{background:#e8f6ee;color:#1f6b44;border-color:#bfe3cc}
+.chk span.no{background:#fff3d6;color:#6b4a00;border-color:#f0d39a}
+.seg{display:inline-flex;border:1.5px solid #c9d3dc;border-radius:999px;overflow:hidden;font-size:12.5px;font-weight:800}
+.seg span{padding:5px 11px;color:#334}.seg span.on{background:#0a3d62;color:#fff}
+.tp{width:100%;border-collapse:collapse;font-size:12px;margin-top:8px;background:#fff;border:1px solid #e3eaef;border-radius:10px;overflow:hidden}
+.tp th,.tp td{padding:6px 5px;text-align:center;border-bottom:1px solid #eef2f5}.tp th:first-child,.tp td:first-child{text-align:left}
+.cir{display:inline-block;width:16px;height:16px;border-radius:50%;border:2px solid #c9d3dc}
+.info{display:inline-flex;width:18px;height:18px;border-radius:50%;border:1.5px solid #1e6091;color:#1e6091;font-size:11px;font-weight:900;align-items:center;justify-content:center;font-style:italic;margin-left:6px;vertical-align:1px}
+.pop{background:#0a3d62;color:#fff;border-radius:10px;padding:8px 10px;font-size:12.5px;line-height:1.45;margin-top:6px}
+.lnk{color:#1e6091;font-weight:800;text-decoration:underline;font-size:13px}
+.it{display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-bottom:1px dashed #e7d9a8;font-size:12.5px;color:#4a3a00}
+.itb{background:#fdf3d3;border-radius:10px;padding:8px 10px}
+.mail{background:#fff;border:1px solid #e3eaef;border-radius:12px;overflow:hidden;font-size:13px}
+.mail .h{background:#6cb6e0;color:#c0392b;font-weight:900;text-align:center;padding:8px;font-size:18px;letter-spacing:.05em}
+.mail .c{padding:10px 12px;line-height:1.5}.mail .bt{display:inline-block;background:#c0392b;color:#fff;border-radius:999px;padding:6px 14px;font-weight:800;margin:4px 0}
+.decl{font-size:12.5px;line-height:1.5}.decl b{display:block;margin-top:7px;color:#1a2733}
+.decl .nuevo{background:#eef8f2;border-left:3px solid #1f8f4e;padding:2px 7px;margin-top:6px;border-radius:4px}
+.cmp{width:100%;border-collapse:collapse;font-size:13px;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.cmp td,.cmp th{padding:7px 9px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.cmp th{font-size:12px;color:var(--sub);text-transform:uppercase}
+.si{color:#1f8f4e;font-weight:800}.nn{color:#cd3b28;font-weight:800}.med{color:#b5691f;font-weight:800}
+.op2{font-size:13px;font-weight:800;margin:10px 0 6px;color:var(--ink)}
+
+.tel{background:#f3f6f9;border:1px solid #cfd8df;border-radius:18px;overflow:hidden;color:#1a2733;font-size:13.5px}
+.tel .gh{background:#55b7e6;text-align:center;padding:8px;color:#c0392b;font-weight:900;font-size:20px;letter-spacing:.06em;position:relative}
+.tel .gh i{position:absolute;right:0;top:0;background:#f6ce46;color:#222;font-style:normal;font-size:11px;font-weight:800;padding:4px 8px;border-radius:0 0 0 10px}
+.tel .cd{background:#fff;border:1px solid #e3eaef;border-radius:14px;margin:10px;padding:12px}
+.tel h4{margin:0 0 2px;font-size:17px}.tel .s{color:#5c6b78;font-size:12.5px;margin-bottom:8px}
+.imp{background:#f0f4f8;border-radius:10px;padding:8px 10px}.imp b{display:block;margin-bottom:4px}
+.imp ul{margin:0;padding-left:18px}.imp li{margin:2px 0}
+.imp .lk{color:#1e7fb8;font-weight:800;margin-top:6px;display:block}
+.nv2{background:#e8f6ee;border-radius:4px;padding:0 3px;color:#1a5a36}
+.ck{display:flex;gap:7px;margin-top:9px;font-weight:700;color:#5c6b78;font-size:12.5px}.ck span:first-child{width:16px;height:16px;border:1.5px solid #9aa6b0;border-radius:4px;flex:0 0 auto;margin-top:1px}
+.dc{font-size:12.5px;line-height:1.5}.dc h5{margin:9px 0 2px;font-size:13px;display:flex;gap:6px;align-items:baseline}.dc h5 small{color:#8a97a3;font-weight:800}
+.dc .new{background:#eef8f2;border-left:3px solid #1f8f4e;padding:1px 6px;border-radius:3px}
+.mv{font-size:11px;font-weight:800;color:#1f6b44;background:#e8f6ee;border-radius:999px;padding:1px 6px}
+.crit{border:2px solid #c0392b;background:#fdecea;color:#7a1d12;border-radius:10px;padding:8px 10px;margin:8px 0;font-size:13px;line-height:1.45}
+.crit b{display:block;font-size:13.5px;margin-bottom:2px}
+</style>
+</head><body>
+<div class="maq"><b>Maqueta V145 · La declaración reorganizada y el correo del manual</b><br>Tus puntos 7 y 11 de la V144. Lo demás ya está programado. Nombres de prueba.</div>
+<div class="wrap">
+
+<div class="sec"><h2>7. La declaración: el orden y lo que sale</h2>
+<p class="d">Te propongo este orden: primero lo que el estudiante debe saber (riesgos y salud), después lo que se compromete a hacer (normas), luego lo legal (responsabilidad y renuncia, Gus Dive Center y SNSI), sus datos y al final los menores. En verde lo nuevo.</p>
+<div class="op2">Lo que sale primero, al registrarse ("Antes de seguir")</div>
+<div class="par"><div><div class="lab h">Hoy</div><div class="tel"><div class="gh">GUS<i>SNSI</i></div><div class="cd"><h4>Antes de seguir</h4><div class="s">Lee y acepta la declaración del curso.</div><div class="imp"><b>Lo importante:</b><ul><li>El buceo tiene riesgos. Tu instructor te enseña a manejarlos.</li><li>Sigues siempre sus instrucciones y las normas de seguridad.</li><li>Nos dices la verdad sobre tu salud.</li><li>Si no sigues las instrucciones, la responsabilidad es tuya.</li></ul><span class="lk">Leer la declaración completa ›</span></div><div class="ck"><span></span><span>Leí y acepto la declaración de riesgos y responsabilidad.</span></div></div></div></div><div><div class="lab n">Después</div><div class="tel"><div class="gh">GUS<i>SNSI</i></div><div class="cd"><h4>Antes de seguir</h4><div class="s">Lee y acepta la declaración del curso.</div><div class="imp"><b>Lo importante:</b><ul><li>El buceo tiene riesgos. Tu instructor te enseña a manejarlos.</li><li>Nos dices la verdad sobre tu salud <span class="nv2">y no buceas con alcohol ni drogas</span>.</li><li>Sigues siempre sus instrucciones <span class="nv2">y no sales de su vista</span>.</li><li><span class="nv2">Los riesgos propios del buceo son tuyos: renuncias a reclamar por ellos.</span></li><li><span class="nv2">Usamos tus datos solo para el curso y tu certificación.</span></li></ul><span class="lk">Leer la declaración completa ›</span></div><div class="ck"><span></span><span>Leí y acepto la declaración de riesgos, responsabilidad <span class="nv2">y renuncia</span>.</span></div></div></div></div></div>
+<div class="op2" style="margin-top:18px">Al tocar "Leer la declaración completa"</div>
+<div class="par"><div><div class="lab h">Hoy (5 partes)</div><div class="tel"><div class="gh">GUS<i>SNSI</i></div><div class="cd dc"><h4>Declaración del curso</h4><h5>Riesgos del buceo</h5>El buceo es emocionante, pero tiene riesgos, como cualquier actividad en el agua: lesiones por presión, enfermedad de descompresión y, en casos graves, la muerte. El curso existe para que aprendas a prevenirlos y a manejarlos, siempre con tu instructor.<h5>Tu salud</h5>Para bucear hay que estar en buena salud. Debes decirnos la verdad sobre tus condiciones médicas y tus medicamentos. Si tienes alguna, te pediremos un certificado médico antes de entrar al agua.<h5>Normas y seguridad</h5>Te comprometes a seguir las instrucciones de tu instructor, a no separarte del grupo y a avisar si no te sientes bien.<h5>Responsabilidad</h5>Entiendes que Gus Dive Center, SNSI y sus instructores no responden por lo que pase si no sigues las instrucciones o si no dijiste la verdad sobre tu salud.<h5>Menores de edad</h5>Si el estudiante es menor de edad, su padre, madre o tutor acepta en su nombre.</div></div></div><div><div class="lab n">Después (7 partes, en este orden)</div><div class="tel"><div class="gh">GUS<i>SNSI</i></div><div class="cd dc"><h4>Declaración del curso</h4><h5>1. Riesgos del buceo</h5>El buceo es emocionante, pero tiene riesgos, como cualquier actividad en el agua: lesiones por presión, enfermedad de descompresión, <span class="new">embolia</span> y, en casos graves, la muerte. <span class="new">Algunas inmersiones se hacen lejos de una cámara hiperbárica.</span> El curso existe para que aprendas a prevenirlos y a manejarlos, siempre con tu instructor.<h5>2. Tu salud</h5>Para bucear hay que estar en buena salud <span class="new">y razonablemente en forma: no hace falta ser atleta, pero bucear exige esfuerzo físico</span>. Debes decirnos la verdad sobre tus condiciones médicas y tus medicamentos; si tienes alguna, te pediremos un certificado médico antes de entrar al agua. <span class="new">Si tomas medicamentos, consulta a tu médico antes del curso. No se puede bucear bajo los efectos del alcohol o de drogas.</span><h5>3. Normas y seguridad</h5>Te comprometes a seguir las instrucciones de tu instructor, a <span class="new">no salir de su vista ni</span> separarte del grupo y a avisar si no te sientes bien.<h5>4. Responsabilidad y renuncia</h5><span class="new">Los riesgos propios del buceo son tuyos.</span> Gus Dive Center, SNSI, sus instructores y su personal no responden por lo que pase si no sigues las instrucciones o si no dijiste la verdad sobre tu salud. <span class="new">Renuncias a reclamarles por lesiones o daños durante el curso, salvo que sean por su culpa. Esto vale también para tus herederos.</span><h5>5. Gus Dive Center y SNSI <span class="mv">nuevo</span></h5><span class="new">Gus Dive Center y sus instructores son miembros de SNSI: usan su marca y sus programas, pero trabajan por su cuenta. SNSI no dirige lo que hacen.</span><h5>6. Tus datos <span class="mv">nuevo</span></h5><span class="new">Usamos tus datos y documentos solo para el curso y para tu certificación con SNSI.</span><h5>7. Menores de edad</h5>Si el estudiante es menor de edad, su padre, madre o tutor acepta en su nombre <span class="new">y asume toda la responsabilidad</span>.</div></div></div></div>
+<div class="nota2">El mismo texto sale en el PDF de la declaración que va al Drive y en el récord de entrenamiento. Quienes ya aceptaron la de hoy se quedan con la suya. Como es un documento legal, conviene que SNSI o un abogado le echen un ojo antes de usarla.</div>
+</div>
+
+<div class="sec"><h2>11. Correo del manual: que se vea que es crucial</h2>
+<div class="par"><div><div class="lab h">Hoy</div><div class="mail"><div class="h">GUS</div><div class="c"><b style="font-size:15px">Tu manual de Open Water Diver</b><br>Hola FT,<br>Aquí tienes el manual del curso para que vayas estudiando antes de la primera clase.<div style="text-align:center"><span class="bt">Descargar el manual</span></div>¡Nos vemos pronto!<br>Gus Dive Center</div></div></div><div><div class="lab n">Después</div><div class="mail"><div class="h">GUS</div><div class="c"><b style="font-size:15px">Tu manual de Open Water Diver</b><br>Hola FT,<br>Aquí tienes el manual del curso para que vayas estudiando antes de la primera clase.<div class="crit"><b>Importante: lee los capítulos 1 y 2 antes de la primera clase.</b>Es clave para que puedas seguir la clase. Si no los lees, te vas a perder.</div><div style="text-align:center"><span class="bt">Descargar el manual</span></div>¡Nos vemos pronto!<br>Gus Dive Center</div></div></div></div>
+<div class="nota2">Sigue pendiente cómo se pone el texto: <b>a)</b> el mismo en todos los cursos ("capítulos 1 y 2"), o <b>b)</b> un campo en Catálogo › Editar curso, "Qué leer para la primera clase", y cada curso tiene lo suyo (si está vacío, no sale el recuadro). Yo prefiero la b: con la b, al subir te lo dejo puesto en Open Water.</div>
+</div>
+
+<div class="sec"><h2>Preguntas</h2>
+<div class="q"><ol>
+<li value="6"><b>Nombres de las prácticas:</b> los cambié solo en lo que ve el estudiante. ¿También en el app de ustedes (tabla, ficha, récord)?</li>
+<li value="7"><b>Declaración:</b> ¿así el orden y lo que sale? ¿Cambiarías algún texto?</li>
+<li value="11"><b>Correo del manual:</b> ¿así el recuadro rojo? ¿a o b?</li>
+</ol></div>
+</div>
+
+</div>
+</body></html>

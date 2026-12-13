@@ -2,7 +2,7 @@
 
 import { Fragment, useState } from "react";
 import { posTeoriaNitrox, TEORIA_NITROX } from "@/lib/estudiantes/junto";
-import { DIAS_PARA_ESCOGER, sumarDiasISO, fechaCortaItinerario, horaBonita, choques, itinerarioDe, itinerarioDelCurso, cambiosItinerario, esExamen } from "@/lib/estudiantes/itinerario";
+import { DIAS_PARA_ESCOGER, sumarDiasISO, fechaCortaItinerario, horaBonita, choques, itinerarioDe, itinerarioDelCurso, cambiosItinerario, esExamen, lineaParaEstudiante } from "@/lib/estudiantes/itinerario";
 import { linkWhatsApp } from "@/lib/estudiantes/modelo";
 import CampoHora24 from "@/components/CampoHora24";
 
@@ -130,7 +130,8 @@ export function ConfirmarItinerario({ f, c, ops, titulo, alTerminar, alSaltar, a
       )}
       {items.length > 0 && (
         <button type="button" className="ce-iti-reset" onClick={() => setItems(itinerarioDelCurso(c, f.inicio))}>
-          Volver al del Catálogo
+          {/* V123 (nota 12-dic, "3. c"). */}
+          Deshacer los cambios del itinerario
         </button>
       )}
       <label className="ce-iti-chk">
@@ -225,7 +226,7 @@ export function TarjetaItinerario({ f, c, ops, gente = [], nitrox = false, abier
                     <a
                       key={g.id || g.nombre}
                       className="btn secondary vj-mini"
-                      href={linkWhatsApp(g.cel, `Hola ${String(g.nombre || "").split(" ")[0]}, te escribimos de Gus Dive Center: cambiamos el itinerario de tu curso de ${c?.nombre || ""}.\n${aviso.map((x) => `- ${x}`).join("\n")}\nCualquier duda, escríbenos.`)}
+                      href={linkWhatsApp(g.cel, `Hola ${String(g.nombre || "").split(" ")[0]}, te escribimos de Gus Dive Center: cambiamos el itinerario de tu curso de ${c?.nombre || ""}.\n${aviso.map((x) => `- ${lineaParaEstudiante(x)}`).join("\n")}\nCualquier duda, escríbenos.`)}
                       target="_blank"
                       rel="noopener noreferrer"
                     >

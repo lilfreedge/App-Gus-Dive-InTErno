@@ -8,7 +8,7 @@ import { soloDigitos, formatoCedula, celValido, rd, fechaObj, fechaCorta, hoyISO
 import { leerPersona, guardarPersona, olvidarPersona, enApp, leerInicio, guardarInicio } from "@/lib/app-gus";
 import InstalarApp from "@/components/InstalarApp";
 import { IconHome, IconEstudiantes, IconDivingMask, IconCalendar, IconUser, IconMapPin, IconBell, IconArrowLeft, IconInstagram, IconGlobe, IconCheck, IconInfo } from "@/components/icons";
-import { horaBonita } from "@/lib/estudiantes/itinerario";
+import { horaBonita, nombreParaEstudiante } from "@/lib/estudiantes/itinerario";
 import { agruparCursos } from "@/lib/estudiantes/categorias";
 
 // V81 -- "App Gus" (maqueta V82 aprobada: "1. app gus", "2. ok"; y "¿hay
@@ -312,7 +312,7 @@ function Cursos({ catalogo, cursos, categorias = null, mensaje = "" }) {
     // etc"): la duración sale día por día, del itinerario del curso. Si el
     // curso no tiene itinerario, queda el texto de antes.
     const nitrox = ES_OWD.test(String(c.nombre || "").trim()) ? catalogo.find((x) => ES_NITROX.test(String(x.nombre || "").trim())) || null : null;
-    const dias = (Array.isArray(c.semana) ? c.semana : []).map((t, i) => ({ dia: `${DIA_NOMBRE[i % 7]}${i >= 7 ? " siguiente" : ""}`, texto: String(t || "").trim() })).filter((x) => x.texto);
+    const dias = (Array.isArray(c.semana) ? c.semana : []).map((t, i) => ({ dia: `${DIA_NOMBRE[i % 7]}${i >= 7 ? " siguiente" : ""}`, texto: nombreParaEstudiante(String(t || "").trim()) })).filter((x) => x.texto);
     return (
       <>
         <button className="ag-volver" onClick={() => setAbierto(null)}>

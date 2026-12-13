@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { getProfileYUser, tieneAcceso } from "@/lib/roles";
+import { MODELOS_IA } from "@/lib/ia";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -47,7 +48,8 @@ export async function POST(request) {
   try {
     // V38 -- si el modelo no existe en la cuenta (cambian de nombre con el
     // tiempo), se prueba el siguiente de la lista en vez de fallar.
-    const modelos = [...new Set([process.env.ANTHROPIC_MODEL, "claude-haiku-4-5", "claude-sonnet-4-5"].filter(Boolean))];
+    // V123: la lista sale de lib/ia.js (claude-sonnet-4-5 ya se retiró).
+    const modelos = MODELOS_IA();
     let data = null;
     for (const modelo of modelos) {
       const res = await fetch("https://api.anthropic.com/v1/messages", {

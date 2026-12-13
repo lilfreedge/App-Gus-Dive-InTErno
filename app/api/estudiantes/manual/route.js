@@ -39,7 +39,7 @@ export async function POST(request) {
 
   const curso = est.curso || c?.nombre || "tu curso";
   const nombre = primerNombre(b?.nombre || "") || "";
-  const ok = await mandarCorreoManual({ correo: b?.correo, nombre, curso, link: firmado.signedUrl, origen: origenDe(request) });
+  const ok = await mandarCorreoManual({ correo: b?.correo, nombre, curso, link: firmado.signedUrl, origen: origenDe(request), leer: c?.info?.leer || "" });
   if (ok) return NextResponse.json({ ok: true, via: "correo" });
   return NextResponse.json({ ok: true, via: "whatsapp", url: firmado.signedUrl });
 }

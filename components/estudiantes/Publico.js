@@ -11,10 +11,10 @@ import { IconCheck, IconLock, IconCamera } from "@/components/icons";
 import { subirArchivo, avisarDrive } from "@/lib/estudiantes/subir";
 import { leerPersona, guardarPersona } from "@/lib/app-gus";
 import InstalarApp, { VolverInicio, useAppGusActiva } from "@/components/InstalarApp";
-import { fechaCortaItinerario, horaBonita, itinerarioDeCatalogo } from "@/lib/estudiantes/itinerario";
+import { fechaCortaItinerario, horaBonita, itinerarioDeCatalogo, nombreParaEstudiante } from "@/lib/estudiantes/itinerario";
 import { esOwd, esNitrox } from "@/lib/estudiantes/junto";
 import { agruparCursos } from "@/lib/estudiantes/categorias";
-import { DECLARACION_RESUMEN, DECLARACION_COMPLETA, SALUD_LISTA, SALUD_AIRE, SALUD_OTRO } from "@/lib/estudiantes/declaracion";
+import { DECLARACION_RESUMEN, DECLARACION_COMPLETA, DECLARACION_SNSI, ACEPTO_TEXTO, SALUD_LISTA, SALUD_AIRE, SALUD_DENTAL, SALUD_OTRO } from "@/lib/estudiantes/declaracion";
 
 // Control Estudiantes -- el link de registro del estudiante (público, sin
 // cuenta). Reemplaza el formulario de Google. Opción D de la maqueta:
@@ -309,7 +309,7 @@ function InfoCurso({ c, cerrar, escoger }) {
 function Semana({ inicio, semana, itinerario, plantilla }) {
   // V106 (maqueta V110): si el curso tiene su itinerario en el Catálogo, sale ese.
   const lista = Array.isArray(itinerario) && itinerario.length ? itinerario : itinerarioDeCatalogo(semana, inicio, plantilla);
-  const dias = lista.map((x) => ({ dia: x.cuadrar || !x.fecha ? "Por cuadrar" : fechaCortaItinerario(x.fecha), texto: `${x.t}${x.cuadrar ? " · lo cuadras con el instructor" : x.hora ? ` · ${horaBonita(x.hora)}` : ""}` }));
+  const dias = lista.map((x) => ({ dia: x.cuadrar || !x.fecha ? "Por cuadrar" : fechaCortaItinerario(x.fecha), texto: `${nombreParaEstudiante(x.t)}${x.cuadrar ? " · lo cuadras con el instructor" : x.hora ? ` · ${horaBonita(x.hora)}` : ""}` }));
   if (!dias.length) return null;
   // V106 ("agrega la palabra 'itinerario' encima"): con su título.
   return (
@@ -1232,18 +1232,19 @@ export default function EstudiantePublico({ cursos, categorias = null, tienda, c
             <div className="pb-h">Lee y acepta la declaración del curso.</div>
             <div className="ce-decl-resumen">
               <b>Lo importante:</b>
-              <ul>
+              {/* V123 (maqueta V150, "8"): numerada, en el mismo orden que la completa. */}
+              <ol>
                 {DECLARACION_RESUMEN.map((t) => (
                   <li key={t}>{t}</li>
                 ))}
-              </ul>
+              </ol>
               <button type="button" className="pb-link" style={{ margin: "4px 0 0" }} onClick={() => setVerDecl(true)}>
                 Leer la declaración completa ›
               </button>
             </div>
             <label className="ce-decl-ck">
               <input type="checkbox" checked={acepta} onChange={(e) => setAcepta(e.target.checked)} />
-              <span>{menor ? `Leí y acepto la declaración en nombre de ${primerNombre(m.nombre) || "mi representado"}.` : "Leí y acepto la declaración de riesgos y responsabilidad."}</span>
+              <span>{menor ? `Leí y acepto la declaración en nombre de ${primerNombre(m.nombre) || "mi representado"}.` : ACEPTO_TEXTO}</span>
             </label>
             <button className="pb-btn" disabled={!acepta} onClick={() => ir("salud")}>
               Seguir
@@ -1253,19 +1254,42 @@ export default function EstudiantePublico({ cursos, categorias = null, tienda, c
             </button>
           </div>
         )}
+        {/* V123 (maqueta V150, "8. 1"): la completa con el mismo orden y número que
+            "Lo importante", y abajo "Ver la declaración de SNSI": el texto de su
+            formulario tal cual (imágenes), con "‹ Volver". */}
         {verDecl && (
           <div className="ce-info-fondo" onClick={() => setVerDecl(false)}>
-            <div className="ce-info" onClick={(e) => e.stopPropagation()}>
+            {/* key: al cambiar de una a otra, empieza arriba. */}
+            <div key={String(verDecl)} className="ce-info" onClick={(e) => e.stopPropagation()}>
               <button type="button" className="ce-info-x" onClick={() => setVerDecl(false)} aria-label="Cerrar">
                 ×
               </button>
-              <b className="ce-info-t">Declaración del curso</b>
-              {DECLARACION_COMPLETA.map(([t, x]) => (
-                <div key={t} className="ce-decl-sec">
-                  <b>{t}</b>
-                  <p>{x}</p>
-                </div>
-              ))}
+              {verDecl === "snsi" ? (
+                <>
+                  <button type="button" className="ce-decl-volver" onClick={() => setVerDecl(true)}>
+                    ‹ Volver
+                  </button>
+                  <b className="ce-info-t">Declaración de SNSI</b>
+                  {DECLARACION_SNSI.map((src) => (
+                    <img key={src} className="ce-decl-img" src={src} alt="Declaración de SNSI" />
+                  ))}
+                </>
+              ) : (
+                <>
+                  <b className="ce-info-t">Declaración del curso</b>
+                  {DECLARACION_COMPLETA.map(([t, x], i) => (
+                    <div key={t} className="ce-decl-sec">
+                      <b>
+                        {i + 1}. {t}
+                      </b>
+                      <p>{x}</p>
+                    </div>
+                  ))}
+                  <button type="button" className="ce-decl-snsi" onClick={() => setVerDecl("snsi")}>
+                    Ver la declaración de SNSI
+                  </button>
+                </>
+              )}
               <button className="pb-btn" onClick={() => setVerDecl(false)}>
                 Cerrar
               </button>
@@ -1278,7 +1302,7 @@ export default function EstudiantePublico({ cursos, categorias = null, tienda, c
             <div className="pb-t">Tu salud</div>
             <div className="pb-h">{menor ? `Marca lo que le aplique a ${primerNombre(m.nombre) || "tu representado"}.` : "Marca lo que te aplique."}</div>
             <div className="ce-salud">
-              {SALUD_LISTA.map((t) => (
+              {[...SALUD_LISTA, SALUD_DENTAL].map((t) => (
                 <label key={t} className="ce-salud-ck">
                   <input type="checkbox" checked={salud.includes(t)} onChange={(e) => setSalud((x) => (e.target.checked ? [...x, t] : x.filter((y) => y !== t)))} />
                   <span>{t}</span>

@@ -10,7 +10,7 @@ import { docValido, buscarPorDoc, celCoincide, logLink, edadHoy, tokenMenor, pue
 import { avisarEquipoEst } from "@/lib/estudiantes/avisar";
 import { cedulaValida, MSG_CEDULA_MALA } from "@/lib/viajes/modelo";
 import { origenDe } from "@/lib/direccion";
-import { limpiarItinerario, itinerarioDelCurso } from "@/lib/estudiantes/itinerario";
+import { limpiarItinerario, itinerarioDelCurso, nombreParaEstudiante } from "@/lib/estudiantes/itinerario";
 import { esOwd, esNitrox, owdDeNitrox, nitroxDeOwd, posTeoriaNitrox, TEORIA_NITROX } from "@/lib/estudiantes/junto";
 
 // Un celular de 10 dígitos puede estar guardado con el "1" de EE.UU. delante
@@ -121,12 +121,13 @@ export async function POST(request) {
       // V96 (app Gus Dive, "Mi curso"): cómo va en cada paso, el examen, el
       // instructor y los días del curso (del itinerario del Catálogo), para la
       // pantalla de su progreso.
-      const pasos = pasosDe(e, c).map((p) => ({ k: p.k, t: p.t, v: (e.pasos || {})[p.k] || "pendiente" }));
+      // V123: los nombres de las prácticas como los ve el estudiante.
+      const pasos = pasosDe(e, c).map((p) => ({ k: p.k, t: nombreParaEstudiante(p.t), v: (e.pasos || {})[p.k] || "pendiente" }));
       const examen = c?.llevaExamen === false ? null : { v: e.examen || "pendiente", t: nombreExamen(e.examen || "pendiente") };
       const itin = limpiarItinerario(fechaPor[e.fechaId]?.itinerario);
       let dias = itin
-        ? itin.map((x) => ({ fecha: x.fecha || "", texto: x.t, hora: x.hora || "", cuadrar: !!x.cuadrar }))
-        : itinerarioDelCurso(c, e.fechaInicio).map((x) => ({ fecha: x.fecha || "", texto: x.t, hora: x.hora || "", cuadrar: !!x.cuadrar }));
+        ? itin.map((x) => ({ fecha: x.fecha || "", texto: nombreParaEstudiante(x.t), hora: x.hora || "", cuadrar: !!x.cuadrar }))
+        : itinerarioDelCurso(c, e.fechaInicio).map((x) => ({ fecha: x.fecha || "", texto: nombreParaEstudiante(x.t), hora: x.hora || "", cuadrar: !!x.cuadrar }));
       // V101 (maqueta V105, "76. B"): el Nitrox con el Open Water. En el Open
       // Water sale "Teoría Nitrox" (por cuadrar) después del examen; en el
       // Nitrox, con qué Open Water va y su teoría por cuadrar.

@@ -42,7 +42,8 @@ import { cursoDe, buzoDe, nitroxJuntoDe, owdJuntoDe } from "./Inicio";
 import { nuevoId } from "@/lib/estudiantes/datos";
 import { TambienParaOtros, otrosParaPaso } from "./PasosGrupo";
 import FechaNacimiento from "@/components/FechaNacimiento";
-import { pideCertificado, SALUD_OTRO } from "@/lib/estudiantes/declaracion";
+import { pideCertificado, pideDentista, SALUD_OTRO } from "@/lib/estudiantes/declaracion";
+import { esOwd } from "@/lib/estudiantes/junto";
 import { createClient } from "@/lib/supabase/client";
 
 // V60 ("164"): los intereses abiertos de esta persona (por su ficha de buzo o
@@ -189,9 +190,17 @@ function RecordEntrenamiento({ db, est, b, c, fecha }) {
           <span className={x.ok ? "ce-rec-ok" : "ce-rec-falta"}>{x.ok ? "Listo" : x.falta}</span>
         </div>
       ))}
-      <button type="button" className="btn secondary vj-mini" style={{ marginTop: 8 }} onClick={() => window.open(`/api/estudiantes/record?id=${encodeURIComponent(est.id)}`, "_blank", "noopener")}>
-        Ver récord (PDF)
-      </button>
+      {/* V123 (maqueta V148, "13. ok"): las 2 versiones: la de Gus y la de SNSI (por ahora solo Open Water). */}
+      <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 8 }}>
+        <button type="button" className="btn secondary vj-mini" onClick={() => window.open(`/api/estudiantes/record?id=${encodeURIComponent(est.id)}`, "_blank", "noopener")}>
+          Récord Gus (PDF)
+        </button>
+        {esOwd(c?.nombre || est.curso) && (
+          <button type="button" className="btn secondary vj-mini" onClick={() => window.open(`/api/estudiantes/record?id=${encodeURIComponent(est.id)}&v=snsi`, "_blank", "noopener")}>
+            Récord SNSI (PDF)
+          </button>
+        )}
+      </div>
     </div>
   );
 }
@@ -285,6 +294,8 @@ function DeclaracionSalud({ est, etapas, puede, marcar }) {
         <span>En buena forma física</span>
         <span>{dc.forma ? "Sí" : "No lo marcó"}</span>
       </div>
+      {/* V123 (maqueta V148, "12"): lo dental pide que consulte con su dentista. */}
+      {pideDentista(dc) && <div className="ce-salud-aviso">Que consulte con su dentista antes de entrar al agua.</div>}
       {pide &&
         (etapas.certMedico ? (
           <Hecho titulo="Certificado médico recibido" sello={etapas.certMedico} />
@@ -299,6 +310,140 @@ function DeclaracionSalud({ est, etapas, puede, marcar }) {
           </>
         ))}
       {!pide && <div className="hint-text" style={{ margin: "6px 0 0" }}>Todo en orden.</div>}
+    </div>
+  );
+}
+
+// V123 (maqueta V150, "15. 3": "si y pon un fácil acceso a ver la cédula que
+// subió el cliente"): el lugar de nacimiento para el récord de SNSI. El app lo
+// lee de la cédula (sola en los Open Water, la primera vez que se abre la ficha
+// con esa cédula; en los demás, con "Leer de la cédula") y la tienda lo
+// confirma o lo corrige. Solo lo confirmado sale en el récord de SNSI.
+// Sin el SQL (migration_114) no sale.
+const MOTIVO_LUGAR = {
+  sin_llave: "Para leerlo de la cédula falta la llave de la IA en Vercel.",
+  formato: "La cédula está en un formato que no se puede leer (HEIC). Escríbelo.",
+  grande: "La foto de la cédula pesa mucho para leerla. Escríbelo.",
+  no_se_lee: "No se pudo leer de la cédula. Escríbelo.",
+  sin_cedula: "Todavía no tiene la cédula subida.",
+};
+let iaSinLlave = false; // para no volver a preguntar en cada ficha
+function LugarNacimiento({ b, p, ops, yo, auto }) {
+  const lec = b.lugarLectura || null;
+  const deEsta = lec && lec.de === b.docFoto ? lec : null;
+  const [leyendo, setLeyendo] = useState(false);
+  const [error, setError] = useState("");
+  const [texto, setTexto] = useState(null); // escribiéndolo / corrigiéndolo
+  async function leer() {
+    setLeyendo(true);
+    setError("");
+    try {
+      const r = await fetch("/api/estudiantes/lugar", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ buzoId: b.id }) }).then((x) => x.json());
+      if (r?.ok && r.lectura) await ops.cambiarBuzo(b, { lugarLectura: r.lectura });
+      else {
+        if (r?.motivo === "sin_llave") iaSinLlave = true;
+        setError(MOTIVO_LUGAR[r?.motivo] || "No se pudo leer ahora. Prueba otra vez más tarde.");
+      }
+    } catch {
+      setError("No se pudo leer ahora. Prueba otra vez más tarde.");
+    }
+    setLeyendo(false);
+  }
+  useEffect(() => {
+    if (auto && p.estudiantes && b.docFoto && !b.lugar && !deEsta && !iaSinLlave) leer();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [b.id, b.docFoto]);
+  function confirmar(valor) {
+    const v = String(valor || "").trim().slice(0, 80);
+    if (!v) return;
+    const corrigio = !deEsta?.texto || v !== deEsta.texto;
+    ops.cambiarBuzo(b, { lugar: v, lugarLectura: { ...(lec || {}), confirmadoPor: yo.corto, confirmadoEn: new Date().toISOString(), corregido: corrigio } }, `${corrigio ? "Escribió" : "Confirmó"} el lugar de nacimiento de ${b.nombre}: ${v}`);
+    setTexto(null);
+  }
+  const verCedula = b.docFoto && p.documentos && (
+    <button type="button" className="ce-lugar-ver" onClick={() => ops.verArchivo(b.docFoto)}>
+      <IconEye size={14} /> Ver la cédula
+    </button>
+  );
+  let cuerpo;
+  if (texto !== null)
+    cuerpo = (
+      <div className="ce-lugar-caja">
+        <input className="ce-input" autoFocus maxLength={80} placeholder="Ej.: Santo Domingo, D.N." value={texto} onChange={(e) => setTexto(e.target.value)} onKeyDown={(e) => e.key === "Enter" && confirmar(texto)} />
+        <div className="ce-lugar-bts">
+          <button type="button" className="btn vj-mini ce-lugar-ok" disabled={!texto.trim()} onClick={() => confirmar(texto)}>
+            Guardar
+          </button>
+          <button type="button" className="btn secondary vj-mini" onClick={() => setTexto(null)}>
+            Cancelar
+          </button>
+          {verCedula}
+        </div>
+      </div>
+    );
+  else if (b.lugar)
+    cuerpo = (
+      <span className="ce-lugar-val">
+        {b.lugar}
+        <span className="ce-lugar-nota">
+          {lec?.confirmadoPor ? `${lec.corregido ? "Escrito" : "Confirmado"} por ${lec.confirmadoPor}` : "Confirmado"}
+          {p.estudiantes && (
+            <>
+              {" · "}
+              <a className="vj-link" onClick={() => setTexto(b.lugar)}>
+                Cambiar
+              </a>
+            </>
+          )}
+        </span>
+        {verCedula}
+      </span>
+    );
+  else if (leyendo) cuerpo = <span className="ce-lugar-nota">Leyendo la cédula…</span>;
+  else if (deEsta?.texto)
+    cuerpo = (
+      <div className="ce-lugar-caja leido">
+        <b>Leído de la cédula: {deEsta.texto}</b>
+        <div className="ce-lugar-bts">
+          {p.estudiantes && (
+            <>
+              <button type="button" className="btn vj-mini ce-lugar-ok" onClick={() => confirmar(deEsta.texto)}>
+                Confirmar
+              </button>
+              <button type="button" className="btn secondary vj-mini" onClick={() => setTexto(deEsta.texto)}>
+                Corregir
+              </button>
+            </>
+          )}
+          {verCedula}
+        </div>
+      </div>
+    );
+  else
+    cuerpo = (
+      <div className="ce-lugar-caja">
+        <span className="ce-lugar-nota">{error || (deEsta?.motivo ? MOTIVO_LUGAR[deEsta.motivo] || MOTIVO_LUGAR.no_se_lee : b.docFoto ? "Sin confirmar." : "Sin cédula subida.")}</span>
+        {(p.estudiantes || verCedula) && (
+          <div className="ce-lugar-bts">
+            {p.estudiantes && (
+              <button type="button" className="btn secondary vj-mini" onClick={() => setTexto("")}>
+                Escribirlo
+              </button>
+            )}
+            {p.estudiantes && b.docFoto && !deEsta && !iaSinLlave && (
+              <button type="button" className="btn secondary vj-mini" onClick={leer}>
+                Leer de la cédula
+              </button>
+            )}
+            {verCedula}
+          </div>
+        )}
+      </div>
+    );
+  return (
+    <div className={`ce-dato ce-lugar${texto !== null || (!b.lugar && !leyendo) ? " abierto" : ""}`}>
+      <span>Lugar de nacimiento</span>
+      {cuerpo}
     </div>
   );
 }
@@ -347,6 +492,7 @@ export function Ficha({ db, p, yo, ops, ir, avisar, id }) {
     !b.foto && ["Falta foto", "a"],
     !b.docFoto && ["Falta cédula", "a"],
     pideCertificado(etapas.declaracion) && !etapas.certMedico && ["Necesita certificado médico", "a"],
+    pideDentista(etapas.declaracion) && ["Que consulte con su dentista", "a"],
     est.estado === "curso" && leTocaPaso(est, c, "record") && !hechoPaso(est, "record") && ["Récord de entrenamiento pendiente", "a"],
     nitroxJunto && ["Con Nitrox", ""],
   ].filter(Boolean);
@@ -1018,6 +1164,7 @@ export function Ficha({ db, p, yo, ops, ir, avisar, id }) {
               <span>Nació</span>
               <span>{b.nac ? `${fechaCorta(b.nac)} de ${b.nac.slice(0, 4)} (${edad(b.nac)} años)` : "—"}</span>
             </div>
+            {"lugar" in b && <LugarNacimiento b={b} p={p} ops={ops} yo={yo} auto={esOwd(c?.nombre || est.curso)} />}
             <div className="ce-dato">
               <span>Dirección</span>
               <span>{b.direccion || "—"}</span>

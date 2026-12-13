@@ -3116,6 +3116,21 @@ html[data-theme="dark"] .ce-app { --ce-claro: #3a3010; --ce-texto: #f3d77a; }
 .ce-dato { display: flex; justify-content: space-between; gap: 10px; font-size: 14px; padding: 7px 0; border-bottom: 1px solid var(--superficie-suave); }
 .ce-dato > span:first-child { color: var(--texto-suave); }
 .ce-dato > span:last-child { text-align: right; }
+/* V123 (maqueta V150, "15"): lugar de nacimiento leído de la cédula. */
+.ce-lugar.abierto { flex-wrap: wrap; }
+.ce-lugar > span:first-child { white-space: nowrap; }
+.ce-lugar .btn.ce-lugar-ok { background: #0a3d62; color: #fff; border-color: #0a3d62; }
+.ce-lugar .btn.ce-lugar-ok:disabled { opacity: .5; }
+.ce-lugar.abierto > .ce-lugar-caja { flex: 1 1 100%; }
+.ce-lugar-val { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
+.ce-lugar-nota { font-size: 12px; color: var(--texto-suave); display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px; justify-content: flex-end; }
+.ce-lugar-caja { border-radius: 10px; padding: 8px 10px; background: var(--superficie-suave); font-size: 13px; text-align: left; }
+.ce-lugar-caja.leido { background: #fff4dc; border: 1px solid #f0d39a; color: #6b4a00; }
+.ce-lugar-caja .ce-input { margin: 0; }
+.ce-lugar-bts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 7px; align-items: center; }
+.ce-lugar-bts .btn { margin: 0; }
+.ce-lugar-ver { display: inline-flex; align-items: center; gap: 4px; border: 0; background: none; padding: 0; font: inherit; font-size: 12.5px; font-weight: 800; color: #1e7fb8; cursor: pointer; }
+.ce-lugar-bts .ce-lugar-ver { margin-left: 2px; }
 .ce-pago-top { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 6px 0 8px; }
 .ce-pago-top div { background: var(--superficie-suave); border-radius: 10px; padding: 8px; text-align: center; }
 .ce-pago-top b { display: block; font-size: 15px; }
@@ -3259,11 +3274,16 @@ html[data-theme="dark"] .ce-app { --ce-claro: #3a3010; --ce-texto: #f3d77a; }
 .ce-cat-n { font-size: 12.5px; color: #6b7a87; white-space: nowrap; min-width: 64px; text-align: right; }
 /* V121 (maqueta V126, "3"): leer y aceptar, y el cuestionario de salud. */
 .ce-decl-resumen { background: #f4f8fb; border-radius: 12px; padding: 10px 12px; font-size: 14px; line-height: 1.5; margin: 6px 0 10px; text-align: left; }
-.ce-decl-resumen ul { margin: 4px 0 0; padding-left: 18px; }
+.ce-decl-resumen ul, .ce-decl-resumen ol { margin: 4px 0 0; padding-left: 18px; }
+.ce-decl-resumen li { margin: 3px 0; }
 .ce-decl-ck { display: flex; gap: 8px; align-items: flex-start; font-size: 14px; margin: 10px 0 4px; text-align: left; cursor: pointer; }
 .ce-decl-ck input { width: 18px; height: 18px; margin: 1px 0 0; flex: 0 0 auto; }
 .ce-decl-sec { text-align: left; margin: 8px 0; font-size: 14px; line-height: 1.5; }
 .ce-decl-sec p { margin: 2px 0 0; }
+/* V123 (maqueta V150, "8"): botón al texto de SNSI y sus imágenes. */
+.ce-decl-snsi { display: block; width: 100%; margin: 12px 0 4px; border: 1.5px solid #1e7fb8; background: #fff; color: #1e7fb8; border-radius: 12px; padding: 10px; font: inherit; font-weight: 800; font-size: 14px; cursor: pointer; }
+.ce-decl-volver { border: 0; background: none; color: #1e7fb8; font: inherit; font-weight: 800; padding: 0; margin: 0 0 6px; cursor: pointer; }
+.ce-decl-img { display: block; width: 100%; height: auto; border: 1px solid #eef2f5; border-radius: 6px; margin-top: 8px; }
 .ce-salud { text-align: left; }
 .ce-salud-ck { display: flex; gap: 8px; align-items: flex-start; font-size: 14px; padding: 7px 0; border-bottom: 1px solid #eef2f5; cursor: pointer; }
 .ce-salud-ck input { width: 18px; height: 18px; margin: 1px 0 0; flex: 0 0 auto; }
@@ -4669,3 +4689,18 @@ html[data-theme="dark"] .ce-iti-avisar { background: #12301f; border-color: #1f5
 .odc-punto.g { background: #1f8f4e; }
 .odc-punto.m { background: #7a5bd0; }
 .tec-linea.cliente { color: #0a3d62; font-weight: 700; font-size: 13.5px; }
+
+/* V123 (maqueta V144): la "i" de Crear curso, avisos que filtran, cuadritos del
+   estudiante y pestañas de "Control del curso". */
+.ce-info-i { display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; margin-left: 6px; border-radius: 50%; border: 1.5px solid #1e6091; background: #fff; color: #1e6091; font: italic 900 11px/1 Georgia, serif; cursor: pointer; vertical-align: 1px; padding: 0; }
+.ce-info-pop { background: #0a3d62; color: #fff; border-radius: 10px; padding: 8px 10px; font-size: 13px; line-height: 1.45; margin: 4px 0 8px; font-weight: 500; }
+.ce-av.sel { outline: 2.5px solid currentColor; outline-offset: 1px; }
+.ce-filtro-curso { display: flex; justify-content: space-between; align-items: center; gap: 8px; background: #fff8e6; border: 1px solid #f0d39a; color: #6b4a00; border-radius: 10px; padding: 7px 10px; margin: 0 0 8px; font-size: 13px; font-weight: 700; }
+.ce-filtro-curso button { background: none; border: 0; color: #1e6091; font: inherit; font-weight: 800; cursor: pointer; text-decoration: underline; padding: 0; }
+.ce-cuadritos { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; }
+.ce-cuadritos i { font-style: normal; font-size: 11.5px; font-weight: 700; border-radius: 7px; padding: 1px 7px; background: #fff4dc; color: #7a4b00; border: 1px solid #f0d39a; }
+.ce-cuadritos i.ok { background: #e8f6ee; color: #1f6b44; border-color: #bfe3cc; }
+.ce-tp-pest { display: flex; gap: 2px; flex-wrap: wrap; position: relative; z-index: 2; margin-bottom: -1px; }
+.ce-tp-pest button { border: 1px solid transparent; border-bottom: 0; border-radius: 10px 10px 0 0; background: transparent; color: #8a97a3; padding: 7px 13px; font: inherit; font-size: 13px; font-weight: 800; cursor: pointer; }
+.ce-tp-pest button.sel { background: #fff; color: #06324f; border-color: var(--borde); }
+.ce-tp-pest + .ce-tp-wrap { border-top-left-radius: 0; }

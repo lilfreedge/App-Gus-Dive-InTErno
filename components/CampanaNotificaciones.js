@@ -49,7 +49,11 @@ export default function CampanaNotificaciones({ app, appsAvisos = null, tecnico 
     const { data: u } = await supabase.auth.getUser();
     const yoId = u?.user?.id;
     const [{ data: ns }, { data: avs }, { data: leidos }] = await Promise.all([
-      supabase.from("notificaciones").select("*").eq("app", app).order("creado_en", { ascending: false }).limit(12),
+      // V123 (nota 12-dic: "el 9+ es falso, no hay tantas notificaciones"): el
+      // número cuenta TODAS las no leídas, pero la lista traía solo las 12 más
+      // recientes (leídas o no), así que las no leídas más viejas nunca salían.
+      // Ahora trae las no leídas (hasta 50).
+      supabase.from("notificaciones").select("*").eq("app", app).is("leida_en", null).order("creado_en", { ascending: false }).limit(50),
       supabase.from("avisos_fijos").select("*").in("app", appsAvisos || [app]).eq("activo", true),
       yoId ? supabase.from("avisos_fijos_leidos").select("aviso_id, ocurrencia").eq("user_id", yoId) : Promise.resolve({ data: [] }),
     ]);
@@ -76,6 +80,16 @@ export default function CampanaNotificaciones({ app, appsAvisos = null, tecnico 
     setNoLeidas((c) => Math.max(0, c - ids.length));
   }
 
+  // V123: "Marcar todo leído" marca todas las no leídas de esta app, también
+  // las que no caben en la lista.
+  async function marcarTodas() {
+    const ahora = new Date().toISOString();
+    const { error } = await supabase.from("notificaciones").update({ leida_en: ahora }).eq("app", app).is("leida_en", null);
+    if (error) return marcarLeidas(sinLeer.map((n) => n.id));
+    setLista((l) => (l || []).map((n) => (n.leida_en ? n : { ...n, leida_en: ahora })));
+    setNoLeidas(0);
+  }
+
   const sinLeer = (lista || []).filter((n) => !n.leida_en);
 
   return (
@@ -89,7 +103,7 @@ export default function CampanaNotificaciones({ app, appsAvisos = null, tecnico 
           <div className="campana-head">
             <b>Notificaciones</b>
             {sinLeer.length > 0 && (
-              <button type="button" className="campana-link" onClick={() => marcarLeidas(sinLeer.map((n) => n.id))}>
+              <button type="button" className="campana-link" onClick={marcarTodas}>
                 Marcar todo leído
               </button>
             )}

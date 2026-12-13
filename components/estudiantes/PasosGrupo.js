@@ -317,18 +317,20 @@ export function TablaPasos({ db, c, gente, ops }) {
 
   return (
     <div className="ce-tp">
+      {/* V123 (maqueta V144, "10. C y control del curso"): el título y las
+          pestañas pegadas a la tabla. */}
       <div className="ce-tp-cab">
-        <b>Pasos del grupo</b>
-        {grupos.length > 1 && (
-          <span className="ce-tp-sw">
-            {grupos.map((x, i) => (
-              <button key={x.t} type="button" className={i === Math.min(gi, grupos.length - 1) ? "sel" : ""} onClick={() => (setGi(i), setCol(null))}>
-                {x.t}
-              </button>
-            ))}
-          </span>
-        )}
+        <b>Control del curso</b>
       </div>
+      {grupos.length > 1 && (
+        <div className="ce-tp-pest" role="tablist">
+          {grupos.map((x, i) => (
+            <button key={x.t} type="button" role="tab" aria-selected={i === Math.min(gi, grupos.length - 1)} className={i === Math.min(gi, grupos.length - 1) ? "sel" : ""} onClick={() => (setGi(i), setCol(null))}>
+              {x.t}
+            </button>
+          ))}
+        </div>
+      )}
       <div className="ce-tp-wrap">
         <table className="ce-tp-t">
           <thead>
