@@ -12,7 +12,8 @@ import { formatFecha } from "@/lib/format";
 // casos internos"). Cualquiera que vea la orden las ve y escribe, también el
 // técnico ("si. Cualquiera puede"). El cliente nunca las ve. Tabla
 // ordenes_notas_internas (migration_75.sql); si todavía no existe, no sale.
-export default function NotasInternas({ ordenId, nombre = "", puedeQuitarTodas = false }) {
+// V125 (maqueta V162): `verLeidas` = el Titular; solo él ve "Leída por".
+export default function NotasInternas({ ordenId, nombre = "", puedeQuitarTodas = false, verLeidas = false }) {
   const supabase = createClient();
   const [notas, setNotas] = useState(null);
   const [yoId, setYoId] = useState(null);
@@ -21,8 +22,9 @@ export default function NotasInternas({ ordenId, nombre = "", puedeQuitarTodas =
   const [quitando, setQuitando] = useState(null);
   const [error, setError] = useState("");
   // V122 (maqueta V139, "1. A"): quién leyó cada nota. Al abrir la orden, las
-  // notas de los demás quedan leídas por mí (y al que la escribió le llega
-  // "Fulano leyó tu nota"). `nuevas`: las que no había leído antes de abrir.
+  // notas de los demás quedan leídas por mí. `nuevas`: las que no había leído
+  // antes de abrir. V125 (maqueta V162, "2. sí, quítalo"): al que la escribió
+  // ya no le llega "Fulano leyó tu nota"; la lectura queda en la bitácora.
   const [leidas, setLeidas] = useState([]);
   const [nuevas, setNuevas] = useState([]);
 
@@ -50,7 +52,6 @@ export default function NotasInternas({ ordenId, nombre = "", puedeQuitarTodas =
         const { data: hechas, error: eI } = await supabase.from("ordenes_notas_leidas").upsert(fila, { onConflict: "nota_id,user_id", ignoreDuplicates: true }).select();
         if (!eI && hechas?.length) {
           if (vivo) setLeidas((x) => [...x, ...hechas]);
-          fetch("/api/app-clientes/nota-aviso", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ leidas: hechas.map((h) => h.nota_id) }) }).catch(() => {});
         }
       }
     })();
@@ -92,7 +93,7 @@ export default function NotasInternas({ ordenId, nombre = "", puedeQuitarTodas =
         <IconLock size={14} /> Notas internas · no las ve el cliente
       </div>
       {notas.map((n) => {
-        const quienes = leidas.filter((x) => x.nota_id === n.id && x.user_id !== n.user_id);
+        const quienes = verLeidas ? leidas.filter((x) => x.nota_id === n.id && x.user_id !== n.user_id && x.user_id !== yoId) : [];
         const nueva = nuevas.includes(n.id);
         return (
         <div key={n.id} className={`nota-i${nueva ? " nota-i-nueva" : ""}`}>
@@ -119,7 +120,7 @@ export default function NotasInternas({ ordenId, nombre = "", puedeQuitarTodas =
               ))}
           </div>
           {n.texto}
-          {/* V122: quién la leyó (lo ve todo el que abre la orden). */}
+          {/* V122: quién la leyó. V125: solo lo ve el Titular, y sin contarse a sí mismo. */}
           {quienes.length > 0 && (
             <div className="nota-i-leida">
               Leída por {quienes.map((x) => x.nombre || "alguien").join(", ")}

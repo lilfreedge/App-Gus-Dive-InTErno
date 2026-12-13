@@ -12,6 +12,13 @@ import { useState } from "react";
 // reemplaza los <PlaceholderShot /> de abajo por <img src="/changelog/..." />.
 const ENTRADAS = [
   {
+    version: "V125",
+    fecha: "13 de diciembre, 2026",
+    titulo: "Órdenes por cliente en el Inicio, quién leyó las notas internas solo para el Titular y Solo ver debajo del nombre",
+    descripcion:
+      "App Equipos de clientes: el \"Leída por\" de las notas internas ahora solo lo ve el Titular (y no se cuenta a sí mismo). Quien escribió la nota y los demás ya no lo ven, y a quien la escribió ya no le llega el aviso de \"leyó tu nota\". Cada lectura queda en la Bitácora de la orden: \"Ana leyó la nota de Luis\", con la nota y la hora, y cuenta en \"Ver bitácora de la orden (N)\". En Selecciona tu espacio › Accesos a apps, \"Solo ver\" ya no es una columna como si fuera una app: va debajo del nombre de cada persona, con un interruptor (y la etiqueta \"Solo ver\" al lado del nombre cuando está prendido), y abajo dice que vale en Equipos de clientes y App Interno. En el Inicio de App Equipos de clientes hay dos pestañas arriba: \"Por estado\" (el Inicio de siempre) y \"Por cliente\": un cuadro por cada cliente con todas sus órdenes abiertas, dónde está cada una (Por trabajar, En proceso, En PH, En reparación, Por verificar, Para entregar o En Hold) y cuántas tiene listas; primero los clientes con más órdenes. Tocar una orden la abre, y al volver se queda en la pestaña que tenías. Sin SQL nuevo.",
+  },
+  {
     version: "V124",
     fecha: "13 de diciembre, 2026",
     titulo: "Enviar en vez de mandar, correo del presupuesto como los links y Más más ordenado",

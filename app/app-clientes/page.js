@@ -11,7 +11,8 @@ import AvisosFijos from "@/components/AvisosFijos";
 import { avisosParaMi } from "@/lib/avisos-fijos-server";
 import { esServicioHidrostatica, ordenesQueFaltan, CAMPOS_FALTAN, estaAfuera } from "@/lib/ordenes-estado";
 import ListaOrdenes from "./lista-ordenes";
-import { numerosPorCliente } from "@/lib/ordenes-cliente";
+import { numerosPorCliente, ordenesPorCliente } from "@/lib/ordenes-cliente";
+import InicioPestanas from "./inicio-pestanas";
 
 // Hub de App Equipos Clientes (23-sep-2026, primera versión real --
 // reemplaza el placeholder "próximamente"). Pedido explícito del
@@ -218,6 +219,12 @@ export default async function AppClientesPage() {
   // V51: avisos fijos de App Equipos de clientes.
   const avisosFijos = await avisosParaMi(supabase, { apps: ["clientes"], persona: profile });
 
+  // V125 (maquetas V162–V164, "1. B", color "1"): "Por cliente". Cada orden del
+  // Inicio una sola vez, con dónde está (si sale en dos secciones, manda la de
+  // más arriba en esta lista), agrupadas por cliente: primero los de más
+  // órdenes abiertas y, entre iguales, el que lleva más días.
+  const porCliente = ordenesPorCliente({ enHold: enEsperaConHold, enHidrostatica, enReparacion, porVerificar, listasParaEntregar, porTrabajar });
+
   // V122 (maqueta V139, "1. A"): "Nota nueva" en las órdenes con una nota
   // interna de otra persona que todavía no he leído (se lee al abrir la
   // orden). Sin migration_111, no sale.
@@ -242,21 +249,28 @@ export default async function AppClientesPage() {
         <NavArrowsClientesServer />
         <AvisosFijos avisos={avisosFijos} />
 
-        {/* Botón "+ Registrar orden" -- alineado a la derecha (28-sep-2026,
-            pedido explícito: "el boton que sale en inicio de 'registar
-            orden', ponlo para la derecha, igual que como esta en registro
-            de ordenes"), mismo lugar donde vive ese botón en el encabezado
-            de Registro de Órdenes (ver registro-client.js). */}
-        {puedeRegistrar && muestraBotonRegistrarInicio && (
-          <div style={{ marginBottom: 16, display: "flex", justifyContent: "flex-end" }}>
-            <Link href="/app-clientes/ordenes/nueva">
-              <button className="btn btn-primary" type="button" style={{ marginTop: 0, width: "auto" }}>
-                + Registrar orden
-              </button>
-            </Link>
-          </div>
-        )}
-
+        {/* V125 (maquetas V162–V164): pestañas "Por estado" / "Por cliente". */}
+        <InicioPestanas
+          clientes={porCliente}
+          arriba={
+            <>
+              {/* Botón "+ Registrar orden" -- alineado a la derecha (28-sep-2026,
+                  pedido explícito: "el boton que sale en inicio de 'registar
+                  orden', ponlo para la derecha, igual que como esta en registro
+                  de ordenes"), mismo lugar donde vive ese botón en el encabezado
+                  de Registro de Órdenes (ver registro-client.js). */}
+              {puedeRegistrar && muestraBotonRegistrarInicio && (
+                <div style={{ marginBottom: 16, display: "flex", justifyContent: "flex-end" }}>
+                  <Link href="/app-clientes/ordenes/nueva">
+                    <button className="btn btn-primary" type="button" style={{ marginTop: 0, width: "auto" }}>
+                      + Registrar orden
+                    </button>
+                  </Link>
+                </div>
+              )}
+            </>
+          }
+        >
         {/* V61 (nota del 3-nov): "necesito que arriba aparezca notificaciones para
             órdenes en hold": si hay alguna en Hold, sale arriba de todo, en rojo. */}
         {(enEspera || []).length > 0 && (
@@ -372,6 +386,7 @@ export default async function AppClientesPage() {
           fechaLabel="Fecha enviado"
           mostrarDiasAfuera
         />
+        </InicioPestanas>
       </div>
     </div>
   );

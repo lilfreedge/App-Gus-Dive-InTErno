@@ -1,0 +1,102 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Maqueta V161 Solo ver</title>
+<meta name="claude:search" content="Maqueta estática de la tabla Accesos a apps con la casilla Solo ver. Compara la tabla de hoy con tres maneras de ponerla para que no parezca una app más: separada, debajo del nombre o dentro de cada app.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* VOICE work · IDEA la tabla real de Accesos a apps · PICTURE las tablas mismas · COLOUR la del app · TYPE sistema · LAYOUT una tabla por opción, una debajo de otra */
+:root{--pg:#f4f6f8;--ink:#1a2733;--sub:#5c6b78;--card:#fff;--line:#dde4ea;--azul:#2f6fe4;--verde:#1f8f4e;--verdeF:#e6f5ec}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--pg:#11181f;--ink:#e6edf2;--sub:#9fb0bd;--card:#1a242d;--line:#2e3b46;--verdeF:#16301f}}
+:root[data-theme="dark"]{--pg:#11181f;--ink:#e6edf2;--sub:#9fb0bd;--card:#1a242d;--line:#2e3b46;--verdeF:#16301f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--pg);color:var(--ink);overflow-x:clip}
+.maq{background:#1a2733;color:#fff;padding:14px max(5vw,16px);font-size:14px;line-height:1.5}.maq b{font-size:16px}
+.wrap{max-width:1100px;margin:0 auto;padding:18px max(5vw,16px) 48px}
+.sec{margin:0 0 30px}
+.sec h2{font-size:19px;margin:0 0 4px}
+.sec p{margin:0 0 10px;font-size:14px;color:var(--sub);line-height:1.5}
+.lab{font-size:13px;font-weight:800;margin:0 0 6px}.lab.h{color:#8a97a3}.lab.n{color:var(--verde)}
+.scroll{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:14px}
+table{border-collapse:collapse;width:100%;min-width:640px;font-size:14px}
+th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:center;white-space:nowrap}
+th{font-size:13px;color:var(--sub);font-weight:700}
+th:first-child,td:first-child{text-align:left}
+tr:last-child td{border-bottom:0}
+.ck{display:inline-block;width:18px;height:18px;border-radius:4px;border:2px solid #9aa8b4;vertical-align:middle}
+.ck.on{background:var(--azul);border-color:var(--azul);position:relative}
+.ck.on::after{content:"";position:absolute;left:4px;top:0;width:5px;height:10px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.tag{font-size:11px;font-weight:800;color:#c0392b;background:#fde8e5;border-radius:8px;padding:2px 6px;margin-left:6px}
+.nuevo{background:var(--verdeF)}
+.sep{border-left:2px dashed var(--verde)}
+.sw{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--sub);font-weight:600}
+.sw i{width:30px;height:17px;border-radius:9px;background:#c5cfd8;position:relative;display:inline-block}
+.sw i::after{content:"";position:absolute;top:2px;left:2px;width:13px;height:13px;border-radius:50%;background:#fff}
+.sw.on i{background:var(--verde)}.sw.on i::after{left:15px}.sw.on{color:var(--verde)}
+.chip{display:inline-block;font-size:11.5px;font-weight:700;border-radius:8px;padding:2px 7px;background:#e8eef3;color:#4a5967;margin-left:6px}
+.sub{display:block;margin-top:5px}
+.sel{display:inline-flex;margin-top:6px;border:1px solid var(--line);border-radius:8px;overflow:hidden;font-size:11.5px;font-weight:700}
+.sel span{padding:2px 7px;color:var(--sub)}.sel span.on{background:var(--verde);color:#fff}
+.nota{font-size:13px;color:var(--sub);margin:8px 2px 0;line-height:1.5}
+.q{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 16px;font-size:14px;line-height:1.6}
+.q ol{margin:6px 0 0;padding-left:20px}
+</style>
+</head><body>
+
+<div class="maq"><b>Maqueta V161 · "Solo ver" en Accesos a apps</b><br>Hoy "Solo ver" parece una app más. Abajo, la tabla de hoy y 3 maneras de ponerla. Lo nuevo va en verde. Los nombres son de ejemplo.</div>
+
+<div class="wrap">
+
+<div class="sec">
+<h2>Hoy</h2>
+<p>"Solo ver" es otra columna igual a las apps. Además solo funciona en Equipos de clientes y App Interno, y eso no se nota.</p>
+<div class="lab h">Hoy</div>
+<div class="scroll"><table>
+<tr><th>Usuario</th><th>Equipos de clientes</th><th>Control Estudiantes</th><th>App Interno</th><th>Buceos</th><th>Alquiler</th><th>Solo ver</th></tr>
+<tr><td>Ana Gómez</td><td><span class="ck on"></span></td><td><span class="ck"></span></td><td><span class="ck on"></span></td><td><span class="ck"></span></td><td><span class="ck"></span></td><td><span class="ck"></span></td></tr>
+<tr><td>Luis Pérez</td><td><span class="ck on"></span></td><td><span class="ck on"></span></td><td><span class="ck on"></span></td><td><span class="ck on"></span></td><td><span class="ck"></span></td><td><span class="ck on"></span></td></tr>
+<tr><td>Pipe <span class="tag">Titular</span></td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+</table></div>
+</div>
+
+<div class="sec">
+<h2>A. Separada de las apps</h2>
+<p>Se queda al final, pero con una raya que la separa, otro título y un interruptor en vez de casilla.</p>
+<div class="lab n">Después · A</div>
+<div class="scroll"><table>
+<tr><th>Usuario</th><th>Equipos de clientes</th><th>Control Estudiantes</th><th>App Interno</th><th>Buceos</th><th>Alquiler</th><th class="sep nuevo">Restricción</th></tr>
+<tr><td>Ana Gómez</td><td><span class="ck on"></span></td><td><span class="ck"></span></td><td><span class="ck on"></span></td><td><span class="ck"></span></td><td><span class="ck"></span></td><td class="sep nuevo"><span class="sw"><i></i>Solo ver</span></td></tr>
+<tr><td>Luis Pérez</td><td><span class="ck on"></span></td><td><span class="ck on"></span></td><td><span class="ck on"></span></td><td><span class="ck on"></span></td><td><span class="ck"></span></td><td class="sep nuevo"><span class="sw on"><i></i>Solo ver</span></td></tr>
+<tr><td>Pipe <span class="tag">Titular</span></td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td class="sep">—</td></tr>
+</table></div>
+<div class="nota">Debajo de la tabla: "Solo ver vale en Equipos de clientes y App Interno."</div>
+</div>
+
+<div class="sec">
+<h2>B. Debajo del nombre (la que te recomiendo)</h2>
+<p>Se ve que es algo de la persona, no de una app. La tabla queda solo con las 5 apps.</p>
+<div class="lab n">Después · B</div>
+<div class="scroll"><table>
+<tr><th>Usuario</th><th>Equipos de clientes</th><th>Control Estudiantes</th><th>App Interno</th><th>Buceos</th><th>Alquiler</th></tr>
+<tr><td class="nuevo">Ana Gómez<span class="sub"><span class="sw"><i></i>Solo ver</span></span></td><td><span class="ck on"></span></td><td><span class="ck"></span></td><td><span class="ck on"></span></td><td><span class="ck"></span></td><td><span class="ck"></span></td></tr>
+<tr><td class="nuevo">Luis Pérez <span class="chip">Solo ver</span><span class="sub"><span class="sw on"><i></i>Solo ver</span></span></td><td><span class="ck on"></span></td><td><span class="ck on"></span></td><td><span class="ck on"></span></td><td><span class="ck on"></span></td><td><span class="ck"></span></td></tr>
+<tr><td>Pipe <span class="tag">Titular</span></td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+</table></div>
+<div class="nota">Debajo de la tabla: "Solo ver: puede entrar y mirar, pero no cambiar nada. Vale en Equipos de clientes y App Interno."</div>
+</div>
+
+<div class="sec">
+<h2>C. Dentro de cada app</h2>
+<p>Debajo de la casilla de la app se escoge "Todo" o "Solo ver". Sale solo en las 2 apps donde funciona. Así puedes darle a alguien Equipos de clientes completo y App Interno solo para mirar.</p>
+<div class="lab n">Después · C</div>
+<div class="scroll"><table>
+<tr><th>Usuario</th><th>Equipos de clientes</th><th>Control Estudiantes</th><th>App Interno</th><th>Buceos</th><th>Alquiler</th></tr>
+<tr><td>Ana Gómez</td><td class="nuevo"><span class="ck on"></span><span class="sub"><span class="sel"><span class="on">Todo</span><span>Solo ver</span></span></span></td><td><span class="ck"></span></td><td class="nuevo"><span class="ck on"></span><span class="sub"><span class="sel"><span class="on">Todo</span><span>Solo ver</span></span></span></td><td><span class="ck"></span></td><td><span class="ck"></span></td></tr>
+<tr><td>Luis Pérez</td><td class="nuevo"><span class="ck on"></span><span class="sub"><span class="sel"><span>Todo</span><span class="on">Solo ver</span></span></span></td><td><span class="ck on"></span></td><td class="nuevo"><span class="ck on"></span><span class="sub"><span class="sel"><span>Todo</span><span class="on">Solo ver</span></span></span></td><td><span class="ck on"></span></td><td><span class="ck"></span></td></tr>
+<tr><td>Pipe <span class="tag">Titular</span></td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+</table></div>
+<div class="nota">Quien hoy tiene "Solo ver" arranca con "Solo ver" en las dos apps. No necesita SQL.</div>
+</div>
+
+<div class="q"><b>Pregunta</b><ol><li>¿A, B o C?</li></ol></div>
+
+</div>
+</body></html>

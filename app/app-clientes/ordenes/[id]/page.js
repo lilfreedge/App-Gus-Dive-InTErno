@@ -23,7 +23,7 @@ import { requiereVerificacion } from "@/lib/procesos-ordenes";
 import { holdActivo, diasEnHold, labelTipoHold } from "@/lib/holds";
 import HoldConsultas from "@/components/HoldConsultas";
 import NotasInternas from "@/components/NotasInternas";
-import { edicionesDeLaOrden } from "@/lib/bitacora-orden";
+import { edicionesDeLaOrden, lecturasDeNotas } from "@/lib/bitacora-orden";
 import { borradorYaTiene } from "@/lib/informe-mantenimiento";
 import { cargarManuales } from "@/lib/manuales-server";
 import { manualesPara, tituloManual, linkManual } from "@/lib/manuales";
@@ -114,6 +114,8 @@ export default async function FichaOrdenPage({ params, searchParams }) {
   const edicionesBitacora = puedeVerBitacoraOrden
     ? await edicionesDeLaOrden(supabase, o.id, "id, accion, datos_anteriores, datos_nuevos")
     : [];
+  // V125 (maqueta V162): las lecturas de las notas internas también van ahí.
+  const lecturasBitacora = puedeVerBitacoraOrden ? await lecturasDeNotas(supabase, o.id) : [];
 
   // "n/a" en vez de "—" para "Verificado por" cuando la orden ya se cerró
   // y ese paso ni siquiera le aplicaba a este tipo de equipo (Procesos
@@ -556,7 +558,7 @@ export default async function FichaOrdenPage({ params, searchParams }) {
           )}
 
           {/* V50: notas internas (dónde quedó el equipo, etc.). El cliente no las ve. */}
-          <NotasInternas ordenId={o.id} nombre={profile?.full_name || ""} puedeQuitarTodas={puedeAnular} />
+          <NotasInternas ordenId={o.id} nombre={profile?.full_name || ""} puedeQuitarTodas={puedeAnular} verLeidas={esTitular} />
 
           {/* Banner de Hold activo (27-sep-2026, pedido explícito: "visible
               banner on ficha... showing the motivo" -- se resuelve desde
@@ -760,7 +762,7 @@ export default async function FichaOrdenPage({ params, searchParams }) {
                   paddingBottom: 2,
                 }}
               >
-                Ver bitácora de la orden ({bitacora.length + edicionesBitacora.length})
+                Ver bitácora de la orden ({bitacora.length + edicionesBitacora.length + lecturasBitacora.length})
               </Link>
             </div>
           )}

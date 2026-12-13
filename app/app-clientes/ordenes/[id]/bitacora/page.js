@@ -2,11 +2,11 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { requirePermiso, tieneAcceso } from "@/lib/roles";
-import { edicionesDeLaOrden } from "@/lib/bitacora-orden";
+import { edicionesDeLaOrden, lecturasDeNotas } from "@/lib/bitacora-orden";
 import AppHeaderClientes from "@/components/AppHeaderClientes";
 import Breadcrumb from "@/components/Breadcrumb";
 import TarjetaBitacoraMovimiento from "@/components/TarjetaBitacoraMovimiento";
-import { formatFechaDDMMAAAADeDate } from "@/lib/format";
+import { formatFechaDDMMAAAADeDate, formatFecha } from "@/lib/format";
 import { tipoEquipoLabel } from "@/lib/tipo-equipo";
 
 // Bitácora de una orden (27-sep-2026, feature Hold -- pedido explícito:
@@ -38,7 +38,7 @@ export default async function BitacoraOrdenPage({ params }) {
   // entrar igual escribiendo la dirección.
   if (!tieneAcceso(profile, "equipos_clientes_bitacora_orden")) notFound();
 
-  const [{ data: o }, ediciones] = await Promise.all([
+  const [{ data: o }, ediciones, lecturas] = await Promise.all([
     supabase
       .from("ordenes_equipos")
       .select("id, folio, no_orden_fisico, cliente_nombre_snapshot, tipo_equipo, tipo_equipo_otro, bitacora_orden")
@@ -47,6 +47,8 @@ export default async function BitacoraOrdenPage({ params }) {
     // Ediciones sin ningún cambio real ya no salen (feedback sobre v52,
     // ver lib/cambios.js y lib/bitacora-orden.js).
     edicionesDeLaOrden(supabase, params.id),
+    // V125 (maqueta V162): quién leyó cada nota interna.
+    lecturasDeNotas(supabase, params.id),
   ]);
 
   if (!o) notFound();
@@ -61,7 +63,12 @@ export default async function BitacoraOrdenPage({ params }) {
     fechaOrden: new Date(c.created_at).getTime(),
     data: c,
   }));
-  const entradas = [...entradasBitacora, ...entradasEdicion].sort((a, b) => b.fechaOrden - a.fechaOrden);
+  const entradasLectura = (lecturas || []).map((l) => ({
+    tipo: "lectura",
+    fechaOrden: new Date(l.fecha).getTime(),
+    data: l,
+  }));
+  const entradas = [...entradasBitacora, ...entradasEdicion, ...entradasLectura].sort((a, b) => b.fechaOrden - a.fechaOrden);
 
   return (
     <div>
@@ -91,6 +98,20 @@ export default async function BitacoraOrdenPage({ params }) {
           entradas.map((entrada, i) => {
             if (entrada.tipo === "edicion") {
               return <TarjetaBitacoraMovimiento key={`e-${entrada.data.id}`} cambio={entrada.data} />;
+            }
+            if (entrada.tipo === "lectura") {
+              const l = entrada.data;
+              return (
+                <div key={`l-${l.id}`} className="card">
+                  <div className="list-item-top">
+                    <span className="list-item-title">
+                      {l.quien} leyó la nota de {l.autor}
+                    </span>
+                  </div>
+                  <div style={{ fontSize: 14, marginTop: 4 }}>&quot;{l.texto.length > 160 ? `${l.texto.slice(0, 160)}…` : l.texto}&quot;</div>
+                  <div className="hint-text" style={{ marginTop: 6 }}>{formatFecha(l.fecha)}</div>
+                </div>
+              );
             }
             const e = entrada.data;
             return (

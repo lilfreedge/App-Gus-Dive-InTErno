@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
-import { IconUsers, IconTiendaTanque, IconBuzos, IconAlquiler, IconEstudiantes, IconEye } from "@/components/icons";
+import { IconUsers, IconTiendaTanque, IconBuzos, IconAlquiler, IconEstudiantes } from "@/components/icons";
 
 const PERMISOS_DEFAULT_LOCAL = {
   equipos_clientes: false,
@@ -66,10 +66,6 @@ export default function AccesosClient({ perfiles, miId }) {
               <IconAlquiler size={15} style={{ display: "block", margin: "0 auto 3px" }} />
               Alquiler
             </th>
-            <th title="Solo puede ver, no puede cambiar nada (en las apps que ya tenga marcadas arriba)">
-              <IconEye size={15} style={{ display: "block", margin: "0 auto 3px" }} />
-              Solo ver
-            </th>
           </tr>
         </thead>
         <tbody>
@@ -86,7 +82,6 @@ export default function AccesosClient({ perfiles, miId }) {
                   <td>—</td>
                   <td>—</td>
                   <td>—</td>
-                  <td>—</td>
                 </tr>
               );
             }
@@ -94,9 +89,23 @@ export default function AccesosClient({ perfiles, miId }) {
             const permisos = { ...PERMISOS_DEFAULT_LOCAL, ...(p.permisos || {}) };
             return (
               <tr key={p.id}>
+                {/* V125 (maqueta V161, "B"): "Solo ver" es de la persona, no de una
+                    app: va debajo de su nombre, con un interruptor. */}
                 <td>
                   {p.full_name}
                   {p.id === miId && <span className="tag-tu">Tú</span>}
+                  {permisos.solo_ver && <span className="acc-solo-chip">Solo ver</span>}
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-checked={!!permisos.solo_ver}
+                    className={`acc-solo${permisos.solo_ver ? " on" : ""}`}
+                    disabled={loadingId === p.id}
+                    onClick={() => togglePermiso(p, "solo_ver", !permisos.solo_ver)}
+                  >
+                    <i aria-hidden="true" />
+                    Solo ver
+                  </button>
                 </td>
                 <td>
                   <input
@@ -138,19 +147,14 @@ export default function AccesosClient({ perfiles, miId }) {
                     onChange={(e) => togglePermiso(p, "acceso_alquiler", e.target.checked)}
                   />
                 </td>
-                <td>
-                  <input
-                    type="checkbox"
-                    checked={!!permisos.solo_ver}
-                    disabled={loadingId === p.id}
-                    onChange={(e) => togglePermiso(p, "solo_ver", e.target.checked)}
-                  />
-                </td>
               </tr>
             );
           })}
         </tbody>
       </table>
+      <p className="hint-text" style={{ marginTop: 10 }}>
+        Solo ver: puede entrar y mirar, pero no cambiar nada. Vale en Equipos de clientes y App Interno.
+      </p>
     </div>
   );
 }

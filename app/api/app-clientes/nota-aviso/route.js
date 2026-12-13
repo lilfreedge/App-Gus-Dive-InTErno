@@ -10,6 +10,8 @@ export const runtime = "nodejs";
 // V122 (maqueta V139, "1. A"): las notas internas avisan en la campanita.
 //  { nueva: notaId }   -> a los demás del app: "Fulano dejó una nota en la orden N"
 //  { leidas: [ids] }   -> a quien escribió cada una: "Fulano leyó tu nota…"
+//                         (V125, maqueta V162 "2. sí, quítalo": el app ya no lo llama;
+//                         quién leyó solo lo ve el Titular y queda en la bitácora).
 // Se revisa con la base que la nota es de quien la manda (nueva) o que de
 // verdad la marcó como leída (leidas).
 export async function POST(request) {

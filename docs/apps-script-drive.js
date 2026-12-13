@@ -14,6 +14,7 @@
 // - Solo acepta lo que llegue con la CLAVE (la misma que se pone en Vercel).
 //
 // Los pasos para ponerlo están en el chat (y en el doc del proyecto).
+// La CLAVE la inventa sola la función "probar" la primera vez (V124).
 // =====================================================================
 
 // La carpeta "Estudiantes" (sale en el link de la carpeta, después de /folders/).
@@ -94,6 +95,16 @@ function parecido(t) {
 }
 
 // Para probar que el script tiene permiso de entrar a la carpeta (botón "Run").
+// V124: la primera vez también inventa la CLAVE sola y la enseña abajo, en el
+// registro de ejecución, para copiarla en Vercel (DRIVE_SCRIPT_CLAVE). Las
+// siguientes veces enseña la misma.
 function probar() {
-  Logger.log(DriveApp.getFolderById(CARPETA_ESTUDIANTES).getName());
+  Logger.log("Carpeta: " + DriveApp.getFolderById(CARPETA_ESTUDIANTES).getName());
+  const props = PropertiesService.getScriptProperties();
+  let clave = props.getProperty("CLAVE");
+  if (!clave) {
+    clave = Utilities.getUuid().replace(/-/g, "") + Utilities.getUuid().replace(/-/g, "").slice(0, 8);
+    props.setProperty("CLAVE", clave);
+  }
+  Logger.log("Clave para Vercel (DRIVE_SCRIPT_CLAVE): " + clave);
 }
