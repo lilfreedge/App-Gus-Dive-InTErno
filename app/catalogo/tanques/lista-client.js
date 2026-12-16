@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { IconEdit } from "@/components/icons";
 import { formatFechaDDMMAAAADeDate } from "@/lib/format";
+import { textoFabricacion } from "@/lib/tanques";
 
 // puedeAdministrar (permiso catalogo_tanque, o Titular): ve el lápiz de
 // editar. esTitular: además ve "Inactivar/Reactivar" (mismo patrón que
@@ -124,7 +125,12 @@ export default function ListaTanques({ tanques, alquilados = {}, puedeAdministra
           </div>
         </div>
         {t.descripcion && <div className="list-item-note">{t.descripcion}</div>}
-        {t.serie && <div className="list-item-note">Serie: {t.serie}</div>}
+        {/* V133: fabricante y fecha de fabricación, en la misma línea de la serie */}
+        {(t.serie || textoFabricacion(t)) && (
+          <div className="list-item-note">
+            {[t.serie ? `Serie: ${t.serie}` : "", textoFabricacion(t)].filter(Boolean).join(" · ")}
+          </div>
+        )}
         {t.activo && (
           <>
             <div className="list-item-meta">

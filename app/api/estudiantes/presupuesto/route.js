@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { createServiceClient } from "@/lib/supabase/service";
-import { getProfileYUser } from "@/lib/roles";
+import { getProfileYUser, esSoloVer } from "@/lib/roles";
 import { permisosEst, fechaCursoCorta } from "@/lib/estudiantes/modelo";
 import { origenDe } from "@/lib/direccion";
 import { mandarPresupuesto } from "@/lib/correo-presupuesto";
@@ -21,6 +21,8 @@ const ES_OWD = (n) => /^open water diver$/i.test(String(n || "").trim());
 export async function POST(request) {
   const supabase = createClient();
   const { user, profile } = await getProfileYUser(supabase);
+  // V129: con "Solo ver" no se hace nada.
+  if (esSoloVer(profile)) return NextResponse.json({ error: "Con \"Solo ver\" no se puede hacer esto." }, { status: 403 });
   const p = permisosEst(profile);
   // V124 (maqueta V156, "11. ok"): también el permiso "Presupuesto".
   if (!user || !p.presupuesto || !(p.estudiantes || p.cursos)) return NextResponse.json({ error: "No autorizado" }, { status: 403 });

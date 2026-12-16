@@ -26,7 +26,9 @@ export async function GET() {
   const linea = (o) => `No. ${num(o)} · ${o.cliente_nombre_snapshot || ""} — ${tipoEquipoLabel(o.tipo_equipo, o.tipo_equipo_otro)}`;
   const url = (o) => `/app-clientes/ordenes/${o.id}`;
   const items = [];
-  for (const o of entregar.data || []) items.push({ k: `entregar:${o.id}`, t: "Orden nueva para entregar", x: linea(o), url: url(o) });
+  // V131 (maqueta V169): "orden para entregar" ya sale como aviso de cambio de
+  // estado (AvisosEstado, hasta "Leído"); aquí no, para no avisar dos veces.
+  void entregar;
   for (const o of nuevas.data || []) items.push({ k: `nueva:${o.id}`, t: "Orden nueva registrada", x: linea(o), url: url(o) });
   for (const o of abiertas.data || []) {
     const holds = Array.isArray(o.holds) ? o.holds : [];

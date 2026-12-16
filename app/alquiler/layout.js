@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { getProfileYUser, tieneAcceso } from "@/lib/roles";
+import { getProfileYUser, tieneAcceso, esSoloVer } from "@/lib/roles";
 import AlquilerApp from "@/components/alquiler/AlquilerApp";
 
 export const dynamic = "force-dynamic";
@@ -26,11 +26,14 @@ export default async function AlquilerLayout() {
   };
   // Precios y equipos: el Titular, los administradores o quien tenga
   // "alq_equipos" (lo mismo que revisa la base, alq_puede('alq_equipos')).
+  // V129: con "Solo ver" puede mirar, nada más (la base tampoco lo deja guardar).
+  const soloVer = esSoloVer(profile);
   const p = {
-    equipos: !!(profile.es_titular || profile.is_admin || profile.permisos?.alq_equipos),
+    equipos: !soloVer && !!(profile.es_titular || profile.is_admin || profile.permisos?.alq_equipos),
     // V61: cambiar una factura ya puesta, editar y borrar: Titular o administrador.
     admin: !!(profile.es_titular || profile.is_admin),
     borrar: !!profile.es_titular,
+    soloVer,
   };
   return <AlquilerApp p={p} yo={yo} />;
 }

@@ -1,0 +1,688 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Maqueta V173 inventario y pendientes</title>
+<meta name="claude:search" content="Maqueta interactiva de un app interno de una tienda de buceo. Propone una herramienta nueva de inventario a partir del Excel que exporta el sistema de la tienda, con conteo físico desde el celular o consulta de existencias, y repasa los cambios pendientes: reporte de llenados con factura, correo semanal, fabricante del tanque y la subida. Al final arma las respuestas para copiar.">
+<meta name="claude:viewport-fit-sides" content="cover">
+</head>
+<body>
+<style>
+/* VOICE work · IDEA todo lo pendiente en un sitio, para puyar · PICTURE las pantallas del app · COLOUR grafito del app, verde solo lo nuevo · TYPE sistema · LAYOUT pestañas, Hoy y Después */
+:root{--pg:#f4f6f8;--ink:#1a2733;--sub:#5c6b78;--card:#fff;--line:#dfe6ea;--verde:#1f8f4e;--verdeF:#e6f5ec;--graf:#36454f;--rojo:#c0392b}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--pg:#11181f;--ink:#e6edf2;--sub:#9fb0bd;--card:#1a242d;--line:#2e3b46;--verdeF:#16301f;--verde:#3fbf73}}
+:root[data-theme="dark"]{--pg:#11181f;--ink:#e6edf2;--sub:#9fb0bd;--card:#1a242d;--line:#2e3b46;--verdeF:#16301f;--verde:#3fbf73}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--pg);color:var(--ink);overflow-x:clip;font-size:15px;line-height:1.5}
+button,input,select,textarea{font:inherit}
+html{scroll-padding-top:72px}
+.maq{background:#1a2733;color:#fff;padding:14px max(5vw,16px,env(safe-area-inset-right,0px)) 14px max(5vw,16px,env(safe-area-inset-left,0px));font-size:14px}
+.maq b{font-size:17px}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:10px max(5vw,16px);background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:env(safe-area-inset-top,0px);z-index:5}
+.tabs button{flex:none;border:1px solid var(--line);background:var(--pg);color:var(--ink);border-radius:999px;padding:9px 14px;min-height:42px;cursor:pointer;font-size:14px;font-weight:600}
+.tabs button[aria-selected=true]{background:var(--graf);color:#fff;border-color:var(--graf)}
+.tabs button .nv{color:var(--verde);font-weight:800}
+.tabs button[aria-selected=true] .nv{color:#9be7b8}
+.wrap{max-width:1180px;margin:0 auto;padding:20px max(5vw,16px,env(safe-area-inset-right,0px)) 56px max(5vw,16px,env(safe-area-inset-left,0px))}
+h2{font-size:24px;line-height:1.15;margin:0 0 6px}
+h3{font-size:16px;margin:18px 0 6px}
+.intro{color:var(--sub);margin:0 0 16px;max-width:760px}
+.dos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start}
+@media (max-width:900px){.dos{grid-template-columns:minmax(0,1fr)}}
+.lab{font-size:13px;font-weight:800;margin:0 0 6px}.lab.h{color:#8a97a3}.lab.n{color:var(--verde)}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 4px}
+.seg button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:9px 13px;min-height:44px;cursor:pointer;font-size:14px;text-align:left}
+.seg button[aria-pressed=true]{background:var(--graf);border-color:var(--graf);color:#fff}
+.seg button small{display:block;font-size:12px;opacity:.75}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #4a90d9;outline-offset:2px}
+.preg{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin-top:20px}
+.preg .q{font-weight:700;margin-top:10px}.preg .q:first-of-type{margin-top:2px}
+.preg .num{display:inline-block;background:var(--graf);color:#fff;border-radius:6px;padding:0 7px;margin-right:6px;font-size:13px}
+.nota{font-size:13.5px;color:var(--sub);margin:8px 0 0}
+.sig{margin-top:16px;border:0;background:var(--graf);color:#fff;border-radius:10px;padding:11px 18px;min-height:44px;font-weight:700;cursor:pointer}
+.nuevo{outline:2px dashed var(--verde);outline-offset:3px;border-radius:12px}
+.chipn{background:var(--verdeF);color:var(--verde);border-radius:6px;padding:0 5px;font-weight:600}
+.sc{overflow-x:auto}
+
+/* teléfono */
+.tel{width:100%;max-width:372px;margin:0 auto;background:#f3f5f7;color:#1a2733;border:9px solid #1a2733;border-radius:30px;overflow:hidden;box-shadow:0 12px 30px rgba(10,20,30,.18)}
+.tb{background:var(--graf);color:#fff;padding:12px 14px;display:flex;align-items:center;gap:8px;font-weight:700}
+.tb .g{color:#e2473a;font-weight:900;letter-spacing:.04em}
+.tb span:last-child{margin-left:auto;font-weight:400;font-size:12px;color:#d5dde2}
+.pasos{display:flex;background:#fff;border-bottom:1px solid #dfe6ea;overflow-x:auto}
+.pasos button{flex:1 0 auto;border:0;background:none;padding:11px 8px;min-height:44px;font-size:13px;color:#5c6b78;border-bottom:3px solid transparent;cursor:pointer}
+.pasos button[aria-selected=true]{color:#1a2733;font-weight:700;border-bottom-color:var(--graf)}
+.tcuerpo{padding:12px;min-height:500px;font-size:14px}
+.tcard{background:#fff;border:1px solid #dfe6ea;border-radius:12px;padding:12px;margin-bottom:10px}
+.tcard small{color:#5c6b78}
+.tbtn{display:block;width:100%;border:0;background:var(--graf);color:#fff;border-radius:10px;padding:12px;min-height:44px;font-weight:700;cursor:pointer;margin-top:8px}
+.tbtn.cl{background:#fff;color:#1a2733;border:1px solid #c9d3da}
+.buscar{width:100%;border:1px solid #c9d3da;border-radius:10px;padding:10px 12px;font-size:16px;background:#fff;color:#1a2733}
+.prog{height:8px;background:#e3e9ed;border-radius:6px;overflow:hidden;margin:6px 0 2px}.prog i{display:block;height:100%;background:var(--graf)}
+.it{display:flex;gap:8px;align-items:center;justify-content:space-between;background:#fff;border:1px solid #e3e9ed;border-radius:10px;padding:9px 10px;margin-top:6px}
+.it small{display:block;color:#5c6b78;font-size:12px}
+.cnt{display:flex;align-items:center;gap:4px;flex:none}
+.cnt button{width:36px;height:40px;border:1px solid #c9d3da;background:#f3f5f7;border-radius:8px;font-size:18px;cursor:pointer;color:#1a2733}
+.cnt input{width:52px;height:40px;text-align:center;border:1px solid #c9d3da;border-radius:8px;font-size:16px;background:#fff;color:#1a2733}
+.it.ok{border-color:#b9c4cc;background:#fbfcfd}
+.sw{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px;font-size:13.5px}
+.sw button{width:50px;height:30px;border-radius:999px;border:0;background:#c9d3da;position:relative;cursor:pointer;flex:none}
+.sw button::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .15s}
+.sw button[aria-pressed=true]{background:var(--graf)}.sw button[aria-pressed=true]::after{left:23px}
+.chips{display:flex;gap:6px;overflow-x:auto;margin:8px 0}
+.chips button{flex:none;border:1px solid #c9d3da;background:#fff;color:#1a2733;border-radius:999px;padding:7px 12px;min-height:38px;font-size:13px;cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--graf);border-color:var(--graf);color:#fff}
+.dif{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;background:#fff;border:1px solid #e3e9ed;border-radius:10px;padding:9px 10px;margin-top:6px}
+.dif .v{text-align:right;font-weight:700}
+.falta{color:var(--rojo)}.sobra{color:#1d6fa5}.igual{color:#5c6b78}
+.tot{display:flex;justify-content:space-between;padding:4px 0;font-size:13.5px}
+.tot.t{border-top:1px solid #c9d3da;margin-top:4px;padding-top:7px;font-weight:700}
+.big{font-size:22px;font-weight:800}
+.tag{display:inline-block;border-radius:6px;padding:0 6px;font-size:11.5px;font-weight:700;margin-top:3px}
+.tag.r{background:#fbe5e2;color:var(--rojo)}.tag.a{background:#fdf0d5;color:#8a5a00}.tag.b{background:#e3eef7;color:#1d6fa5}
+.ok-msg{background:#e9f3ee;border:1px solid #b7d8c5;color:#1a5a36;border-radius:10px;padding:10px;margin-top:8px;font-size:13.5px}
+.cols{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 8px;font-size:13px;margin-top:6px}
+.cols span:nth-child(odd){color:#5c6b78}
+.expl ol{margin:6px 0 0;padding-left:20px}.expl li{margin-bottom:6px}
+.expl .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.inv-grid{display:grid;grid-template-columns:minmax(0,400px) minmax(0,1fr);gap:24px;align-items:start}
+@media (max-width:820px){.inv-grid{grid-template-columns:minmax(0,1fr)}}
+
+/* menú principal */
+.esp{background:#f2f5f8;color:#1a2733;border:1px solid var(--line);border-radius:14px;padding:14px}
+.esp .hola{font-size:12px;color:#5c6b78}.esp .gus{color:#c62f2f;font-weight:900;font-size:20px;letter-spacing:.03em}
+.esp h4{margin:10px 0 10px;font-size:15px;color:#173a5e}
+.egrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.ec{background:#fff;border:1px solid #dfe6ea;border-radius:12px;padding:12px 8px;text-align:center;display:flex;flex-direction:column;align-items:center}
+.ec.off{background:#f7f9fb}
+.ec .ic{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:#fff}
+.ec .t{font-weight:700;font-size:13px;margin-top:6px;color:#173a5e}.ec.off .t{color:#6b7884}
+.ec .bdg{font-size:9px;font-weight:800;background:#eef1f4;color:#5c6b78;border-radius:6px;padding:2px 7px;margin-top:5px;letter-spacing:.02em}
+.ec hr{width:100%;border:0;border-top:1px solid #e3e9ed;margin:8px 0 6px}
+.ec .l{font-size:11px;color:#5c6b78}.ec .l b{display:block;color:#c62f2f;font-weight:700}
+.vacio{border:1px dashed #cfd8de;border-radius:12px}
+.acc{width:100%;border-collapse:collapse;font-size:12.5px;min-width:520px;background:var(--card)}
+.acc th,.acc td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:center}
+.acc th:first-child,.acc td:first-child{text-align:left}
+.acc .nvc{background:var(--verdeF)}
+.mini{display:inline-block;width:30px;height:18px;border-radius:999px;background:var(--graf);position:relative;vertical-align:middle}
+.mini::after{content:"";position:absolute;top:2px;right:2px;width:14px;height:14px;border-radius:50%;background:#fff}
+.mini.no{background:#c9d3da}.mini.no::after{right:auto;left:2px}
+
+/* reportes y correo */
+.pdf{background:#fff;color:#1a2733;border:1px solid var(--line);border-radius:10px;overflow:hidden;font-size:11px}
+.ban{background:#36454f;color:#fff;padding:10px 12px;display:flex;gap:10px;align-items:center}
+.ban .g{font-weight:900;color:#e2473a;font-size:18px;letter-spacing:.04em}
+.ban b{display:block;font-size:13px}.ban small{color:#d5dde2;font-size:10.5px}
+.in{padding:10px}
+table.r{border-collapse:collapse;width:100%;min-width:380px}
+table.r th{background:#36454f;color:#fff;text-align:left;padding:5px 6px;font-weight:700;white-space:nowrap}
+table.r td{padding:5px 6px;border-bottom:1px solid #eef1f4;white-space:nowrap}
+table.r tr:nth-child(even) td{background:#f5f7f9}
+table.r .nvc{background:#e6f5ec !important}
+table.r th.nvc{background:#1f8f4e !important}
+.nf{color:#b03a2e;font-weight:600}
+.tots{margin-top:10px;font-size:11px;max-width:170px}
+.tots div{display:flex;justify-content:space-between;padding:2px 0}
+.tots .t{border-top:1px solid #9aa8b4;margin-top:3px;padding-top:4px;font-weight:700}
+.tots .n2{background:#e6f5ec;border-radius:4px;padding:2px 4px;margin:0 -4px}
+.donde{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:10px}
+@media (max-width:760px){.donde{grid-template-columns:minmax(0,1fr)}}
+.dn{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px}
+.dn label{display:flex;gap:8px;align-items:center;font-weight:700;min-height:40px;cursor:pointer}
+.dn input{width:20px;height:20px;accent-color:#36454f}
+.dn.apag .vis{opacity:.35}
+.dn .q2{font-size:12px;color:var(--sub);margin:4px 0 0}
+.xls{border-collapse:collapse;font-size:11px;background:#fff;color:#1a2733;min-width:380px;width:100%}
+.xls td,.xls th{border:1px solid #d5dbe0;padding:3px 6px;white-space:nowrap}
+.xls th{background:#eef1f4;font-weight:600;color:#5c6b78;text-align:center}
+.xls tr:nth-child(2) td{font-weight:700}
+.xls .nvc{background:#e6f5ec}
+.app{background:#fff;color:#1a2733;border:1px solid var(--line);border-radius:10px;padding:10px;font-size:12px}
+.app .fila{display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px solid #eef1f4}
+.mail{background:#fff;color:#1a2733;border:1px solid var(--line);border-radius:12px;padding:12px;font-size:12px}
+.mail .mh{border-bottom:1px solid #eef1f4;padding-bottom:8px;margin-bottom:10px;color:#5c6b78;font-size:11.5px}
+.mail .mh b{color:#1a2733}
+.adj{display:flex;align-items:center;gap:8px;margin-top:10px;border:1px solid #dfe6ea;border-radius:8px;padding:8px;font-size:11.5px}
+.adj i{width:26px;height:32px;border-radius:4px;background:#d64545;color:#fff;font-style:normal;font-size:9px;font-weight:800;display:grid;place-items:center;flex:none}
+.pdfm{margin-top:10px;border:1px dashed #b9c4cc;border-radius:8px;padding:8px;background:#fafbfc}
+.pdfm .tg{font-size:10.5px;font-weight:800;color:#5c6b78;margin-bottom:6px}
+
+/* tanque */
+.form{background:#fff;color:#1a2733;border:1px solid var(--line);border-radius:14px;padding:4px 14px 14px}
+.form label{display:block;font-size:13px;font-weight:600;margin:12px 0 4px}
+.form .inp,.form select,.form input{width:100%;border:1px solid #c9d3da;border-radius:8px;padding:9px 10px;background:#f8fafb;font-size:16px;color:#1a2733;min-height:42px}
+.form .fl{display:flex;gap:8px}
+.form .hint{font-size:12px;color:#5c6b78;margin-top:4px}
+.form .blq{background:#e6f5ec;border:1px dashed #1f8f4e;border-radius:12px;padding:2px 10px 10px;margin:12px -4px 0}
+.form .blq label{color:#1f8f4e}
+.form .gbtn{margin-top:14px;background:#36454f;color:#fff;border-radius:10px;padding:11px;text-align:center;font-weight:700}
+.tql{background:#fff;color:#1a2733;border:1px solid var(--line);border-radius:14px;padding:4px 14px;margin-top:8px}
+.tq{padding:9px 0;border-bottom:1px solid #eef1f4;font-size:13.5px}.tq:last-child{border-bottom:0}
+.tq small{display:block;color:#5c6b78}
+.tq .n{background:#e6f5ec;color:#1f8f4e;border-radius:6px;padding:0 5px;font-weight:600}
+
+/* subir, lo tuyo, respuestas */
+.lista{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px 16px}
+.lista div{padding:9px 0;border-bottom:1px solid var(--line)}.lista div:last-child{border-bottom:0}
+.lista b{display:inline-block;min-width:54px}
+#resp-txt{width:100%;min-height:290px;border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--card);color:var(--ink);font-size:15px;line-height:1.55}
+#copiar-msg{font-size:14px;color:var(--verde);margin-left:10px}
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+</style>
+
+<div class="maq"><b>Maqueta V173 · Todo lo pendiente, más Inventario</b><br>Toca las pestañas y los botones. Lo nuevo va en verde; el verde solo marca lo nuevo, no es el color que va a tener. Lo que escojas se va juntando en "Tus respuestas" para que lo copies y me lo pegues. Los datos son de ejemplo.</div>
+
+<nav class="tabs" aria-label="Secciones">
+<button data-t="inventario" aria-selected="true"><span class="nv">Nuevo</span> · 1 Inventario</button>
+<button data-t="menu" aria-selected="false">2 Menú principal</button>
+<button data-t="llenados" aria-selected="false">3 Reporte de llenados</button>
+<button data-t="correo" aria-selected="false">4 Correo semanal</button>
+<button data-t="tanque" aria-selected="false">5 Fabricante del tanque</button>
+<button data-t="tuyo" aria-selected="false">6 Lo tuyo</button>
+<button data-t="subir" aria-selected="false">7 Subir</button>
+<button data-t="respuestas" aria-selected="false">Tus respuestas</button>
+</nav>
+
+<div class="wrap">
+
+<!-- 1 INVENTARIO -->
+<section class="pane" id="inventario">
+<h2>1. Inventario</h2>
+<p class="intro">Una herramienta aparte, que no toca las otras apps. Se sube el Excel del reporte de inventario que sacan de ADM Cloud y el app trabaja con eso. Te hago dos propuestas; puya las dos en el teléfono. Hoy el app no tiene nada de esto, así que todo lo de esta pestaña es nuevo.</p>
+<div class="seg" role="group" aria-label="Ver propuesta">
+<button id="ver-A" data-ver="A" aria-pressed="true">A · Conteo físico<small>la que te recomiendo</small></button>
+<button id="ver-B" data-ver="B" aria-pressed="false">B · Consulta y alertas<small>sin conteo</small></button>
+</div>
+<div class="inv-grid" style="margin-top:12px">
+<div>
+<div class="tel">
+<div class="tb"><span class="g">GUS</span><span>Inventario</span><span id="tel-sub">Conteo de diciembre</span></div>
+<div class="pasos" id="pasos" role="tablist"></div>
+<div class="tcuerpo" id="tcuerpo"></div>
+</div>
+</div>
+<div class="expl" id="expl"></div>
+</div>
+<div class="preg">
+<div class="q"><span class="num">1</span>¿Cuál hacemos?</div>
+<div class="seg" data-q="q1">
+<button data-v="A" aria-pressed="false">A · Conteo físico</button>
+<button data-v="B" aria-pressed="false">B · Consulta y alertas</button>
+<button data-v="Las dos, A primero" aria-pressed="false">Las dos, A primero</button>
+</div>
+<div class="q">Si es A: el que cuenta, ¿ve lo que dice ADM o cuenta a ciegas?</div>
+<div class="seg" data-q="q1c">
+<button data-v="a ciegas" aria-pressed="false">A ciegas<small>no ve lo de ADM; así no se copia</small></button>
+<button data-v="ve lo de ADM" aria-pressed="false">Ve lo de ADM<small>más rápido</small></button>
+</div>
+<div class="q">Para hacerlo necesito un Excel de ejemplo exportado de ADM (el reporte de inventario que usarían).</div>
+<div class="seg" data-q="q1x">
+<button data-v="te lo mando por aquí" aria-pressed="false">Te lo mando por aquí</button>
+<button data-v="no sé sacarlo de ADM" aria-pressed="false">No sé cómo sacarlo</button>
+</div>
+<p class="nota">Necesitará SQL (tablas nuevas para guardar los conteos). No cambia nada en ADM: el app solo lee el Excel.</p>
+</div>
+<button class="sig" data-ir="menu">Siguiente: menú principal</button>
+</section>
+
+<!-- 2 MENU -->
+<section class="pane" id="menu" hidden>
+<h2>2. Inventario en el menú principal</h2>
+<p class="intro">En el hueco que hay debajo de Control Estudiantes. Abajo dice lo más importante de Inventario (cambia según la propuesta que estés viendo en la pestaña 1). Quién lo ve se maneja en Accesos a apps, como Alquiler.</p>
+<div class="dos">
+<div><div class="lab h">Hoy</div><div class="esp" id="esp-hoy"></div></div>
+<div><div class="lab n">Después</div><div class="esp" id="esp-desp"></div></div>
+</div>
+<h3>Y en Accesos a apps, una columna más</h3>
+<div class="sc"><table class="acc">
+<tr><th>Persona</th><th>Equipos de clientes</th><th>App Interno</th><th>Estudiantes</th><th>Buceos</th><th>Alquiler</th><th class="nvc">Inventario</th></tr>
+<tr><td>Ana Gómez</td><td><span class="mini"></span></td><td><span class="mini"></span></td><td><span class="mini no"></span></td><td><span class="mini no"></span></td><td><span class="mini"></span></td><td class="nvc"><span class="mini"></span></td></tr>
+<tr><td>Luis Pérez</td><td><span class="mini no"></span></td><td><span class="mini"></span></td><td><span class="mini no"></span></td><td><span class="mini"></span></td><td><span class="mini no"></span></td><td class="nvc"><span class="mini no"></span></td></tr>
+</table></div>
+<div class="preg">
+<div class="q"><span class="num">2</span>¿Ahí, debajo de Control Estudiantes, y con su acceso aparte?</div>
+<div class="seg" data-q="q2">
+<button data-v="sí, ahí y con acceso aparte" aria-pressed="false">Sí, así</button>
+<button data-v="en otro lugar (te digo dónde)" aria-pressed="false">En otro lugar</button>
+</div>
+</div>
+<button class="sig" data-ir="llenados">Siguiente: reporte de llenados</button>
+</section>
+
+<!-- 3 LLENADOS -->
+<section class="pane" id="llenados" hidden>
+<h2>3. Reporte de llenados con factura (maqueta V172)</h2>
+<p class="intro">Columna nueva "Factura": el número si ya se facturó, o "Sin facturar" en rojo. En los totales, cuántos facturados y cuántos no. En los reportes de llenados y de salidas se quita la columna "No." (el folio). No hace falta SQL.</p>
+<div class="dos">
+<div><div class="lab h">Hoy</div>
+<div class="pdf"><div class="ban"><span class="g">GUS</span><span><b>Reporte de llenados</b><small>2026-12-07 a 2026-12-14</small></span></div><div class="in">
+<div class="sc"><table class="r"><tr><th>Tipo</th><th>Cantidad</th><th>Gas</th><th>Usuario</th><th>Fecha</th><th>No.</th></tr>
+<tr><td>Llenados de tanque</td><td>23</td><td>Aire</td><td>Luis Pérez</td><td>07/12/2026</td><td>#22</td></tr>
+<tr><td>Llenados de tanque</td><td>2</td><td>Aire</td><td>Luis Pérez</td><td>07/12/2026</td><td>#23</td></tr>
+<tr><td>Llenados de tanque</td><td>8</td><td>Nitrox</td><td>Luis Pérez</td><td>07/12/2026</td><td>#24</td></tr>
+<tr><td>Llenados de tanque</td><td>3</td><td>Nitrox</td><td>Luis Pérez</td><td>08/12/2026</td><td>#25</td></tr></table></div>
+<div class="tots"><b>Totales de llenados</b><div><span>Aire:</span><span>25</span></div><div><span>Nitrox:</span><span>11</span></div><div class="t"><span>Total:</span><span>36</span></div></div>
+</div></div></div>
+<div><div class="lab n">Después</div>
+<div class="pdf"><div class="ban"><span class="g">GUS</span><span><b>Reporte de llenados</b><small>2026-12-07 a 2026-12-14</small></span></div><div class="in">
+<div class="sc"><table class="r"><tr><th>Tipo</th><th>Cantidad</th><th>Gas</th><th>Usuario</th><th>Fecha</th><th class="nvc">Factura</th></tr>
+<tr><td>Llenados de tanque</td><td>23</td><td>Aire</td><td>Luis Pérez</td><td>07/12/2026</td><td class="nvc">No. 0004512</td></tr>
+<tr><td>Llenados de tanque</td><td>2</td><td>Aire</td><td>Luis Pérez</td><td>07/12/2026</td><td class="nvc">No. 0004512</td></tr>
+<tr><td>Llenados de tanque</td><td>8</td><td>Nitrox</td><td>Luis Pérez</td><td>07/12/2026</td><td class="nvc">No. 0004530</td></tr>
+<tr><td>Llenados de tanque</td><td>3</td><td>Nitrox</td><td>Luis Pérez</td><td>08/12/2026</td><td class="nvc"><span class="nf">Sin facturar</span></td></tr></table></div>
+<div class="tots"><b>Totales de llenados</b><div><span>Aire:</span><span>25</span></div><div><span>Nitrox:</span><span>11</span></div><div class="t"><span>Total:</span><span>36</span></div>
+<div class="n2"><span>Facturados:</span><span>33</span></div><div class="n2"><span class="nf">Sin facturar:</span><span class="nf">3</span></div></div>
+</div></div></div>
+</div>
+<h3>¿Dónde lo pongo? Desmarca donde no lo quieras</h3>
+<div class="donde">
+<div class="dn" id="dn-pdf"><label><input type="checkbox" id="w-pdf" checked> En el PDF</label><div class="vis"><div class="pdf"><div class="ban"><span class="g">GUS</span><span><b>Reporte de llenados</b><small>PDF para imprimir o guardar</small></span></div><div class="in"><div class="sc"><table class="r"><tr><th>Cantidad</th><th>Gas</th><th>Fecha</th><th class="nvc">Factura</th></tr><tr><td>23</td><td>Aire</td><td>07/12/2026</td><td class="nvc">No. 0004512</td></tr><tr><td>3</td><td>Nitrox</td><td>08/12/2026</td><td class="nvc"><span class="nf">Sin facturar</span></td></tr></table></div></div></div></div><p class="q2" id="q-pdf"></p></div>
+<div class="dn" id="dn-xls"><label><input type="checkbox" id="w-xls" checked> En el Excel</label><div class="vis sc"><table class="xls"><tr><th></th><th>A</th><th>B</th><th>C</th><th>D</th><th class="nvc">E</th></tr><tr><th>1</th><td>Cantidad</td><td>Gas</td><td>Usuario</td><td>Fecha</td><td class="nvc">Factura</td></tr><tr><th>2</th><td>23</td><td>Aire</td><td>Luis Pérez</td><td>07/12/2026</td><td class="nvc">0004512</td></tr><tr><th>3</th><td>3</td><td>Nitrox</td><td>Luis Pérez</td><td>08/12/2026</td><td class="nvc">Sin facturar</td></tr></table></div><p class="q2" id="q-xls"></p></div>
+<div class="dn" id="dn-rep"><label><input type="checkbox" id="w-rep" checked> En Más › Reportes (la vista del app)</label><div class="vis app"><b>Reportes › Llenados</b><div class="fila"><span>23 · Aire · Luis Pérez · 07/12</span><span class="chipn">Fact. 0004512</span></div><div class="fila"><span>3 · Nitrox · Luis Pérez · 08/12</span><span class="nf chipn" style="background:#fbe5e2">Sin facturar</span></div></div><p class="q2" id="q-rep"></p></div>
+<div class="dn" id="dn-mail"><label><input type="checkbox" id="w-mail" checked> En el correo semanal</label><div class="vis mail"><div class="mh"><b>Reporte semanal Gus Dive</b> · sección de llenados</div><div class="sc"><table class="r"><tr><th>Cantidad</th><th>Gas</th><th>Fecha</th><th class="nvc">Factura</th></tr><tr><td>23</td><td>Aire</td><td>07/12/2026</td><td class="nvc">No. 0004512</td></tr></table></div></div><p class="q2" id="q-mail"></p></div>
+</div>
+<div class="preg">
+<div class="q"><span class="num">3</span>¿Así? (lo de dónde va se marca arriba)</div>
+<div class="seg" data-q="q3">
+<button data-v="así sí" aria-pressed="false">Así sí</button>
+<button data-v="quiero cambiar algo (te digo qué)" aria-pressed="false">Quiero cambiar algo</button>
+</div>
+</div>
+<button class="sig" data-ir="correo">Siguiente: correo semanal</button>
+</section>
+
+<!-- 4 CORREO -->
+<section class="pane" id="correo" hidden>
+<h2>4. Correo semanal de App Interno (maqueta V171)</h2>
+<p class="intro">Hoy trae dos formatos: la tabla del correo y el PDF adjunto, que Mail de la Mac enseña debajo. Te interesa el del PDF. Escoge cómo dejar uno solo; ya va sin la columna "No.".</p>
+<div class="seg" data-q="q4" role="group" aria-label="Opción del correo">
+<button data-v="A" aria-pressed="true">A · El correo igual que el PDF, y el PDF adjunto<small>la que te recomiendo</small></button>
+<button data-v="B" aria-pressed="false">B · Solo el PDF</button>
+<button data-v="C" aria-pressed="false">C · El correo igual que el PDF, sin PDF</button>
+</div>
+<div class="dos" style="margin-top:12px">
+<div><div class="lab h">Hoy</div>
+<div class="mail"><div class="mh"><b>Reporte semanal Gus Dive</b> (2026-12-07 a 2026-12-14)</div>
+<div class="ban" style="border-radius:6px 6px 0 0"><span class="g">GUS</span><span><b>Reporte semanal Gus Dive</b><small>Del 2026-12-07 al 2026-12-14</small></span></div>
+<p style="margin:8px 0"><b>3</b> salidas registradas</p>
+<div class="sc"><table class="r"><tr><th>No.</th><th>Fecha</th><th>Usuario</th><th>Código</th><th>Cantidad</th><th>Motivo</th></tr>
+<tr><td>#8</td><td>07 dic de 2026, 11:01</td><td>Luis Pérez</td><td>6214</td><td>8</td><td>Uso interno</td></tr>
+<tr><td>#10</td><td>13 dic de 2026, 13:35</td><td>Pipe</td><td>80047-30</td><td>1</td><td>Uso interno</td></tr></table></div>
+<div class="pdfm"><div class="tg">PDF adjunto (Mail lo enseña aquí)</div>
+<div class="ban"><span class="g">GUS</span><span><b>Reporte de salidas</b><small>2026-12-07 a 2026-12-14</small></span></div>
+<div class="sc"><table class="r"><tr><th>Código</th><th>Cantidad</th><th>Motivo</th><th>Usuario</th><th>Fecha</th><th>No.</th></tr>
+<tr><td>6214</td><td>8</td><td>Uso interno</td><td>Luis Pérez</td><td>07/12/2026</td><td>#8</td></tr></table></div></div>
+</div></div>
+<div><div class="lab n" id="correo-lab">Después</div><div id="correo-desp"></div><p class="nota" id="correo-nota"></p></div>
+</div>
+<button class="sig" data-ir="tanque">Siguiente: fabricante del tanque</button>
+</section>
+
+<!-- 5 TANQUE -->
+<section class="pane" id="tanque" hidden>
+<h2>5. Fabricante y fecha de fabricación del tanque (maqueta V170)</h2>
+<p class="intro">App Interno › Más › Base de datos › Tanques de alquiler › Editar tanque (y Nuevo tanque). Escoge abajo y el formulario de la derecha cambia; puedes llenarlo.</p>
+<div class="preg" style="margin-top:0">
+<div class="q"><span class="num">5</span>El fabricante, ¿se escoge de una lista o se escribe a mano?</div>
+<div class="seg" data-q="q5a">
+<button data-v="de una lista" aria-pressed="true">De una lista<small>Luxfer, Catalina, Faber, Worthington u Otro</small></button>
+<button data-v="escrito a mano" aria-pressed="false">Escrito a mano</button>
+</div>
+<div class="q">¿Que salga también en la lista de tanques?</div>
+<div class="seg" data-q="q5b">
+<button data-v="sí" aria-pressed="true">Sí</button>
+<button data-v="no" aria-pressed="false">No</button>
+</div>
+<div class="q">¿Va debajo del número de serie, como en la maqueta?</div>
+<div class="seg" data-q="q5c">
+<button data-v="sí, debajo del número de serie" aria-pressed="false">Sí, ahí</button>
+<button data-v="en otro lugar (te digo dónde)" aria-pressed="false">En otro lugar</button>
+</div>
+</div>
+<div class="dos" style="margin-top:16px">
+<div><div class="lab h">Hoy</div>
+<div class="form">
+<label>Código *</label><div class="inp">T-20</div>
+<label>Descripción</label><div class="inp">Aluminio 80cf · AIRE</div>
+<label>Número de serie</label><div class="inp">P581126</div>
+<label>Última inspección visual</label><div class="fl"><div class="inp">12 - Diciembre</div><div class="inp">2025</div></div>
+<label>Última prueba hidrostática</label><div class="fl"><div class="inp">06 - Junio</div><div class="inp">2026</div></div>
+<div class="gbtn">Guardar cambios</div>
+</div>
+<div class="lab h" style="margin-top:14px">Lista de Tanques de alquiler hoy</div>
+<div class="tql"><div class="tq"><b>T-20</b><small>Aluminio 80cf · AIRE</small><small>Serie P581126</small><small>Próxima hidrostática: 30/06/2031</small></div></div>
+</div>
+<div><div class="lab n">Después</div>
+<div class="form">
+<label>Código *</label><div class="inp">T-20</div>
+<label>Descripción</label><div class="inp">Aluminio 80cf · AIRE</div>
+<label>Número de serie</label><div class="inp">P581126</div>
+<div class="blq">
+<label for="fab-sel">Fabricante</label>
+<div id="fab-campo"></div>
+<label for="fab-mes">Fecha de fabricación</label>
+<div class="fl"><select id="fab-mes"></select><select id="fab-anio"></select></div>
+<div class="hint">Mes y año, como sale grabado en el cuello del tanque.</div>
+</div>
+<label>Última inspección visual</label><div class="fl"><div class="inp">12 - Diciembre</div><div class="inp">2025</div></div>
+<label>Última prueba hidrostática</label><div class="fl"><div class="inp">06 - Junio</div><div class="inp">2026</div></div>
+<div class="gbtn">Guardar cambios</div>
+</div>
+<div class="lab n" style="margin-top:14px">Lista de Tanques de alquiler después</div>
+<div class="tql" id="tq-lista"></div>
+</div>
+</div>
+<p class="nota">Necesita SQL (dos campos nuevos en los tanques). Lo junto con el de la subida.</p>
+<button class="sig" data-ir="tuyo">Siguiente: lo tuyo</button>
+</section>
+
+<!-- 6 SUBIR -->
+<section class="pane" id="subir" hidden>
+<h2>7. Lo que está listo y sin subir</h2>
+<p class="intro">Tu app dice hoy "Versión V126". Esto está hecho y probado en mi copia, esperando tu ok:</p>
+<div class="lista">
+<div><b>V127</b> Buscar códigos por descripción.</div>
+<div><b>V128</b> Roles y Administrador en Accesos a apps; salidas con descripción y varios artículos.</div>
+<div><b>V129</b> Solo ver de verdad en todas las apps. Lleva SQL.</div>
+<div><b>V130</b> Botones del Inicio de App Interno en grafito; Por cliente con nombres nuevos y Ordenar.</div>
+<div><b>V131</b> Aviso arriba y en la campanita cuando una orden cambia de estado. Lleva SQL.</div>
+</div>
+<p class="nota">El SQL va en un solo archivo. Si apruebas el fabricante del tanque (5), le sumo esa parte y te paso uno solo.</p>
+<div class="preg">
+<div class="q"><span class="num">7</span>¿Cuándo subo?</div>
+<div class="seg" data-q="q6">
+<button data-v="súbelo ya (V127 a V131) y pásame el SQL" aria-pressed="false">Súbelo ya, V127 a V131<small>y pásame el SQL</small></button>
+<button data-v="espera y sube todo junto con 3, 4 y 5" aria-pressed="false">Espera y sube todo junto<small>con lo que apruebe de 3, 4 y 5</small></button>
+</div>
+</div>
+<button class="sig" data-ir="respuestas">Ver tus respuestas</button>
+</section>
+
+<!-- 6 LO TUYO -->
+<section class="pane" id="tuyo" hidden>
+<h2>6. Lo que quedó de tu lado</h2>
+<p class="intro">Para saber si te ayudo con algo.</p>
+<div class="preg" style="margin-top:0">
+<div class="q"><span class="num">6</span>Wilson: con el arreglo de la V126 (ya subido), ¿pudo cambiar su contraseña con "¿Olvidaste tu contraseña?"?</div>
+<div class="seg" data-q="q7a">
+<button data-v="ya entró" aria-pressed="false">Ya entró</button>
+<button data-v="todavía no lo probamos" aria-pressed="false">Todavía no lo probamos</button>
+<button data-v="le sale error" aria-pressed="false">Le sale error</button>
+</div>
+<div class="q">Drive con el Gmail de la tienda (el código que te pasé y las dos llaves en Vercel), ¿listo?</div>
+<div class="seg" data-q="q7b">
+<button data-v="listo" aria-pressed="false">Listo</button>
+<button data-v="todavía no" aria-pressed="false">Todavía no</button>
+<button data-v="me trabé en un paso" aria-pressed="false">Me trabé en un paso</button>
+</div>
+<div class="q">SNSI: ¿confirmaron que aceptan el récord del app?</div>
+<div class="seg" data-q="q7c">
+<button data-v="sí" aria-pressed="false">Sí</button>
+<button data-v="todavía no" aria-pressed="false">Todavía no</button>
+</div>
+</div>
+<button class="sig" data-ir="subir">Siguiente: subir</button>
+</section>
+
+<!-- RESPUESTAS -->
+<section class="pane" id="respuestas" hidden>
+<h2>Tus respuestas</h2>
+<p class="intro">Se arma solo con lo que tocaste. Cópialo y pégamelo en el chat; si falta algo, sale con una raya.</p>
+<textarea id="resp-txt" readonly aria-label="Tus respuestas"></textarea>
+<div style="margin-top:10px"><button class="sig" id="copiar" style="margin-top:0">Copiar</button><span id="copiar-msg" role="status"></span></div>
+</section>
+
+</div>
+
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const RD=n=>(n<0?'-':n>0?'+':'')+'RD$ '+Math.abs(n).toLocaleString('es-DO');
+
+/* ---------- respuestas ---------- */
+const ans={q4:'A',q5a:'de una lista',q5b:'sí'};
+const toc=new Set();
+const donde={pdf:true,xls:true,rep:true,mail:true};
+function marcarSeg(){
+  $$('.seg[data-q]').forEach(g=>{const q=g.dataset.q;g.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',ans[q]===b.dataset.v))});
+}
+function txtResp(){
+  const v=k=>toc.has(k)&&ans[k]?ans[k]:'—';
+  const d=[['pdf','PDF'],['xls','Excel'],['rep','Más › Reportes'],['mail','correo semanal']].filter(x=>donde[x[0]]).map(x=>x[1]);
+  return [
+`1. Inventario: ${v('q1')}. El que cuenta: ${v('q1c')}. Excel de ADM: ${v('q1x')}.`,
+`2. Menú principal: ${v('q2')}.`,
+`3. Reporte de llenados con factura: ${v('q3')}. Ponerlo en: ${d.length?d.join(', '):'ningún lado'}.`,
+`4. Correo semanal: ${v('q4')}.`,
+`5. Fabricante del tanque: ${v('q5a')}; en la lista de tanques: ${v('q5b')}; lugar: ${v('q5c')}.`,
+`6. Wilson: ${v('q7a')}. Drive: ${v('q7b')}. SNSI: ${v('q7c')}.`,
+`7. Subida: ${v('q6')}.`
+  ].join('\n');
+}
+function refrescarResp(){$('#resp-txt').value=txtResp()}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('.seg[data-q] button');if(!b)return;
+  const q=b.closest('.seg').dataset.q;ans[q]=b.dataset.v;toc.add(q);marcarSeg();refrescarResp();
+  if(q==='q4')pintarCorreo();
+  if(q==='q5a'||q==='q5b')pintarTanque();
+});
+$('#copiar').addEventListener('click',()=>{
+  const t=txtResp(),m=$('#copiar-msg');
+  const sel=()=>{const a=$('#resp-txt');a.focus();a.select();m.textContent='Ya está seleccionado: cópialo y pégamelo.'};
+  try{navigator.clipboard.writeText(t).then(()=>{m.textContent='Copiado. Pégamelo en el chat.'},sel)}catch(e){sel()}
+});
+
+/* ---------- pestañas ---------- */
+function tab(t){
+  if(!document.getElementById(t))t='inventario';
+  $$('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));
+  $$('section.pane').forEach(s=>s.hidden=s.id!==t);
+  if(t==='menu')pintarMenu();
+  if(t==='respuestas')refrescarResp();
+  try{history.replaceState(null,'','#'+t)}catch(e){}
+}
+$$('.tabs button').forEach(b=>b.addEventListener('click',()=>tab(b.dataset.t)));
+$$('[data-ir]').forEach(b=>b.addEventListener('click',()=>{tab(b.dataset.ir);window.scrollTo(0,0)}));
+window.addEventListener('hashchange',()=>tab(location.hash.slice(1)));
+
+/* ---------- inventario ---------- */
+const ITEMS=[
+ {c:'6214',d:'O-ring 2-214',s:40,k:15,m:20,p:52},
+ {c:'6111',d:'O-ring 2-111',s:35,k:12,m:20,p:35},
+ {c:'80047-30',d:'Boquilla de regulador',s:6,k:450,m:4,p:7},
+ {c:'MSK-01',d:'Máscara de buceo negra',s:8,k:1850,m:3,p:8},
+ {c:'ALE-M',d:'Aletas de pala talla M',s:2,k:3200,m:3,p:4},
+ {c:'TRJ-3L',d:'Traje 3 mm talla L',s:0,k:6500,m:1,p:1},
+ {c:'LUB-1',d:'Grasa de silicón 2 oz',s:10,k:900,m:3,p:10},
+ {c:'BAT-AA',d:'Baterías AA (paquete de 4)',s:24,k:180,m:10,p:30},
+ {c:'SNK-02',d:'Snorkel seco',s:3,k:750,m:5,p:3},
+ {c:'CMP-1',d:'Computadora de buceo',s:2,k:18500,m:1,p:2}
+];
+let ver='A',paso='contar',ciegas=true,qA='',filD='dif',filB='todo',qB='',cerrado=false,hist=[];
+const cuenta={'6214':38,'6111':35,'80047-30':6,'MSK-01':7,'BAT-AA':26,'LUB-1':10};
+const quien={};Object.keys(cuenta).forEach(c=>quien[c]='Luis 9:2'+(c.length%9));
+const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const busca=(it,q)=>norm(q).split(/\s+/).filter(Boolean).every(w=>norm(it.c+' '+it.d).includes(w));
+const contados=()=>ITEMS.filter(i=>cuenta[i.c]!=null).length;
+
+const PASOS_A=[['subir','1 Subir'],['contar','2 Contar'],['dif','3 Diferencias'],['cerrar','4 Cerrar']];
+const PASOS_B=[['exist','Existencias'],['subirB','Subir archivo']];
+
+function pintarInv(){
+  $('#ver-A').setAttribute('aria-pressed',ver==='A');$('#ver-B').setAttribute('aria-pressed',ver==='B');
+  const ps=ver==='A'?PASOS_A:PASOS_B;
+  if(!ps.some(p=>p[0]===paso))paso=ps[0][0];
+  $('#pasos').innerHTML=ps.map(p=>`<button role="tab" data-paso="${p[0]}" aria-selected="${p[0]===paso}">${p[1]}</button>`).join('');
+  $('#tel-sub').textContent=ver==='A'?'Conteo de diciembre':'Existencias';
+  const f={subir:pSubir,contar:pContar,dif:pDif,cerrar:pCerrar,exist:pExist,subirB:pSubirB}[paso];
+  $('#tcuerpo').innerHTML=f();
+  if(paso==='contar')pintarListaA();
+  if(paso==='exist')pintarListaB();
+  $('#expl').innerHTML=ver==='A'?EXPL_A:EXPL_B;
+}
+const archivo=`<div class="tcard"><b>Inventario_ADM_16-12-2026.xlsx</b><br><small>10 artículos · lo subió Pipe hoy a las 9:14</small>
+<div class="cols"><span>Código</span><span>→ Código</span><span>Descripción</span><span>→ Descripción</span><span>Existencia</span><span>→ Lo que dice ADM</span><span>Costo</span><span>→ Para sacar el valor en pesos</span></div></div>`;
+function pSubir(){return `${archivo}<small style="color:#5c6b78">El app reconoce las columnas del Excel. Si alguna viene con otro nombre, te pregunta una vez cuál es cuál y lo recuerda.</small>
+<button class="tbtn cl" data-fake="1">Subir otro archivo</button><button class="tbtn" data-paso="contar">Empezar a contar</button>`}
+function pContar(){
+  const n=contados();
+  return `<input class="buscar" id="qa" placeholder="Buscar por código o descripción" value="${esc(qA)}" autocomplete="off">
+<div class="sw"><span>Contar a ciegas<br><small style="color:#5c6b78">no enseña lo que dice ADM</small></span><button id="sw-ciegas" aria-pressed="${ciegas}" aria-label="Contar a ciegas"></button></div>
+<div style="margin-top:10px;font-size:13px"><b id="a-n">${n}</b> de ${ITEMS.length} contados</div><div class="prog"><i id="a-bar" style="width:${n/ITEMS.length*100}%"></i></div>
+<div id="a-lista"></div>`}
+function pintarListaA(){
+  const l=ITEMS.filter(i=>busca(i,qA));
+  $('#a-lista').innerHTML=l.length?l.map(i=>{const n=cuenta[i.c];return `<div class="it${n!=null?' ok':''}"><div><b>${esc(i.c)}</b> ${esc(i.d)}<small>${ciegas?'':'ADM: '+i.s+' · '}${n!=null?'Contó '+esc(quien[i.c]||'Pipe ahora'):'Sin contar'}</small></div>
+<div class="cnt"><button data-a="-1" data-c="${esc(i.c)}" aria-label="Uno menos">−</button><input id="n-${esc(i.c)}" data-c="${esc(i.c)}" inputmode="numeric" value="${n??''}" placeholder="—" aria-label="Cantidad contada de ${esc(i.d)}"><button data-a="1" data-c="${esc(i.c)}" aria-label="Uno más">+</button></div></div>`}).join(''):'<div class="tcard"><small>No sale nada con esa búsqueda.</small></div>';
+}
+function actProg(){const n=contados();const a=$('#a-n'),b=$('#a-bar');if(a)a.textContent=n;if(b)b.style.width=n/ITEMS.length*100+'%'}
+function difs(){return ITEMS.map(i=>{const n=cuenta[i.c];return n==null?{...i,e:'sin'}:{...i,n,dd:n-i.s,v:(n-i.s)*i.k,e:n<i.s?'falta':n>i.s?'sobra':'igual'}})}
+function pDif(){
+  const D=difs(),cnt=e=>D.filter(x=>e==='dif'?(x.e==='falta'||x.e==='sobra'):x.e===e).length;
+  const fil=[['dif','Con diferencia'],['falta','Faltan'],['sobra','Sobran'],['sin','Sin contar'],['igual','Iguales']];
+  const l=D.filter(x=>filD==='dif'?(x.e==='falta'||x.e==='sobra'):x.e===filD);
+  const fa=D.filter(x=>x.e==='falta').reduce((a,x)=>a+x.v,0),so=D.filter(x=>x.e==='sobra').reduce((a,x)=>a+x.v,0);
+  return `<div class="chips">${fil.map(f=>`<button data-fd="${f[0]}" aria-pressed="${filD===f[0]}">${f[1]} (${cnt(f[0])})</button>`).join('')}</div>
+${l.length?l.map(x=>x.e==='sin'?`<div class="dif"><span><b>${esc(x.c)}</b> ${esc(x.d)}<br><small style="color:#5c6b78">ADM: ${x.s} · nadie lo ha contado</small></span><span class="v igual">—</span></div>`:
+`<div class="dif"><span><b>${esc(x.c)}</b> ${esc(x.d)}<br><small style="color:#5c6b78">ADM: ${x.s} · Contado: ${x.n}</small></span><span class="v ${x.e}">${x.dd>0?'+':''}${x.dd}<br><small>${x.dd?RD(x.v):''}</small></span></div>`).join(''):'<div class="tcard"><small>Nada aquí.</small></div>'}
+<div class="tcard" style="margin-top:10px"><div class="tot"><span>Faltan</span><span class="falta">${RD(fa)}</span></div><div class="tot"><span>Sobran</span><span class="sobra">${RD(so)}</span></div><div class="tot t"><span>Diferencia en pesos</span><span>${RD(fa+so)}</span></div><small>Con el costo del Excel de ADM.</small></div>`}
+function pCerrar(){
+  const D=difs(),sin=D.filter(x=>x.e==='sin').length,con=D.filter(x=>x.e==='falta'||x.e==='sobra'),neto=con.reduce((a,x)=>a+x.v,0);
+  const h=hist.length?`<div class="tcard"><b>Historial</b>${hist.map(x=>`<div class="tot"><span>${esc(x.n)}<br><small>${esc(x.f)} · ${x.d} diferencias</small></span><span>${RD(x.v)}</span></div>`).join('')}</div>`:'';
+  if(cerrado)return `<div class="ok-msg">Conteo cerrado. En el app de verdad aquí baja el Excel de ajustes (código, descripción, ADM, contado, diferencia) para ponerlo en ADM.</div>${h}<button class="tbtn cl" id="reabrir">Volver a abrirlo (solo en la maqueta)</button>`;
+  return `<div class="tcard"><div class="tot"><span>Contados</span><b>${ITEMS.length-sin} de ${ITEMS.length}</b></div><div class="tot"><span>Con diferencia</span><b>${con.length}</b></div><div class="tot t"><span>Diferencia en pesos</span><span>${RD(neto)}</span></div></div>
+${sin?`<div class="tcard" style="border-color:#f0d9a8;background:#fffaf0"><small>Faltan ${sin} por contar. Los que no se cuenten se quedan como dice ADM y no salen en los ajustes.</small></div>`:''}
+<button class="tbtn" id="cerrar">Cerrar conteo y bajar Excel de ajustes</button>${h}`}
+function pExist(){
+  const val=ITEMS.reduce((a,i)=>a+i.s*i.k,0);
+  const ag=ITEMS.filter(i=>i.s===0).length,po=ITEMS.filter(i=>i.s>0&&i.s<i.m).length,ca=ITEMS.filter(i=>i.s!==i.p).length;
+  const fil=[['todo','Todo ('+ITEMS.length+')'],['ag','Agotados ('+ag+')'],['po','Bajo el mínimo ('+po+')'],['ca','Cambió ('+ca+')']];
+  return `<div class="tcard"><small>Archivo de ADM del 16-dic-2026, comparado con el del 9-dic</small><div class="big">RD$ ${val.toLocaleString('es-DO')}</div><small>valor del inventario, con el costo</small></div>
+<input class="buscar" id="qb" placeholder="¿Cuánto hay de…? código o descripción" value="${esc(qB)}" autocomplete="off">
+<div class="chips">${fil.map(f=>`<button data-fb="${f[0]}" aria-pressed="${filB===f[0]}">${f[1]}</button>`).join('')}</div><div id="b-lista"></div>`}
+function pintarListaB(){
+  const l=ITEMS.filter(i=>busca(i,qB)&&(filB==='todo'||(filB==='ag'&&i.s===0)||(filB==='po'&&i.s>0&&i.s<i.m)||(filB==='ca'&&i.s!==i.p)));
+  $('#b-lista').innerHTML=l.length?l.map(i=>`<div class="it"><div><b>${esc(i.c)}</b> ${esc(i.d)}<small>Mínimo: ${i.m}</small>${i.s===0?'<span class="tag r">Agotado</span>':i.s<i.m?'<span class="tag a">Bajo el mínimo</span>':''}${i.s!==i.p?` <span class="tag b">Antes: ${i.p}</span>`:''}</div><div class="big" style="flex:none">${i.s}</div></div>`).join(''):'<div class="tcard"><small>No sale nada.</small></div>';
+}
+function pSubirB(){return `${archivo}<small style="color:#5c6b78">Cada vez que subes uno nuevo, el app lo compara con el anterior. El mínimo de cada artículo lo pones tú una sola vez.</small><button class="tbtn" data-paso="exist">Ver existencias</button>`}
+
+const EXPL_A=`<div class="card"><b>A · Conteo físico</b> <span class="chipn">la que te recomiendo</span>
+<ol><li><b>Subes el Excel de ADM.</b> El app lee código, descripción, existencia y costo.</li>
+<li><b>Cuentan desde el celular.</b> Buscan por código o descripción (como el buscador nuevo) y ponen cuántos hay. Pueden contar varios a la vez; queda quién contó y a qué hora.</li>
+<li><b>El app compara con ADM:</b> qué falta, qué sobra y cuánto vale la diferencia en pesos.</li>
+<li><b>Cierras el conteo</b> y bajas un Excel con los ajustes para ponerlos en ADM. Queda en el historial.</li></ol>
+<p class="nota" style="margin-top:4px">Por qué la recomiendo: lo que más trabajo da en un inventario es contar y comparar, y aquí se hace sin papel. El app no cambia nada en ADM; los ajustes los pones tú allá.</p>
+<p class="nota">Puya: en "2 Contar" usa los + y −, busca "oring" o "mascara", apaga "Contar a ciegas"; después mira "3 Diferencias" y "4 Cerrar".</p></div>`;
+const EXPL_B=`<div class="card"><b>B · Consulta y alertas</b>
+<ol><li><b>Subes el Excel de ADM</b> cuando quieras (por ejemplo, cada lunes).</li>
+<li><b>Buscas desde el celular</b> cuánto hay de algo, sin entrar a ADM.</li>
+<li><b>Te avisa</b> lo agotado, lo que está debajo del mínimo que tú pongas, el valor del inventario y qué cambió desde el último archivo.</li></ol>
+<p class="nota" style="margin-top:4px">No hay conteo: solo enseña lo que ya dice ADM. Si escoges las dos, B sale casi sola después de A, porque usan el mismo archivo.</p>
+<p class="nota">Puya: toca "Agotados", "Bajo el mínimo" y "Cambió", y busca "aletas".</p></div>`;
+
+$$('[data-ver]').forEach(b=>b.addEventListener('click',()=>{ver=b.dataset.ver;paso=ver==='A'?'contar':'exist';pintarInv()}));
+const tel=$('.tel');
+tel.addEventListener('click',e=>{
+  const p=e.target.closest('[data-paso]');if(p){paso=p.dataset.paso;pintarInv();return}
+  const a=e.target.closest('[data-a]');if(a){const c=a.dataset.c;const v=Math.max(0,(cuenta[c]??0)+ +a.dataset.a);cuenta[c]=v;quien[c]='Pipe ahora';pintarListaA();actProg();return}
+  const fd=e.target.closest('[data-fd]');if(fd){filD=fd.dataset.fd;pintarInv();return}
+  const fb=e.target.closest('[data-fb]');if(fb){filB=fb.dataset.fb;pintarInv();return}
+  if(e.target.closest('#sw-ciegas')){ciegas=!ciegas;e.target.closest('#sw-ciegas').setAttribute('aria-pressed',ciegas);pintarListaA();return}
+  if(e.target.closest('#cerrar')){const D=difs().filter(x=>x.e==='falta'||x.e==='sobra');hist.unshift({n:'Conteo de diciembre',f:'16-dic-2026',d:D.length,v:D.reduce((a,x)=>a+x.v,0)});cerrado=true;pintarInv();return}
+  if(e.target.closest('#reabrir')){cerrado=false;hist.shift();pintarInv();return}
+  if(e.target.closest('[data-fake]')){e.target.closest('[data-fake]').textContent='En el app de verdad aquí escoges el archivo';}
+});
+tel.addEventListener('input',e=>{
+  if(e.target.id==='qa'){qA=e.target.value;pintarListaA();return}
+  if(e.target.id==='qb'){qB=e.target.value;pintarListaB();return}
+  const c=e.target.dataset.c;if(c){const v=e.target.value.replace(/\D/g,'');e.target.value=v;if(v===''){delete cuenta[c]}else{cuenta[c]=+v;quien[c]='Pipe ahora'}actProg();e.target.closest('.it').classList.toggle('ok',v!=='')}
+});
+
+/* ---------- menú principal ---------- */
+const IC={
+ cli:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><circle cx="16.5" cy="9" r="2.5"/><path d="M15.5 14.2c2.6-.3 4.5 1.3 5 4.3"/></svg>',
+ int:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="5" width="16" height="15" rx="1.5"/><path d="M4 9h16M8 20v-6h3v6M14 14h3v3h-3z"/></svg>',
+ est:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2.5 9.5 12 5l9.5 4.5L12 14z"/><path d="M6.5 11.5V16c1.6 1.6 3.4 2.2 5.5 2.2s3.9-.6 5.5-2.2v-4.5"/></svg>',
+ buc:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 9c2-2 5-2 7 0-2 2-5 2-7 0zM11 9l2-1.5V10.5zM10 16c2-2 5-2 7 0-2 2-5 2-7 0zM17 16l2-1.5v3z"/></svg>',
+ alq:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="9" y="6" width="6" height="15" rx="2.6"/><path d="M11 6V3.5h2V6M10 3.5h4"/></svg>',
+ inv:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="4.5" width="14" height="16.5" rx="1.8"/><path d="M9 4.5V3h6v1.5M8.5 10l1.3 1.3L12 9M8.5 15.5l1.3 1.3L12 14.5M14 10.5h2.5M14 16h2.5"/></svg>'
+};
+function tarjeta(ic,bg,t,lineas,off,nuevo){
+  return `<div class="ec${off?' off':''}${nuevo?' nuevo':''}"><div class="ic" style="background:${bg}">${IC[ic]}</div><div class="t">${t}</div>${off?'<div class="bdg">EN CONSTRUCCIÓN</div>':''}<hr><div class="l">${lineas}</div></div>`}
+function pintarMenu(){
+  const cab='<div class="gus">GUS</div><div class="hola">Hola, Pipe · Miércoles 16 de diciembre</div><h4>¿A dónde quieres entrar?</h4>';
+  const cli=tarjeta('cli','#173a5e','App Equipos de clientes','<b>10 ordenes pendientes por trabajar</b><b>5 ordenes pendientes por despachar</b><b>3 ordenes en prueba hidrostática</b>');
+  const int=tarjeta('int','#2f3a42','App Interno','<b>2 llenados pendientes por facturar</b><b>3 tanques con prueba hidrostática vencida</b>');
+  const est=tarjeta('est','#e2d3a8','Control Estudiantes','Sin novedades.',true);
+  const buc=tarjeta('buc','#a9cfe0','Buceos','Sin buceos próximos.',true);
+  const alq=tarjeta('alq','#c49393','Alquiler','Sin novedades.',true);
+  const lin=ver==='A'?'<b>Conteo abierto: '+contados()+' de '+ITEMS.length+' contados</b>':'<b>1 agotado · 2 bajo el mínimo</b>';
+  const inv=tarjeta('inv','#7d76a8','Inventario',lin,false,true);
+  $('#esp-hoy').innerHTML=cab+`<div class="egrid">${cli}${int}${est}${buc}<div></div>${alq}</div>`;
+  $('#esp-desp').innerHTML=cab+`<div class="egrid">${cli}${int}${est}${buc}${inv}${alq}</div>`;
+}
+
+/* ---------- reporte: dónde ---------- */
+const NOTAS={pdf:'El que se imprime o se guarda.',xls:'El que bajas para trabajar los números.',rep:'Lo que ves en el app antes de bajar nada.',mail:'Depende de lo que escojas en el 4.'};
+['pdf','xls','rep','mail'].forEach(k=>{
+  const i=$('#w-'+k),pin=()=>{donde[k]=i.checked;toc.add('q3w');$('#dn-'+k).classList.toggle('apag',!i.checked);$('#q-'+k).textContent=i.checked?NOTAS[k]:'Aquí se queda como hoy, sin la columna Factura.';refrescarResp()};
+  i.addEventListener('change',pin);pin();
+});
+
+/* ---------- correo ---------- */
+const tablaSal=`<div class="sc"><table class="r"><tr><th>Código</th><th>Cantidad</th><th>Motivo</th><th>Usuario</th><th>Fecha</th></tr>
+<tr><td>6214</td><td>8</td><td>Uso interno</td><td>Luis Pérez</td><td>07/12/2026</td></tr>
+<tr><td>80047-30</td><td>1</td><td>Uso interno</td><td>Pipe</td><td>13/12/2026</td></tr></table></div>`;
+const banSal='<div class="ban" style="border-radius:6px 6px 0 0"><span class="g">GUS</span><span><b>Reporte de salidas</b><small>2026-12-07 a 2026-12-14</small></span></div>';
+const mh='<div class="mh"><b>Reporte semanal Gus Dive</b> (2026-12-07 a 2026-12-14)</div>';
+const adj='<div class="adj"><i>PDF</i>reporte-semanal.pdf (para imprimir o guardar)</div>';
+function pintarCorreo(){
+  const o=ans.q4||'A';
+  const C={
+   A:[`<div class="mail">${mh}<div class="nuevo">${banSal}${tablaSal}<p style="margin:8px 0 0;color:#5c6b78">Y las demás secciones (llenados con factura), igual que en el PDF.</p></div>${adj}</div>`,'Se ve igual en cualquier correo y en el celular. En Mail de la Mac sale también el PDF debajo (el mismo formato dos veces).'],
+   B:[`<div class="mail">${mh}<p class="nuevo" style="margin:0;padding:6px">Te adjuntamos el reporte de la semana del 07 al 14 de diciembre: 3 salidas registradas.</p><div class="pdfm"><div class="tg">PDF adjunto</div>${banSal}${tablaSal}</div></div>`,'En Mail de la Mac se ve una sola vez. En Gmail y en el celular hay que tocar el PDF para verlo.'],
+   C:[`<div class="mail">${mh}<div class="nuevo">${banSal}${tablaSal}<p style="margin:8px 0 0;color:#5c6b78">Y las demás secciones, igual que en el PDF.</p></div></div>`,'Un solo formato en todas partes, pero sin archivo para imprimir o guardar.']
+  }[o];
+  $('#correo-lab').textContent='Después · opción '+o;$('#correo-desp').innerHTML=C[0];$('#correo-nota').textContent=C[1];
+}
+
+/* ---------- tanque ---------- */
+const MESES=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+$('#fab-mes').innerHTML=MESES.map((m,i)=>`<option value="${i+1}"${i===2?' selected':''}>${String(i+1).padStart(2,'0')} - ${m}</option>`).join('');
+let anios='';for(let y=2026;y>=1995;y--)anios+=`<option${y===2018?' selected':''}>${y}</option>`;$('#fab-anio').innerHTML=anios;
+let fab='Luxfer',fabOtro='';
+function fabTexto(){return ans.q5a==='escrito a mano'?fab:(fab==='Otro'?fabOtro:fab)}
+function pintarTanque(){
+  const mano=ans.q5a==='escrito a mano';
+  const lista=['Luxfer','Catalina','Faber','Worthington','Otro'];
+  if(!mano&&!lista.includes(fab)){fabOtro=fab;fab='Otro'}
+  $('#fab-campo').innerHTML=mano?`<input id="fab-sel" value="${esc(fab==='Otro'?fabOtro:fab)}" placeholder="Ej.: Luxfer" autocomplete="off"><div class="hint">Se escribe como venga.</div>`:
+   `<select id="fab-sel">${lista.map(x=>`<option${x===fab?' selected':''}>${x}</option>`).join('')}</select>${fab==='Otro'?`<input id="fab-otro" style="margin-top:6px" value="${esc(fabOtro)}" placeholder="Escribe el fabricante" autocomplete="off">`:''}`;
+  pintarLista();
+}
+function pintarLista(){
+  const t=fabTexto(),mes=String($('#fab-mes').value).padStart(2,'0'),an=$('#fab-anio').value;
+  const extra=ans.q5b==='no'?'':` · <span class="n">${t?esc(t)+' · ':''}fabricado ${mes}/${an}</span>`;
+  $('#tq-lista').innerHTML=`<div class="tq"><b>T-20</b><small>Aluminio 80cf · AIRE</small><small>Serie P581126${extra}</small><small>Próxima hidrostática: 30/06/2031</small></div>
+<div class="tq"><b>T-21</b><small>Aluminio 80cf · NITROX</small><small>Serie P590044</small><small>Próxima hidrostática: 28/02/2029</small></div>`;
+}
+document.addEventListener('change',e=>{
+  if(e.target.id==='fab-sel'&&ans.q5a!=='escrito a mano'){fab=e.target.value;pintarTanque()}
+  if(e.target.id==='fab-mes'||e.target.id==='fab-anio')pintarLista();
+});
+document.addEventListener('input',e=>{
+  if(e.target.id==='fab-sel'&&ans.q5a==='escrito a mano'){fab=e.target.value;pintarLista()}
+  if(e.target.id==='fab-otro'){fabOtro=e.target.value;pintarLista()}
+});
+
+/* ---------- arranque ---------- */
+marcarSeg();pintarInv();pintarCorreo();pintarTanque();pintarMenu();refrescarResp();
+tab(location.hash.slice(1)||'inventario');
+}
+</script>
+
+</body>
+</html>

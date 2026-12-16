@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { createServiceClient } from "@/lib/supabase/service";
-import { getProfileYUser } from "@/lib/roles";
+import { getProfileYUser, esSoloVer } from "@/lib/roles";
 import { permisosEst } from "@/lib/estudiantes/modelo";
 import { buscarPorDoc, celCoincide, tokenMenorValido } from "@/lib/estudiantes/servidor";
 import { copiarPersona, driveActivo } from "@/lib/estudiantes/drive";
@@ -27,6 +27,8 @@ export async function POST(request) {
   if (body.estudianteId) {
     const supabase = createClient();
     const { user, profile } = await getProfileYUser(supabase);
+    // V129: con "Solo ver" no se hace nada.
+    if (esSoloVer(profile)) return NextResponse.json({ error: "Con \"Solo ver\" no se puede hacer esto." }, { status: 403 });
     const p = permisosEst(profile);
     if (!user || !(p.estudiantes || p.pagos || p.documentos || p.almacen)) return NextResponse.json({ error: "No autorizado" }, { status: 403 });
     // Con la sesión de quien lo pide: si no puede ver ese estudiante, no sale.

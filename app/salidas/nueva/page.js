@@ -13,7 +13,7 @@ export default async function NuevaSalidaPage() {
   } = await supabase.auth.getUser();
 
   const [{ data: articulos }, { data: perfil }] = await Promise.all([
-    supabase.from("articulos").select("id, nombre").eq("activo", true).order("nombre"),
+    supabase.from("articulos").select("id, nombre, descripcion").eq("activo", true).order("nombre"),
     supabase.from("profiles").select("full_name").eq("id", user.id).single(),
   ]);
 

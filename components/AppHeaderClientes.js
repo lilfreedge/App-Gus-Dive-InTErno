@@ -2,6 +2,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getProfileYUser, esTecnico } from "@/lib/roles";
 import TopbarClientes from "./TopbarClientes";
 import NovedadesClientes from "./NovedadesClientes";
+import AvisosEstado from "./AvisosEstado";
 
 // Mismo split que AppHeader/TopbarClient (App Interno): esta parte trae
 // el perfil en el servidor, TopbarClientes (cliente) dibuja el topbar.
@@ -32,6 +33,8 @@ export default async function AppHeaderClientes() {
       menuPersonalizadoClientes={profile?.menu_personalizado_clientes}
       inicio={esTecnico(profile) ? "/tecnico" : "/app-clientes"}
     />
+    {/* V131 (maquetas V166–V169): cambios de estado, arriba hasta "Leído". */}
+    <AvisosEstado />
     </>
   );
 }

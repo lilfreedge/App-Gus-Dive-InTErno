@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { Resend } from "resend";
 import { createClient } from "@/lib/supabase/server";
-import { getProfileYUser } from "@/lib/roles";
+import { getProfileYUser, esSoloVer } from "@/lib/roles";
 import { filaAViaje, filaAIns, filaABuzo } from "@/lib/viajes/datos";
 import { permisosViajes, resumenViaje, numerosViaje, estadoViaje, estadoPago, pagoEnDop, fechaLarga, rd, ESTADOS_VIAJE, hoyISO, fechaCorta, palabraViaje, hora24Texto } from "@/lib/viajes/modelo";
 
@@ -16,6 +16,8 @@ const h = (t) => String(t ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").re
 export async function POST(request, { params }) {
   const supabase = createClient();
   const { profile } = await getProfileYUser(supabase);
+  // V129: con "Solo ver" no se hace nada.
+  if (esSoloVer(profile)) return NextResponse.json({ error: "Con \"Solo ver\" no se puede hacer esto." }, { status: 403 });
   const p = permisosViajes(profile);
   if (!p.ver) return NextResponse.json({ error: "No autorizado" }, { status: 403 });
 

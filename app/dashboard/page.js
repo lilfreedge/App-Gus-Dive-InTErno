@@ -414,13 +414,13 @@ export default async function DashboardPage({ searchParams }) {
             }
           >
             {puedeSalidas && (
-              <Link href="/salidas/nueva" className="action-card">
+              <Link href="/salidas/nueva" className="action-card action-card-oscura">
                 <IconPackage size={26} />
                 Registrar salida de pieza
               </Link>
             )}
             {puedeRegistrarLlenado && (
-              <Link href="/tanques/nuevo" className="action-card">
+              <Link href="/tanques/nuevo" className="action-card action-card-oscura">
                 <IconTank size={26} />
                 Registrar llenado de tanque
               </Link>

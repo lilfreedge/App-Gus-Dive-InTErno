@@ -7,6 +7,8 @@ import { registrarCambio } from "@/lib/audit-client";
 import MesAnioSelector, { mesAnioCompleto } from "@/components/MesAnioSelector";
 import ConInfo from "@/components/ConInfo";
 import { finDeMesMasMeses, mesAnioMenosMeses, MESES_INSPECCION_TANQUE, MESES_HIDROSTATICA } from "@/lib/fechas";
+import { CamposDescripcionTanque, CamposFabricacionTanque } from "@/components/CamposTanque";
+import { datosDeTanque, armarDescripcion, faltaColumnaTanque } from "@/lib/tanques";
 
 // V33: `reactivar` -- ver page.js. Al guardar, además de los datos, el
 // tanque vuelve a quedar activo.
@@ -14,8 +16,12 @@ export default function EditarTanqueForm({ tanque, reactivar = false }) {
   const router = useRouter();
   const supabase = createClient();
   const [codigo, setCodigo] = useState(tanque.codigo || "");
-  const [descripcion, setDescripcion] = useState(tanque.descripcion || "");
+  // V133 (maqueta V174): la descripción se arma con material, tamaño y gas
+  // (lib/tanques.js). Sin el SQL de la V133, se leen de la descripción de hoy.
+  const [desc, setDesc] = useState(() => datosDeTanque(tanque));
   const [serie, setSerie] = useState(tanque.serie || "");
+  const [fabricante, setFabricante] = useState(tanque.fabricante || "");
+  const [fechaFab, setFechaFab] = useState(tanque.fecha_fabricacion ? String(tanque.fecha_fabricacion).slice(0, 7) : "");
   // V32 (pedido explícito: poder editar la fecha de inspección visual y la de
   // prueba hidrostática "por si algún día hay que ponerle la mano a eso";
   // decidido: pedir la ÚLTIMA con mes y año, igual que Nuevo tanque). Se
@@ -32,10 +38,14 @@ export default function EditarTanqueForm({ tanque, reactivar = false }) {
     setError("");
 
     const codigoLimpio = codigo.trim();
-    const descripcionLimpia = descripcion.trim();
+    // Si todavía no se escogió nada, se queda la descripción de hoy.
+    const descripcionLimpia = armarDescripcion(desc) || (tanque.descripcion || "").trim();
     const serieLimpia = serie.trim();
 
     if (!codigoLimpio) return;
+    if (fechaFab && !mesAnioCompleto(fechaFab)) {
+      return setError("Elige el mes y el año de la fecha de fabricación, o deja los dos vacíos.");
+    }
     if (ultimaInspeccion && !mesAnioCompleto(ultimaInspeccion)) {
       return setError("Elige el mes y el año de la última inspección visual.");
     }
@@ -62,16 +72,32 @@ export default function EditarTanqueForm({ tanque, reactivar = false }) {
       cambios.inactivado_en = null;
       cambios.motivo_inactivo = null;
     }
+    // V133: columnas nuevas (migration_121).
+    const nuevos = {
+      material: desc.material || null,
+      tamano: desc.tamano || null,
+      gas: desc.gas || null,
+      nota: (desc.nota || "").trim() || null,
+      fabricante: fabricante.trim() || null,
+      fecha_fabricacion: fechaFab ? `${fechaFab}-01` : null,
+    };
 
     await registrarCambio(supabase, {
       tabla: "tanques_alquiler",
       registroId: tanque.id,
       accion: "editar",
       datosAnteriores: tanque,
-      datosNuevos: cambios,
+      datosNuevos: { ...cambios, ...nuevos },
     });
 
-    const { error } = await supabase.from("tanques_alquiler").update(cambios).eq("id", tanque.id);
+    let { error } = await supabase.from("tanques_alquiler").update({ ...cambios, ...nuevos }).eq("id", tanque.id);
+    // Sin el SQL de la V133: se guarda lo de siempre (la descripción ya
+    // armada incluida) y se avisa si había fabricante o fecha.
+    let sinColumnas = false;
+    if (error && faltaColumnaTanque(error)) {
+      sinColumnas = true;
+      ({ error } = await supabase.from("tanques_alquiler").update(cambios).eq("id", tanque.id));
+    }
     setLoading(false);
 
     if (error) {
@@ -84,6 +110,11 @@ export default function EditarTanqueForm({ tanque, reactivar = false }) {
       } else {
         setError("No se pudo guardar. Intenta de nuevo.");
       }
+      return;
+    }
+    if (sinColumnas && (nuevos.fabricante || nuevos.fecha_fabricacion)) {
+      setError("Se guardó todo menos el fabricante y la fecha de fabricación: falta correr el SQL de la V133 en Supabase.");
+      router.refresh();
       return;
     }
 
@@ -110,14 +141,7 @@ export default function EditarTanqueForm({ tanque, reactivar = false }) {
         placeholder="Ej: TQ-014"
       />
 
-      <label htmlFor="descripcion">Descripción</label>
-      <textarea
-        id="descripcion"
-        rows={2}
-        value={descripcion}
-        onChange={(e) => setDescripcion(e.target.value)}
-        placeholder="Ej: Tanque de aluminio 80 pies³"
-      />
+      <CamposDescripcionTanque valor={desc} onChange={setDesc} descripcionAntes={tanque.descripcion || ""} />
 
       <label htmlFor="serie">Número de serie</label>
       <input
@@ -127,6 +151,8 @@ export default function EditarTanqueForm({ tanque, reactivar = false }) {
         onChange={(e) => setSerie(e.target.value)}
         placeholder="Ej: AL80-2024-00123"
       />
+
+      <CamposFabricacionTanque fabricante={fabricante} onFabricante={setFabricante} fecha={fechaFab} onFecha={setFechaFab} />
 
       <ConInfo
         style={{ margin: "14px 0 6px" }}

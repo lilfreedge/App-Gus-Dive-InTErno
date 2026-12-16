@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
-import { getProfileYUser, tieneAcceso } from "@/lib/roles";
+import { getProfileYUser, tieneAcceso, esSoloVer } from "@/lib/roles";
 import { enviarReporteOrdenPorCorreo } from "@/lib/reportes-clientes";
 import {
   construirPDFInformeMantenimiento,
@@ -24,6 +24,8 @@ const EMAIL_REGEX = /^\S+@\S+\.\S+$/;
 export async function POST(request, { params }) {
   const supabase = createClient();
   const { profile } = await getProfileYUser(supabase);
+  // V129: con "Solo ver" no se hace nada.
+  if (esSoloVer(profile)) return NextResponse.json({ error: "Con \"Solo ver\" no se puede hacer esto." }, { status: 403 });
 
   if (!tieneAcceso(profile, "equipos_clientes_informe_mantenimiento")) {
     return NextResponse.json({ error: "No autorizado" }, { status: 403 });

@@ -1,0 +1,109 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Maqueta V171 correo semanal</title>
+<meta name="claude:search" content="Maqueta estática del correo semanal de App Interno de una tienda de buceo. Compara el correo de hoy, que trae dos formatos distintos, con tres maneras de dejar un solo formato igual al del PDF.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* VOICE work · IDEA el correo como se ve en Mail · PICTURE los correos uno al lado del otro · COLOUR gris grafito del reporte, verde lo nuevo · TYPE sistema · LAYOUT Hoy arriba, opciones A B C en columnas, una en el teléfono */
+:root{--pg:#f4f6f8;--ink:#1a2733;--sub:#5c6b78;--card:#fff;--line:#dfe6ea;--graf:#36454f;--verde:#1f8f4e;--verdeF:#e6f5ec}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--pg:#11181f;--ink:#e6edf2;--sub:#9fb0bd;--card:#1a242d;--line:#2e3b46;--verdeF:#16301f}}
+:root[data-theme="dark"]{--pg:#11181f;--ink:#e6edf2;--sub:#9fb0bd;--card:#1a242d;--line:#2e3b46;--verdeF:#16301f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--pg);color:var(--ink);overflow-x:clip}
+.maq{background:#1a2733;color:#fff;padding:14px max(5vw,16px);font-size:14px;line-height:1.5}.maq b{font-size:16px}
+.wrap{max-width:1160px;margin:0 auto;padding:18px max(5vw,16px) 48px}
+.lab{font-size:13px;font-weight:800;margin:0 0 6px}.lab.h{color:#8a97a3}.lab.n{color:var(--verde)}
+.tres{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:start;margin-top:22px}
+@media (max-width:980px){.tres{grid-template-columns:minmax(0,1fr)}}
+.mail{background:#fff;color:#1a2733;border:1px solid var(--line);border-radius:12px;padding:12px;font-size:12px}
+.mh{border-bottom:1px solid #e3e8ec;padding-bottom:8px;margin-bottom:10px;line-height:1.5}
+.mh b{font-size:13px}
+.mh span{color:#5c6b78}
+.ban{background:#36454f;color:#fff;border-radius:6px 6px 0 0;padding:10px 12px;display:flex;gap:10px;align-items:center}
+.ban .g{font-weight:900;color:#e2473a;font-size:18px;letter-spacing:.04em}
+.ban b{display:block;font-size:13px}.ban small{color:#d5dde2;font-size:10.5px}
+.sc{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:11px;min-width:300px}
+th{background:#36454f;color:#fff;text-align:left;padding:5px 6px;font-weight:700}
+td{padding:5px 6px;border-bottom:1px solid #eef1f4}
+tr:nth-child(even) td{background:#f5f7f9}
+.p{color:#5c6b78;font-size:11px;margin:8px 0}
+.pdf{margin-top:12px;border:1px dashed #b9c4cc;border-radius:8px;padding:8px;background:#fafbfc}
+.pdf .tag{font-size:10.5px;font-weight:800;color:#5c6b78;margin-bottom:6px}
+.adj{display:flex;align-items:center;gap:8px;margin-top:10px;border:1px solid #dfe6ea;border-radius:8px;padding:8px;font-size:11.5px}
+.adj i{width:26px;height:32px;border-radius:4px;background:#d64545;color:#fff;font-style:normal;font-size:9px;font-weight:800;display:grid;place-items:center;flex:none}
+.big{font-size:12px}
+.nota{font-size:13px;color:var(--sub);margin:8px 2px 0;line-height:1.5}
+.nuevo{outline:2px dashed var(--verde);outline-offset:3px;border-radius:8px}
+.hoy{max-width:620px}
+.qs{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 16px;font-size:14px;line-height:1.6;margin-top:22px}
+.qs ol{margin:6px 0 0;padding-left:20px}
+</style>
+</head><body>
+
+<div class="maq"><b>Maqueta V171 · Correo semanal de App Interno</b><br>Hoy el correo trae dos formatos: la tabla del correo (arriba) y el PDF adjunto (abajo, que Mail enseña dentro del correo). Te interesa el de abajo. Tres maneras de dejar uno solo. Los datos son de ejemplo.</div>
+
+<div class="wrap">
+<div class="lab h">Hoy</div>
+<div class="mail hoy">
+<div class="mh"><b>tienda@gusdivecenter.com</b><br>Reporte semanal Gus Dive (2026-12-07 a 2026-12-14)<br><span>To: info@…, felipe@…</span></div>
+<div class="ban"><span class="g">GUS</span><span><b>Reporte semanal Gus Dive</b><small>Del 2026-12-07 al 2026-12-14</small></span></div>
+<p class="p" style="color:#1a2733"><b>3</b> salidas registradas</p>
+<div class="sc"><table><tr><th>No.</th><th>Fecha</th><th>Usuario</th><th>Código</th><th>Cantidad</th><th>Motivo</th></tr>
+<tr><td>#8</td><td>07 dic de 2026, 11:01</td><td>Frederick R.</td><td>6214</td><td>8</td><td>Uso interno</td></tr>
+<tr><td>#9</td><td>07 dic de 2026, 11:02</td><td>Frederick R.</td><td>6111</td><td>4</td><td>Uso interno</td></tr>
+<tr><td>#10</td><td>13 dic de 2026, 13:35</td><td>Pipe</td><td>80047-30</td><td>1</td><td>Uso interno</td></tr></table></div>
+<p class="p">Adjunto va el reporte completo en PDF (incluye todas las secciones marcadas en Administración).</p>
+<div class="pdf"><div class="tag">PDF adjunto (Mail lo enseña aquí)</div>
+<div class="ban"><span class="g">GUS</span><span><b>Reporte de salidas</b><small>2026-12-07 a 2026-12-14</small></span></div>
+<div class="sc"><table><tr><th>Código</th><th>Cantidad</th><th>Motivo</th><th>Usuario</th><th>Fecha</th><th>No.</th></tr>
+<tr><td>6214</td><td>8</td><td>Uso interno</td><td>Frederick R.</td><td>07/12/2026</td><td>#8</td></tr>
+<tr><td>6111</td><td>4</td><td>Uso interno</td><td>Frederick R.</td><td>07/12/2026</td><td>#9</td></tr>
+<tr><td>80047-30</td><td>1</td><td>Uso interno</td><td>Pipe</td><td>13/12/2026</td><td>#10</td></tr></table></div></div>
+</div>
+
+<div class="tres">
+<div>
+<div class="lab n">A · El correo igual que el PDF, y el PDF adjunto (la que te recomiendo)</div>
+<div class="mail">
+<div class="mh"><b>tienda@gusdivecenter.com</b><br>Reporte semanal Gus Dive (2026-12-07 a 2026-12-14)</div>
+<div class="nuevo">
+<div class="ban"><span class="g">GUS</span><span><b>Reporte de salidas</b><small>2026-12-07 a 2026-12-14</small></span></div>
+<div class="sc"><table><tr><th>Código</th><th>Cantidad</th><th>Motivo</th><th>Usuario</th><th>Fecha</th><th>No.</th></tr>
+<tr><td>6214</td><td>8</td><td>Uso interno</td><td>Frederick R.</td><td>07/12/2026</td><td>#8</td></tr>
+<tr><td>6111</td><td>4</td><td>Uso interno</td><td>Frederick R.</td><td>07/12/2026</td><td>#9</td></tr>
+<tr><td>80047-30</td><td>1</td><td>Uso interno</td><td>Pipe</td><td>13/12/2026</td><td>#10</td></tr></table></div>
+</div>
+<div class="adj"><i>PDF</i>reporte-semanal.pdf (para imprimir o guardar)</div>
+</div>
+<p class="nota">Se ve igual en cualquier correo y en el celular. En Mail de la Mac, debajo sale también el PDF (el mismo formato dos veces).</p>
+</div>
+<div>
+<div class="lab n">B · Solo el PDF</div>
+<div class="mail">
+<div class="mh"><b>tienda@gusdivecenter.com</b><br>Reporte semanal Gus Dive (2026-12-07 a 2026-12-14)</div>
+<div class="nuevo"><p class="big">Te adjuntamos el reporte de la semana del 07 al 14 de diciembre: 3 salidas registradas.</p></div>
+<div class="pdf"><div class="tag">PDF adjunto</div>
+<div class="ban"><span class="g">GUS</span><span><b>Reporte de salidas</b><small>2026-12-07 a 2026-12-14</small></span></div>
+<div class="sc"><table><tr><th>Código</th><th>Cantidad</th><th>Motivo</th><th>Usuario</th><th>Fecha</th><th>No.</th></tr>
+<tr><td>6214</td><td>8</td><td>Uso interno</td><td>Frederick R.</td><td>07/12/2026</td><td>#8</td></tr></table></div></div>
+</div>
+<p class="nota">En Mail de la Mac se ve una sola vez, como te gusta. En Gmail y en el celular hay que tocar el PDF para verlo.</p>
+</div>
+<div>
+<div class="lab n">C · El correo igual que el PDF, sin PDF</div>
+<div class="mail">
+<div class="mh"><b>tienda@gusdivecenter.com</b><br>Reporte semanal Gus Dive (2026-12-07 a 2026-12-14)</div>
+<div class="nuevo">
+<div class="ban"><span class="g">GUS</span><span><b>Reporte de salidas</b><small>2026-12-07 a 2026-12-14</small></span></div>
+<div class="sc"><table><tr><th>Código</th><th>Cantidad</th><th>Motivo</th><th>Usuario</th><th>Fecha</th><th>No.</th></tr>
+<tr><td>6214</td><td>8</td><td>Uso interno</td><td>Frederick R.</td><td>07/12/2026</td><td>#8</td></tr>
+<tr><td>6111</td><td>4</td><td>Uso interno</td><td>Frederick R.</td><td>07/12/2026</td><td>#9</td></tr>
+<tr><td>80047-30</td><td>1</td><td>Uso interno</td><td>Pipe</td><td>13/12/2026</td><td>#10</td></tr></table></div>
+</div>
+</div>
+<p class="nota">Un solo formato en todas partes, pero sin archivo para imprimir o guardar.</p>
+</div>
+</div>
+<div class="qs"><b>Pregunta</b><ol><li>¿A, B o C?</li></ol></div>
+</div>
+</body></html>

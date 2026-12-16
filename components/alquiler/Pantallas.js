@@ -72,7 +72,7 @@ function FilaAlquiler({ db, a, ir }) {
 }
 
 // ----------------------------------------------------------------- Inicio
-export function Inicio({ db, ir }) {
+export function Inicio({ db, ir, p }) {
   const hoy = hoyISO();
   const abiertos = db.alquileres.filter((a) => estadoDe(a, hoy) !== "devuelto");
   const atrasados = abiertos.filter((a) => estadoDe(a, hoy) === "atrasado");
@@ -109,9 +109,11 @@ export function Inicio({ db, ir }) {
         </button>
       </div>
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 14 }}>
-        <button className="btn btn-primary vj-btn" onClick={() => ir("nuevo")}>
-          <IconPlus size={16} /> Nuevo alquiler
-        </button>
+        {!p?.soloVer && (
+          <button className="btn btn-primary vj-btn" onClick={() => ir("nuevo")}>
+            <IconPlus size={16} /> Nuevo alquiler
+          </button>
+        )}
         <button className="btn secondary vj-btn" onClick={() => ir("retornos")}>
           Retorno
         </button>
@@ -134,7 +136,7 @@ const FILTROS = [
   { k: "devueltos", t: "Devueltos", f: (a, h) => estadoDe(a, h) === "devuelto" },
   { k: "todos", t: "Todos", f: () => true },
 ];
-export function Lista({ db, ir, filtroInicial }) {
+export function Lista({ db, ir, filtroInicial, p }) {
   const [filtro, setFiltro] = useState(FILTROS.some((f) => f.k === filtroInicial) ? filtroInicial : "afuera");
   const [q, setQ] = useState("");
   const hoy = hoyISO();
@@ -161,9 +163,11 @@ export function Lista({ db, ir, filtroInicial }) {
           Alquiler
         </h1>
         {/* "127": "haz que el botón Nuevo alquiler esté dentro de Alquiler". */}
-        <button className="btn btn-primary vj-btn" onClick={() => ir("nuevo")}>
-          <IconPlus size={16} /> Nuevo alquiler
-        </button>
+        {!p?.soloVer && (
+          <button className="btn btn-primary vj-btn" onClick={() => ir("nuevo")}>
+            <IconPlus size={16} /> Nuevo alquiler
+          </button>
+        )}
       </div>
       <Buscar value={q} onChange={setQ} placeholder="Buscar por cliente, cédula, código o No. de factura" style={{ marginTop: 12 }} />
       {!t && (
@@ -885,7 +889,7 @@ export function Retornos({ db, ops, avisar, ir, id }) {
 // V61 (nota del 2-nov): "en retornos, mostrar abajo los últimos retornos y un
 // search bar para buscar equipo y/o cliente. Haz esa ventana similar a la de
 // alquiler, que tenga su botón para registrar retornos".
-export function RetornosLista({ db, ir }) {
+export function RetornosLista({ db, ir, p }) {
   const [q, setQ] = useState("");
   const hoy = hoyISO();
   const abiertos = db.alquileres.filter((a) => estadoDe(a, hoy) !== "devuelto");
@@ -911,9 +915,11 @@ export function RetornosLista({ db, ir }) {
         <h1 className="page-title" style={{ margin: 0 }}>
           Retornos
         </h1>
-        <button className="btn btn-primary vj-btn" onClick={() => ir("retornos:nuevo")}>
-          <IconPlus size={16} /> Registrar retorno
-        </button>
+        {!p?.soloVer && (
+          <button className="btn btn-primary vj-btn" onClick={() => ir("retornos:nuevo")}>
+            <IconPlus size={16} /> Registrar retorno
+          </button>
+        )}
       </div>
       <div className="hint-text" style={{ marginTop: 6 }}>
         Hay {abiertos.length} alquiler{abiertos.length === 1 ? "" : "es"} afuera.

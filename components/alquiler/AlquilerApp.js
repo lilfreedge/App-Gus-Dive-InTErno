@@ -446,10 +446,10 @@ export default function AlquilerApp({ p, yo }) {
   else if (k === "inicio") cuerpo = <Inicio {...q} />;
   else if (k === "alquiler") cuerpo = <Lista {...q} filtroInicial={id} />;
   else if (k === "ver") cuerpo = <Detalle {...q} id={id} />;
-  else if (k === "nuevo") cuerpo = <Nuevo {...q} />;
+  else if (k === "nuevo") cuerpo = p.soloVer ? <Inicio {...q} /> : <Nuevo {...q} />;
   // V61: "Retornos" muestra los últimos retornos y un buscador; el botón
   // "Registrar retorno" (o "Marcar retorno" en un alquiler) abre el retorno.
-  else if (k === "retornos") cuerpo = id ? <Retornos {...q} id={id === "nuevo" ? null : id} /> : <RetornosLista {...q} />;
+  else if (k === "retornos") cuerpo = id && !p.soloVer ? <Retornos {...q} id={id === "nuevo" ? null : id} /> : <RetornosLista {...q} />;
   else if (k === "clientes") cuerpo = <Clientes {...q} />;
   else if (k === "cliente") cuerpo = <FichaCliente {...q} id={id} />;
   else if (k === "equipos") cuerpo = <Equipos {...q} />;

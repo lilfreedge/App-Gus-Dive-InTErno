@@ -23,6 +23,9 @@ export default async function AccesosAppsPage() {
   // "*" + filtro: sin las cuentas eliminadas (V31, migration_62.sql).
   const { data: perfilesTodos } = await supabase.from("profiles").select("*").order("full_name");
   const perfiles = (perfilesTodos || []).filter((p) => !p.eliminado_en);
+  // V128 (maqueta V165, "1. sí"): los roles de App Interno y de Equipos de
+  // clientes, para verlos y cambiarlos aquí. Sin migration_61 no hay roles.
+  const { data: roles } = await supabase.from("roles_app").select("id, app, nombre").order("nombre");
 
   // Resumen de conteos (item 9, pedido explícito, 26-sep-2026) -- cuántos
   // usuarios tienen acceso marcado a cada app, del total. El Titular no
@@ -80,7 +83,7 @@ export default async function AccesosAppsPage() {
           </div>
         )}
 
-        <AccesosClient perfiles={perfiles || []} miId={user.id} />
+        <AccesosClient perfiles={perfiles || []} miId={user.id} roles={roles || []} />
       </div>
     </div>
   );

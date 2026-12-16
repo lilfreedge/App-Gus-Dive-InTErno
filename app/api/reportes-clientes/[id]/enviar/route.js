@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { DESCARGO } from "@/lib/descargo";
 import { createClient } from "@/lib/supabase/server";
-import { getProfileYUser, tieneAcceso } from "@/lib/roles";
+import { getProfileYUser, tieneAcceso, esSoloVer } from "@/lib/roles";
 import { construirPDFOrdenCliente, filasReporteOrdenCliente, filasReciboClienteOrden, enviarReporteOrdenPorCorreo } from "@/lib/reportes-clientes";
 
 export const dynamic = "force-dynamic";
@@ -18,6 +18,8 @@ const EMAIL_REGEX = /^\S+@\S+\.\S+$/;
 export async function POST(request, { params }) {
   const supabase = createClient();
   const { profile } = await getProfileYUser(supabase);
+  // V129: con "Solo ver" no se hace nada.
+  if (esSoloVer(profile)) return NextResponse.json({ error: "Con \"Solo ver\" no se puede hacer esto." }, { status: 403 });
 
   if (!tieneAcceso(profile, "equipos_clientes")) {
     return NextResponse.json({ error: "No autorizado" }, { status: 403 });

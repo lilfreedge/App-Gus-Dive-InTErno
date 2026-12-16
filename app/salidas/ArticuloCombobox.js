@@ -7,6 +7,15 @@ import { useEffect, useRef, useState } from "react";
 // si el usuario escribe algo que no coincide con ninguna selección válida,
 // `articuloId` se queda vacío y el formulario que lo usa debe bloquear el
 // envío mostrando el error correspondiente.
+const paraBuscar = (t) =>
+  String(t || "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[\u201c\u201d\u2033\u02ba\u00ab\u00bb'\u2018\u2019\u2032]/g, '"')
+    .replace(/\s+/g, " ")
+    .trim();
+
 export default function ArticuloCombobox({ articulos, articuloId, onChange, hasError }) {
   const seleccionado = articulos.find((a) => a.id === articuloId);
   const [texto, setTexto] = useState(seleccionado?.nombre || "");
@@ -21,10 +30,15 @@ export default function ArticuloCombobox({ articulos, articuloId, onChange, hasE
     return () => document.removeEventListener("mousedown", onClick);
   }, []);
 
-  const filtrados =
-    texto.trim().length === 0
-      ? articulos
-      : articulos.filter((a) => a.nombre.toLowerCase().includes(texto.trim().toLowerCase()));
+  // V127 (tienda: buscar también por la descripción): todas las palabras,
+  // en el código o en la descripción, sin tildes ni comillas.
+  const palabras = paraBuscar(texto).split(" ").filter(Boolean);
+  const filtrados = !palabras.length
+    ? articulos
+    : articulos.filter((a) => {
+        const t = paraBuscar(`${a.nombre || ""} ${a.descripcion || ""}`);
+        return palabras.every((p) => t.includes(p));
+      });
 
   function elegir(a) {
     setTexto(a.nombre);
@@ -58,6 +72,7 @@ export default function ArticuloCombobox({ articulos, articuloId, onChange, hasE
           {filtrados.map((a) => (
             <div key={a.id} onMouseDown={() => elegir(a)}>
               {a.nombre}
+              {a.descripcion && <span className="autocomplete-desc"> · {a.descripcion}</span>}
             </div>
           ))}
         </div>

@@ -235,15 +235,16 @@ export default function ReportesForm({ usuarios }) {
                         {vista.incluyeCantidad && <th>Cant.</th>}
                         <th>{vista.col2}</th>
                         <th>Usuario</th>
+                        {/* V132 (maqueta V172): Factura antes de la Fecha y sin "No." */}
+                        {vista.incluyeFactura && <th>Factura</th>}
                         <th>Fecha</th>
-                        <th>No.</th>
                       </tr>
                     </thead>
                     <tbody>
                       {vista.filas.length === 0 && (
                         <tr>
                           <td
-                            colSpan={vista.incluyeCantidad ? 6 : 5}
+                            colSpan={4 + (vista.incluyeCantidad ? 1 : 0) + (vista.incluyeFactura ? 1 : 0)}
                             style={{ textAlign: "center", color: "var(--texto-suave)" }}
                           >
                             Sin datos en el rango elegido.
@@ -256,8 +257,12 @@ export default function ReportesForm({ usuarios }) {
                           {vista.incluyeCantidad && <td>{f.cantidad ?? "—"}</td>}
                           <td>{f.motivoGas}</td>
                           <td>{f.usuario}</td>
+                          {vista.incluyeFactura && (
+                            <td style={f.facturado === false ? { color: "var(--rojo, #b03a2e)", fontWeight: 600 } : undefined}>
+                              {f.factura || ""}
+                            </td>
+                          )}
                           <td>{f.fecha}</td>
-                          <td>#{f.folio}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -282,6 +287,21 @@ export default function ReportesForm({ usuarios }) {
                     <span style={{ marginLeft: 4, borderLeft: "1px solid #ccc", paddingLeft: 14 }}>
                       Total: <strong>{vista.totalesPorGas.total}</strong>
                     </span>
+                    {typeof vista.totalesPorGas.facturados === "number" && (
+                      <>
+                        <span style={{ marginLeft: 14, borderLeft: "1px solid #ccc", paddingLeft: 14 }}>
+                          Facturados: <strong>{vista.totalesPorGas.facturados}</strong>
+                        </span>
+                        <span
+                          style={{
+                            marginLeft: 14,
+                            color: vista.totalesPorGas.sinFacturar > 0 ? "var(--rojo, #b03a2e)" : undefined,
+                          }}
+                        >
+                          Sin facturar: <strong>{vista.totalesPorGas.sinFacturar}</strong>
+                        </span>
+                      </>
+                    )}
                   </div>
                 )}
               </>

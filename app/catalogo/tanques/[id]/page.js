@@ -9,6 +9,7 @@ import { IconEdit } from "@/components/icons";
 import { formatFecha, formatFechaDDMMAAAADeDate, formatMesAnio } from "@/lib/format";
 import { hoyISO } from "@/lib/fechas";
 import { diasEntreFechas } from "@/lib/envios-hidrostatica";
+import { mesAnioCorto } from "@/lib/tanques";
 
 // V32 -- Ficha de un tanque de Base de datos con su récord (pedido
 // explícito: "Cada tanque debe de llevar su récord de prueba hidrostáticas
@@ -126,6 +127,9 @@ export default async function FichaTanquePage({ params }) {
           <div className="campos-grid" style={{ gridTemplateColumns: "1fr 1fr" }}>
             <Campo etiqueta="Descripción" valor={tanque.descripcion || "—"} />
             <Campo etiqueta="No. de serie" valor={tanque.serie || "—"} />
+            {/* V133 */}
+            <Campo etiqueta="Fabricante" valor={tanque.fabricante || "—"} />
+            <Campo etiqueta="Fecha de fabricación" valor={mesAnioCorto(tanque.fecha_fabricacion) || "—"} />
             {tanque.activo && (
               <>
                 <Campo

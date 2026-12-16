@@ -1,0 +1,72 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Maqueta V167 botones del Inicio</title>
+<meta name="claude:search" content="Maqueta estática del Inicio de App Interno de una tienda de buceo. Compara los botones Registrar salida de pieza y Registrar llenado de tanque en blanco, como hoy, contra dos versiones con los colores cambiados.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* VOICE work · IDEA el Inicio real de App Interno · PICTURE tres Inicios lado a lado · COLOUR gris grafito del app · TYPE sistema · LAYOUT tres columnas, una sola en el teléfono */
+:root{--pg:#f4f6f8;--ink:#1a2733;--sub:#5c6b78;--card:#fff;--line:#dfe6ea;--graf:#36454f;--graft:#2b3840;--verde:#1f8f4e}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--pg:#11181f;--ink:#e6edf2;--sub:#9fb0bd;--card:#1a242d;--line:#2e3b46;--graft:#c3d0d8}}
+:root[data-theme="dark"]{--pg:#11181f;--ink:#e6edf2;--sub:#9fb0bd;--card:#1a242d;--line:#2e3b46;--graft:#c3d0d8}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--pg);color:var(--ink);overflow-x:clip}
+.maq{background:#1a2733;color:#fff;padding:14px max(5vw,16px);font-size:14px;line-height:1.5}.maq b{font-size:16px}
+.wrap{max-width:1120px;margin:0 auto;padding:18px max(5vw,16px) 48px}
+.tres{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:start}
+@media (max-width:900px){.tres{grid-template-columns:minmax(0,1fr)}}
+.lab{font-size:13px;font-weight:800;margin:0 0 6px}.lab.h{color:#8a97a3}.lab.n{color:var(--verde)}
+.app{background:var(--pg);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.bar{background:var(--graf);color:#fff;padding:12px 14px;font-size:13px}
+.bar b{display:block;font-size:20px;letter-spacing:.04em;color:#e2473a}
+.cuerpo{padding:12px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
+.stat b{display:block;font-size:24px;color:var(--graft)}
+.stat span{font-size:12px;color:var(--sub)}
+.acc{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ac{border-radius:14px;padding:18px 10px;text-align:center;font-weight:600;font-size:13px;display:flex;flex-direction:column;align-items:center;gap:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.ac svg{width:24px;height:24px}
+.a .ac{background:var(--graf);border-color:var(--graf);color:#fff}
+.b .ac{background:#e7ecef;border-color:#cfd8de;color:#2b3840}
+.nota{font-size:13px;color:var(--sub);margin:8px 2px 0;line-height:1.5}
+.qs{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 16px;font-size:14px;line-height:1.6;margin-top:22px}
+.qs ol{margin:6px 0 0;padding-left:20px}
+</style>
+</head><body>
+
+<div class="maq"><b>Maqueta V167 · Botones del Inicio de App Interno</b><br>Los dos botones de abajo con los colores cambiados, para ver cómo se ven. Los números son de ejemplo.</div>
+
+<div class="wrap">
+<div class="tres">
+<div>
+<div class="lab h">Hoy (blancos)</div>
+<div class="app"><div class="bar"><b>GUS</b>Hola, Pipe · Lunes 14 de diciembre</div><div class="cuerpo">
+<div class="stats"><div class="stat"><b>3</b><span>Salidas hoy</span></div><div class="stat"><b>12</b><span>Tanques llenados hoy</span></div></div>
+<div class="acc">
+<div class="ac"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/></svg>Registrar salida de pieza</div>
+<div class="ac"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="8" y="6" width="8" height="15" rx="4"/><path d="M10 3h4v3h-4z"/></svg>Registrar llenado de tanque</div>
+</div></div></div>
+</div>
+<div class="a">
+<div class="lab n">A · Gris grafito con letras blancas</div>
+<div class="app"><div class="bar"><b>GUS</b>Hola, Pipe · Lunes 14 de diciembre</div><div class="cuerpo">
+<div class="stats"><div class="stat"><b>3</b><span>Salidas hoy</span></div><div class="stat"><b>12</b><span>Tanques llenados hoy</span></div></div>
+<div class="acc">
+<div class="ac"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/></svg>Registrar salida de pieza</div>
+<div class="ac"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="8" y="6" width="8" height="15" rx="4"/><path d="M10 3h4v3h-4z"/></svg>Registrar llenado de tanque</div>
+</div></div></div>
+<p class="nota">Se ven como botones para tocar, del mismo color que la barra de arriba. Los cuadros de números se quedan blancos.</p>
+</div>
+<div class="b">
+<div class="lab n">B · Gris clarito</div>
+<div class="app"><div class="bar"><b>GUS</b>Hola, Pipe · Lunes 14 de diciembre</div><div class="cuerpo">
+<div class="stats"><div class="stat"><b>3</b><span>Salidas hoy</span></div><div class="stat"><b>12</b><span>Tanques llenados hoy</span></div></div>
+<div class="acc">
+<div class="ac"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/></svg>Registrar salida de pieza</div>
+<div class="ac"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="8" y="6" width="8" height="15" rx="4"/><path d="M10 3h4v3h-4z"/></svg>Registrar llenado de tanque</div>
+</div></div></div>
+<p class="nota">Más suave: se distinguen de los cuadros de números sin llamar tanto la atención.</p>
+</div>
+</div>
+<div class="qs"><b>Pregunta</b><ol><li>¿Hoy, A o B?</li></ol></div>
+</div>
+</body></html>

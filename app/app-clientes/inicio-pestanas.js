@@ -39,11 +39,40 @@ export default function InicioPestanas({ clientes = [], arriba = null, children 
   );
 }
 
+// V130 (maqueta V165, "3. Orden alfabético (A-Z), Número de orden"): cómo se
+// ordenan los clientes. Por número de orden (el más bajo de cada cliente, o
+// sea el que más lleva en la tienda) o por nombre. Se recuerda la elección.
+const CLAVE_ORDEN = "inicio-clientes-orden";
+const numeroDe = (o) => Number(String(o.no ?? "").replace(/\D/g, "")) || 0;
+
 function PorCliente({ clientes }) {
+  const [orden, setOrden] = useState("numero");
+  useEffect(() => {
+    try {
+      if (sessionStorage.getItem(CLAVE_ORDEN) === "az") setOrden("az");
+    } catch {}
+  }, []);
+  function cambiarOrden(v) {
+    setOrden(v);
+    try {
+      sessionStorage.setItem(CLAVE_ORDEN, v);
+    } catch {}
+  }
   if (!clientes.length) return <div className="card"><div className="empty">No hay órdenes abiertas.</div></div>;
+  const lista =
+    orden === "az"
+      ? [...clientes].sort((a, b) => String(a.nombre || "").localeCompare(String(b.nombre || ""), "es"))
+      : [...clientes].sort((a, b) => Math.min(...a.ordenes.map(numeroDe)) - Math.min(...b.ordenes.map(numeroDe)));
   return (
     <div>
-      {clientes.map((c) => {
+      <div className="ini-orden">
+        <label htmlFor="ini-orden">Ordenar:</label>
+        <select id="ini-orden" value={orden} onChange={(e) => cambiarOrden(e.target.value)}>
+          <option value="numero">Número de orden</option>
+          <option value="az">Orden alfabético (A-Z)</option>
+        </select>
+      </div>
+      {lista.map((c) => {
         const n = c.ordenes.length;
         const listas = c.ordenes.filter((o) => o.lista).length;
         return (

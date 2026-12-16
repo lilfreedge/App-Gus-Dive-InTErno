@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { createServiceClient } from "@/lib/supabase/service";
-import { tieneAcceso } from "@/lib/roles";
+import { tieneAcceso, esSoloVer } from "@/lib/roles";
 import { obtenerEnviosConfigurados, enviarReportesConfigurados } from "@/lib/reportes";
 
 export const dynamic = "force-dynamic";
@@ -24,10 +24,12 @@ export async function POST(request) {
 
   const { data: profile } = await supabaseSesion
     .from("profiles")
-    .select("es_titular, permisos")
+    .select("es_titular, is_admin, permisos")
     .eq("id", user.id)
     .single();
 
+  // V129: con "Solo ver" no se hace nada.
+  if (esSoloVer(profile)) return NextResponse.json({ error: "Con \"Solo ver\" no se puede hacer esto." }, { status: 403 });
   if (!tieneAcceso(profile, "correos_semanales")) {
     return NextResponse.json({ error: "No tienes permiso para enviar los reportes semanales" }, { status: 403 });
   }

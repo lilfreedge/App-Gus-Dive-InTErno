@@ -4896,3 +4896,175 @@ html[data-theme="dark"] .ce-iti-avisar { background: #12301f; border-color: #1f5
 .ini-est.ver { background: #fff8db; color: #8a6d00; }
 .ini-est.l { background: #e4f4ea; color: #1f7a45; }
 .ini-est.h { background: #f1e8fb; color: #6b3fa0; }
+
+/* V127 (maqueta V165, "4. ok"): Registrar salida con varios artículos. */
+.salida-art {
+  border: 1px solid var(--borde);
+  border-radius: 10px;
+  padding: 8px;
+  margin-bottom: 8px;
+}
+.salida-art-fila {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+}
+.salida-cant {
+  width: 76px !important;
+  flex: none;
+}
+.salida-quitar {
+  background: none;
+  border: 0;
+  color: var(--rojo);
+  font-weight: 700;
+  font-size: 12.5px;
+  padding: 10px 2px;
+  cursor: pointer;
+  flex: none;
+}
+.salida-desc {
+  font-size: 13px;
+  color: var(--texto-suave);
+  margin-top: 5px;
+}
+.salida-mas {
+  width: 100%;
+  margin-top: 4px;
+  padding: 9px 10px;
+  border: 1px dashed var(--borde);
+  border-radius: 10px;
+  background: none;
+  color: var(--azul-texto);
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.autocomplete-desc {
+  color: var(--texto-suave);
+  font-size: 12.5px;
+}
+
+/* V128 (maqueta V165, "1. sí"): rol de cada app y Administrador en Accesos a apps. */
+.acc-rol {
+  display: block;
+  margin: 6px auto 0;
+  min-width: 112px;
+  max-width: 140px;
+  font-size: 12px;
+  padding: 3px 4px;
+  border-radius: 7px;
+}
+.acc-admin-chip {
+  color: var(--azul-texto);
+  background: var(--edicion-fondo);
+}
+
+/* V130 (maqueta V167, "1. A"): en el Inicio de App Interno, "Registrar salida
+   de pieza" y "Registrar llenado de tanque" en gris grafito con letras blancas. */
+.action-card.action-card-oscura {
+  background: var(--azul);
+  border-color: var(--azul);
+  color: #fff;
+}
+/* V130 (maqueta V165): "Ordenar" en Por cliente. */
+.ini-orden {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+  font-size: 13px;
+  color: var(--texto-suave);
+}
+.ini-orden label {
+  margin: 0;
+  font-weight: 600;
+}
+.ini-orden select {
+  width: auto;
+  font-size: 13px;
+  padding: 6px 8px;
+}
+
+/* V131 (maquetas V166–V169): avisos de cambio de estado arriba, en App Equipos de clientes. */
+.avisos-estado {
+  max-width: 720px;
+  margin: 12px auto 0;
+  padding: 0 16px;
+}
+.aviso-estado {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  background: var(--edicion-fondo);
+  border: 1px solid var(--edicion-borde);
+  border-left: 4px solid var(--azul-claro);
+  border-radius: 12px;
+  padding: 10px 12px;
+  margin-bottom: 8px;
+  font-size: 13.5px;
+}
+.aviso-estado-tx {
+  flex: 1;
+  min-width: 0;
+}
+.aviso-estado-tx small {
+  display: block;
+  color: var(--texto-suave);
+  margin-top: 2px;
+  font-size: 12.5px;
+}
+.aviso-estado-bt {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  flex: none;
+}
+.aviso-estado-bt button {
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  border-radius: 8px;
+  padding: 6px 10px;
+  cursor: pointer;
+  border: 1px solid var(--azul);
+}
+.aviso-estado-ver {
+  background: var(--tarjeta);
+  color: var(--azul-texto);
+}
+.aviso-estado-leido {
+  background: var(--azul);
+  color: #fff;
+}
+.aviso-estado-mas {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--azul-texto);
+  padding: 0 2px 4px;
+}
+.campana-item.leida {
+  opacity: 0.6;
+}
+.campana-item.leida .campana-dot {
+  background: transparent;
+}
+
+/* V133 (maqueta V174): Material, Tamaño y Gas del tanque arman la descripción. */
+.tanque-desc-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.tanque-desc-armada {
+  border: 1px solid var(--borde, #dfe6ea);
+  border-radius: 8px;
+  padding: 9px 10px;
+  font-weight: 700;
+  min-height: 40px;
+  background: var(--superficie-suave);
+  color: var(--texto);
+}

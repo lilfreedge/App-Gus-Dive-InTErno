@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
-import { getProfileYUser } from "@/lib/roles";
+import { getProfileYUser, esSoloVer } from "@/lib/roles";
 import { permisosEst } from "@/lib/estudiantes/modelo";
 import { primerNombre } from "@/lib/viajes/modelo";
 import { origenDe } from "@/lib/direccion";
@@ -20,6 +20,8 @@ const DURA = 7 * 24 * 3600;
 export async function POST(request) {
   const supabase = createClient();
   const { user, profile } = await getProfileYUser(supabase);
+  // V129: con "Solo ver" no se hace nada.
+  if (esSoloVer(profile)) return NextResponse.json({ error: "Con \"Solo ver\" no se puede hacer esto." }, { status: 403 });
   const p = permisosEst(profile);
   if (!user || !(p.estudiantes || p.pagos)) return NextResponse.json({ error: "No autorizado" }, { status: 403 });
 

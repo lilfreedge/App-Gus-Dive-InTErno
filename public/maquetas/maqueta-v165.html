@@ -1,0 +1,237 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Maqueta V165 roles y avisos</title>
+<meta name="claude:search" content="Maqueta que se puede tocar con cuatro cambios del app interno de una tienda de buceo: roles en la tabla de accesos, aviso de cambio de estado de una orden en el Inicio y la campanita, la vista por cliente con nombres nuevos y orden, y registrar una salida con varios artículos.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* VOICE work · IDEA las pantallas reales del app · PICTURE cada pantalla Hoy y Después, tocables · COLOUR navy del app, verde lo nuevo · TYPE sistema · LAYOUT secciones numeradas, Hoy y Después lado a lado, apiladas en el teléfono */
+:root{--pg:#f4f6f8;--ink:#1a2733;--sub:#5c6b78;--card:#fff;--line:#dde4ea;--navy:#1e3a5f;--azul:#0a3d62;--verde:#1f8f4e;--verdeF:#e6f5ec;--rojo:#c0392b;--chip:#e8eef6;--st:#0a3d62}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--pg:#11181f;--ink:#e6edf2;--sub:#9fb0bd;--card:#1a242d;--line:#2e3b46;--verdeF:#16301f;--chip:#22313f;--st:#8fb3dd}}
+:root[data-theme="dark"]{--pg:#11181f;--ink:#e6edf2;--sub:#9fb0bd;--card:#1a242d;--line:#2e3b46;--verdeF:#16301f;--chip:#22313f;--st:#8fb3dd}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--pg);color:var(--ink);overflow-x:clip}
+button,select,input{font:inherit}
+.maq{background:#1a2733;color:#fff;padding:14px max(5vw,16px);font-size:14px;line-height:1.5}.maq b{font-size:16px}
+.wrap{max-width:1120px;margin:0 auto;padding:18px max(5vw,16px) 48px}
+.sec{margin:0 0 36px}
+.sec>h2{font-size:20px;margin:0 0 4px}
+.sec>p{margin:0 0 12px;font-size:14px;color:var(--sub);line-height:1.5}
+.dos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+@media (max-width:860px){.dos{grid-template-columns:minmax(0,1fr)}}
+.lab{font-size:13px;font-weight:800;margin:0 0 6px}.lab.h{color:#8a97a3}.lab.n{color:var(--verde)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:520px;font-size:13px}
+th,td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:center;vertical-align:top}
+th{font-size:12px;color:var(--sub);font-weight:700}
+th:first-child,td:first-child{text-align:left}
+tr:last-child td{border-bottom:0}
+.ck{width:16px;height:16px;accent-color:#2f6fe4}
+.sw{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--sub);font-weight:600;margin-top:5px;background:none;border:0;padding:0;cursor:pointer}
+.sw i{width:28px;height:16px;border-radius:8px;background:#c5cfd8;position:relative;display:inline-block;flex:none}
+.sw i::after{content:"";position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:50%;background:#fff}
+.sw.on i{background:#1e6091}.sw.on i::after{left:14px}.sw.on{color:var(--st)}
+.sw.nuevo{outline:2px dashed var(--verde);outline-offset:2px;border-radius:6px}
+.chip{display:inline-block;font-size:11px;font-weight:700;border-radius:9px;padding:1px 7px;margin-left:5px;background:#e8eef3;color:#4a5967;white-space:nowrap}
+.chip.adm{background:#e3ecf7;color:#1e4f86}
+.rolsel{display:block;margin:6px auto 0;font-size:12px;border:1px solid var(--verde);background:var(--verdeF);color:var(--ink);border-radius:7px;padding:3px 4px;max-width:120px}
+.rolsel:disabled{opacity:.6}
+.nota{font-size:12.5px;color:var(--sub);margin:8px 2px 0;line-height:1.5}
+.app{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.bar{background:var(--navy);color:#fff;padding:9px 12px;font-size:12.5px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.bar .tabsn{display:flex;gap:5px;flex-wrap:wrap}.bar .tabsn span{padding:3px 9px;border-radius:12px;background:rgba(255,255,255,.12)}.bar .tabsn span.on{background:rgba(255,255,255,.3);font-weight:700}
+.campana{position:relative;background:rgba(255,255,255,.15);border:0;color:#fff;border-radius:50%;width:32px;height:32px;cursor:pointer;font-size:13px;font-weight:800}
+.campana b{position:absolute;top:-4px;right:-4px;background:#d64545;border-radius:9px;font-size:10px;padding:1px 5px}
+.panel{border-bottom:1px solid var(--line);background:var(--card)}
+.panel .it{display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--line);font-size:13px}
+.panel .it.nuevo{background:var(--verdeF)}
+.panel .pt{width:8px;height:8px;border-radius:50%;background:#2f6fe4;margin-top:5px;flex:none}
+.panel small{color:var(--sub);display:block}
+.cuerpo{padding:10px 12px}
+.st{font-weight:800;color:var(--st);font-size:13px;margin:10px 0 4px}
+.st:first-child{margin-top:0}
+.ord{padding:7px 0;border-bottom:1px solid var(--line);font-size:12.5px;display:flex;justify-content:space-between;gap:8px;align-items:center}
+.ord:last-child{border-bottom:0}
+.ord .no{color:var(--sub)}
+.bdg{font-size:11px;font-weight:800;border-radius:8px;padding:2px 7px;white-space:nowrap}
+.bdg.nota{background:#fdf3dc;color:#8a6200;border:1px solid #ecd28c}
+.bdg.cambio{background:var(--verdeF);color:var(--verde);border:1px solid var(--verde)}
+.tabs{display:flex;gap:6px;margin-bottom:8px}
+.tab{font-size:12.5px;font-weight:700;padding:6px 12px;border-radius:9px;border:1px solid var(--line);background:var(--card);color:var(--sub)}
+.tab.on{background:var(--azul);border-color:var(--azul);color:#fff}
+.orden{display:flex;justify-content:flex-end;align-items:center;gap:6px;font-size:12.5px;color:var(--sub);margin-bottom:8px}
+.orden select{font-size:12.5px;border:1px solid var(--verde);background:var(--verdeF);color:var(--ink);border-radius:8px;padding:5px 6px}
+.cli{border:1px solid var(--line);border-radius:12px;padding:8px 11px;margin-bottom:8px;background:var(--card)}
+.cli h4{margin:0;font-size:13.5px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;color:var(--st)}
+.cli h4 small{font-size:11.5px;color:var(--sub);font-weight:600}
+.oc{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center;border-top:1px dashed var(--line);padding:6px 0;margin-top:5px;font-size:12.5px}
+.e{font-size:10.5px;font-weight:800;border-radius:8px;padding:2px 7px;white-space:nowrap}
+.e.t{background:#fdecea;color:#b03a2e}.e.p{background:#fff3e0;color:#a5620b}.e.ph{background:#e3f0fb;color:#1f5f99}.e.l{background:#e4f4ea;color:#1f7a45}
+.e.nuevo{outline:2px dashed var(--verde);outline-offset:1px}
+.form label{display:block;font-size:12.5px;font-weight:700;margin:10px 0 4px}
+.form .in{border:1px solid var(--line);border-radius:9px;padding:8px 10px;font-size:13px;background:var(--card);color:var(--ink);width:100%}
+.desc{font-size:12.5px;color:var(--sub);margin-top:4px}
+.desc.nuevo{background:var(--verdeF);color:var(--verde);border-radius:6px;padding:3px 7px;font-weight:600}
+.art{display:grid;grid-template-columns:minmax(0,1fr) 72px auto;gap:6px;align-items:start;padding:8px;border:1px solid var(--verde);background:var(--verdeF);border-radius:10px;margin-bottom:6px}
+.art select,.art input{border:1px solid var(--line);border-radius:8px;padding:6px 8px;font-size:13px;background:var(--card);color:var(--ink);width:100%}
+.quitar{background:none;border:0;color:var(--rojo);font-weight:700;font-size:12px;padding:6px 2px;cursor:pointer}
+.mas{background:none;border:1px dashed var(--verde);color:var(--verde);border-radius:9px;padding:7px 10px;font-weight:700;font-size:13px;cursor:pointer;width:100%}
+.btnp{display:block;width:100%;margin-top:12px;background:#3c4650;color:#fff;border:0;border-radius:10px;padding:10px;font-weight:700;font-size:13.5px}
+.hecho{background:var(--verdeF);border:1px solid var(--verde);border-radius:12px;padding:10px 14px;font-size:14px;line-height:1.5}
+.qs{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 16px;font-size:14px;line-height:1.6}
+.qs ol{margin:6px 0 0;padding-left:20px}
+</style>
+</head><body>
+
+<div class="maq"><b>Maqueta V165 · Roles, aviso de cambio de estado, Por cliente y salidas</b><br>Lo nuevo va en verde. Puedes tocar los interruptores, las listas, la campanita y los botones. Los nombres son de ejemplo.</div>
+
+<div class="wrap">
+
+<div class="sec">
+<h2>1. Roles en Accesos a apps</h2>
+<p>Hoy el rol se cambia en la Administración de cada app. Después lo ves y lo cambias aquí mismo: debajo de Equipos de clientes y de App Interno sale el rol de esa persona en esa app, y debajo del nombre, "Administrador" (vale para todas las apps). Control Estudiantes, Buceos y Alquiler no tienen roles; sus permisos siguen en su Administración.</p>
+<div class="dos">
+<div><div class="lab h">Hoy</div><div class="card scroll"><table>
+<tr><th>Usuario</th><th>Equipos de clientes</th><th>Control Estudiantes</th><th>App Interno</th><th>Buceos</th><th>Alquiler</th></tr>
+<tr><td>Ana Gómez<button class="sw"><i></i>Solo ver</button></td><td><input type="checkbox" class="ck" checked></td><td><input type="checkbox" class="ck"></td><td><input type="checkbox" class="ck" checked></td><td><input type="checkbox" class="ck"></td><td><input type="checkbox" class="ck"></td></tr>
+<tr><td>Luis Pérez<button class="sw"><i></i>Solo ver</button></td><td><input type="checkbox" class="ck" checked></td><td><input type="checkbox" class="ck" checked></td><td><input type="checkbox" class="ck" checked></td><td><input type="checkbox" class="ck"></td><td><input type="checkbox" class="ck"></td></tr>
+</table></div></div>
+<div><div class="lab n">Después (se puede tocar)</div><div class="card scroll"><table id="roles">
+<tr><th>Usuario</th><th>Equipos de clientes</th><th>Control Estudiantes</th><th>App Interno</th><th>Buceos</th><th>Alquiler</th></tr>
+<tr data-p="ana"><td>Ana Gómez<span class="chip adm" hidden>Administrador</span><button class="sw nuevo" data-adm><i></i>Administrador</button><button class="sw"><i></i>Solo ver</button></td><td><input type="checkbox" class="ck" checked><select class="rolsel"><option>Usuario</option><option selected>Técnico</option></select></td><td><input type="checkbox" class="ck"></td><td><input type="checkbox" class="ck" checked><select class="rolsel"><option>Usuario</option><option>Operativo</option><option>Equipos</option></select></td><td><input type="checkbox" class="ck"></td><td><input type="checkbox" class="ck"></td></tr>
+<tr data-p="luis"><td>Luis Pérez<span class="chip adm">Administrador</span><button class="sw nuevo on" data-adm><i></i>Administrador</button><button class="sw"><i></i>Solo ver</button></td><td><input type="checkbox" class="ck" checked><select class="rolsel" disabled><option>Administrador</option></select></td><td><input type="checkbox" class="ck" checked></td><td><input type="checkbox" class="ck" checked><select class="rolsel" disabled><option>Administrador</option></select></td><td><input type="checkbox" class="ck"></td><td><input type="checkbox" class="ck"></td></tr>
+</table></div>
+<div class="nota">Los nombres de los roles salen de los que ya creaste en cada app (Técnico, Operativo…). Al escoger un rol, la persona queda con los accesos de ese rol, igual que hoy en Administración.</div></div>
+</div>
+</div>
+
+<div class="sec">
+<h2>2. Aviso cuando una orden cambia de estado</h2>
+<p>Así lo entiendo: cuando alguien le cambia el estado a una orden (por ejemplo la 2224 pasa a "Listo para entregar"), los demás se enteran de dos formas: en el Inicio la orden sale con "Cambió de estado" hasta que la abren, y en la campanita les llega quién la cambió y a qué estado. A quien la cambió no le sale.</p>
+<div class="dos">
+<div><div class="lab h">Hoy: Cuenta prueba no se entera</div><div class="app"><div class="bar"><span class="tabsn"><span class="on">Inicio</span><span>Registro de Órdenes</span><span>Más</span></span><button class="campana">C</button></div>
+<div class="cuerpo"><div class="st">Órdenes pendientes por trabajar (2)</div>
+<div class="ord"><span><span class="no">No. 2217</span> <b>CLUB DE BUCEO EJEMPLO — Regulador</b></span><span class="bdg nota">Nota nueva</span></div>
+<div class="ord"><span><span class="no">No. 2225</span> <b>CARLOS MÉNDEZ — Regulador</b></span></div>
+<div class="st">Órdenes pendientes por entregar (1)</div>
+<div class="ord"><span><span class="no">No. 2224</span> <b>CARLOS MÉNDEZ — BC</b></span></div>
+</div></div></div>
+<div><div class="lab n">Después (toca la campanita)</div><div class="app" id="avisoApp"><div class="bar"><span class="tabsn"><span class="on">Inicio</span><span>Registro de Órdenes</span><span>Más</span></span><button class="campana" id="campana">C<b>1</b></button></div>
+<div class="panel" id="panel" hidden><div class="it nuevo"><span class="pt"></span><span><b>Pipe pasó la orden 2224 a Listo para entregar</b><small>CARLOS MÉNDEZ — BC · hace 2 h</small></span></div></div>
+<div class="cuerpo"><div class="st">Órdenes pendientes por trabajar (2)</div>
+<div class="ord"><span><span class="no">No. 2217</span> <b>CLUB DE BUCEO EJEMPLO — Regulador</b></span><span class="bdg nota">Nota nueva</span></div>
+<div class="ord"><span><span class="no">No. 2225</span> <b>CARLOS MÉNDEZ — Regulador</b></span></div>
+<div class="st">Órdenes pendientes por entregar (1)</div>
+<div class="ord"><span><span class="no">No. 2224</span> <b>CARLOS MÉNDEZ — BC</b></span><span class="bdg cambio">Cambió de estado</span></div>
+</div></div>
+<div class="nota">Sale con cada cambio de estado: Por trabajar, En proceso, En Hold, En PH, En reparación, Por verificar, Listo para entregar y Entregada. Al abrir la orden, la etiqueta se quita y el aviso de la campanita queda leído.</div></div>
+</div>
+</div>
+
+<div class="sec">
+<h2>3. Por cliente: nombres nuevos y cómo ordenar</h2>
+<p>Lo que pidió la tienda: "Por trabajar" pasa a "Pendiente por trabajar" y "Para entregar" pasa a "Listo". Arriba, una lista para ordenar los clientes por orden alfabético, por fecha de entrada o por número de orden.</p>
+<div class="dos">
+<div><div class="lab h">Hoy</div><div class="app"><div class="cuerpo">
+<div class="tabs"><span class="tab">Por estado</span><span class="tab on">Por cliente</span></div>
+<div class="cli"><h4>PEDRO SANTOS <small>3 abiertas · 0 de 3 listas</small></h4><div class="oc"><b>2229</b><span>Regulador · 5 días</span><span class="e t">Por trabajar</span></div><div class="oc"><b>2230</b><span>Tanque · 5 días</span><span class="e t">Por trabajar</span></div></div>
+<div class="cli"><h4>ALBA FRÍAS <small>2 abiertas · 2 de 2 listas</small></h4><div class="oc"><b>2178</b><span>Tanque · lista 16/11</span><span class="e l">Para entregar</span></div></div>
+</div></div></div>
+<div><div class="lab n">Después (cambia el orden)</div><div class="app"><div class="cuerpo">
+<div class="tabs"><span class="tab">Por estado</span><span class="tab on">Por cliente</span></div>
+<div class="orden">Ordenar: <select id="ordenSel"><option value="fecha">Fecha de entrada (la más vieja primero)</option><option value="az">Orden alfabético (A-Z)</option><option value="no">Número de orden</option></select></div>
+<div id="clis"></div>
+</div></div></div>
+</div>
+</div>
+
+<div class="sec">
+<h2>4. Buscar códigos por descripción</h2>
+<div class="hecho">Ya está arreglado (no cambia cómo se ve): en Más › Base de datos › Códigos el buscador ahora busca en el código y en la descripción, sin importar tildes, comillas (30" o 30”) ni el orden de las palabras. Antes solo buscaba en el código.</div>
+</div>
+
+<div class="sec">
+<h2>5. Registrar salida con descripción y varios artículos</h2>
+<p>Al escoger el artículo sale su descripción debajo. Con "+ Agregar otro artículo" pones varios en la misma salida; el motivo, quién autoriza y la nota valen para todos. Cada artículo queda como su propia salida en la lista, igual que hoy.</p>
+<div class="dos">
+<div><div class="lab h">Hoy</div><div class="card form">
+<label>Artículo / pieza *</label><div class="in">80047-30</div>
+<label>Cantidad *</label><div class="in">1</div>
+<label>Motivo *</label><div class="in">Uso interno</div>
+<label>Autorizado/responsable *</label><div class="in">Selecciona…</div>
+<span class="btnp" style="text-align:center">Registrar salida</span>
+</div></div>
+<div><div class="lab n">Después (toca "+ Agregar otro artículo")</div><div class="card form">
+<label>Artículos *</label>
+<div id="arts"></div>
+<button class="mas" id="masArt">+ Agregar otro artículo</button>
+<label>Motivo *</label><div class="in">Uso interno</div>
+<label>Autorizado/responsable *</label><div class="in">Selecciona…</div>
+<button class="btnp" id="regBtn">Registrar salida</button>
+</div></div>
+</div>
+</div>
+
+<div class="qs"><b>Preguntas</b><ol>
+<li>Roles: ¿así, debajo de cada app y "Administrador" debajo del nombre?</li>
+<li>Aviso de cambio de estado: ¿así lo entendí? ¿Con todos los cambios de estado o solo con algunos?</li>
+<li>Por cliente: ¿con cuál orden arranca? Te propongo fecha de entrada (la más vieja primero).</li>
+<li>Salidas: ¿así?</li>
+</ol></div>
+
+</div>
+
+<script>
+{
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+// 1. roles
+document.getElementById("roles").addEventListener("click", (e) => {
+  const b = e.target.closest("button.sw");
+  if (!b) return;
+  b.classList.toggle("on");
+  if (b.hasAttribute("data-adm")) {
+    const tr = b.closest("tr"), on = b.classList.contains("on");
+    tr.querySelector(".chip.adm").hidden = !on;
+    tr.querySelectorAll(".rolsel").forEach((s, i) => {
+      s.disabled = on;
+      s.innerHTML = on ? "<option>Administrador</option>" : (i === 0 ? "<option>Usuario</option><option>Técnico</option>" : "<option>Usuario</option><option>Operativo</option><option>Equipos</option>");
+    });
+  }
+});
+// 2. campanita
+document.getElementById("campana").addEventListener("click", () => { const p = document.getElementById("panel"); p.hidden = !p.hidden; });
+// 3. por cliente
+const CLI = [
+  { n: "PEDRO SANTOS", f: "2026-12-08", o: [[2229, "Regulador · 5 días", "t"], [2230, "Tanque · 5 días", "t"], [2231, "Tanque · 5 días", "t"]] },
+  { n: "ALBA FRÍAS", f: "2026-11-10", o: [[2178, "Tanque · lista 16/11", "l"], [2179, "Tanque · lista 16/11", "l"]] },
+  { n: "CLUB DE BUCEO EJEMPLO", f: "2026-11-21", o: [[2217, "Regulador · 22 días", "t"], [2218, "Tanque · enviado 02/12", "ph"]] },
+  { n: "MARÍA FERNÁNDEZ", f: "2026-12-02", o: [[2227, "Computadora · 12 días", "p"]] },
+];
+const EST = { t: "Pendiente por trabajar", p: "En proceso", ph: "En PH", l: "Listo" };
+function pintar() {
+  const v = document.getElementById("ordenSel").value;
+  const l = [...CLI].sort((a, b) => v === "az" ? a.n.localeCompare(b.n, "es") : v === "no" ? Math.min(...a.o.map((x) => x[0])) - Math.min(...b.o.map((x) => x[0])) : a.f.localeCompare(b.f));
+  document.getElementById("clis").innerHTML = l.map((c) => {
+    const listas = c.o.filter((x) => x[2] === "l").length, n = c.o.length;
+    return `<div class="cli"><h4>${esc(c.n)} <small>${n > 1 ? `${n} abiertas · ${listas} de ${n} ${listas === 1 ? "lista" : "listas"}` : "1 abierta"}</small></h4>` +
+      c.o.map((x) => `<div class="oc"><b>${x[0]}</b><span>${esc(x[1])}</span><span class="e ${x[2]}${x[2] === "t" || x[2] === "l" ? " nuevo" : ""}">${EST[x[2]]}</span></div>`).join("") + "</div>";
+  }).join("");
+}
+document.getElementById("ordenSel").addEventListener("change", pintar);
+pintar();
+// 5. salidas
+const ARTS = [["80047-30", "Manguera GMC braided alta presión 30\""], ["O-RING-112", "O-ring 112 para primera etapa"], ["SPG-200", "Manómetro sumergible 200 bar"]];
+let filas = [{ a: 0, c: 1 }];
+function pintarArts() {
+  document.getElementById("arts").innerHTML = filas.map((f, i) =>
+    `<div class="art" data-i="${i}"><div><select data-k="a">${ARTS.map((a, j) => `<option value="${j}"${j === f.a ? " selected" : ""}>${esc(a[0])}</option>`).join("")}</select><div class="desc nuevo">${esc(ARTS[f.a][1])}</div></div><input data-k="c" type="number" min="1" value="${f.c}" aria-label="Cantidad">${filas.length > 1 ? `<button class="quitar" data-q="${i}">Quitar</button>` : "<span></span>"}</div>`
+  ).join("");
+  document.getElementById("regBtn").textContent = filas.length > 1 ? `Registrar salida (${filas.length} artículos)` : "Registrar salida";
+}
+const box = document.getElementById("arts");
+box.addEventListener("change", (e) => { const r = e.target.closest("[data-i]"); if (!r) return; const f = filas[+r.dataset.i]; if (e.target.dataset.k === "a") f.a = +e.target.value; else f.c = +e.target.value || 1; pintarArts(); });
+box.addEventListener("click", (e) => { const q = e.target.closest("[data-q]"); if (q) { filas.splice(+q.dataset.q, 1); pintarArts(); } });
+document.getElementById("masArt").addEventListener("click", () => { filas.push({ a: Math.min(filas.length, ARTS.length - 1), c: 1 }); pintarArts(); });
+pintarArts();
+}
+</script>
+</body></html>

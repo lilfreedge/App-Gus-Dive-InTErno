@@ -10,8 +10,11 @@ export default function NuevaSalidaForm({ userId, nombreUsuario, articulos }) {
   const router = useRouter();
   const supabase = createClient();
 
-  const [articuloId, setArticuloId] = useState("");
-  const [cantidad, setCantidad] = useState("1");
+  // V127 (maqueta V165, "4. ok"): varios artículos en la misma salida; el
+  // motivo, quién autoriza y la nota valen para todos. Cada artículo se guarda
+  // como su propia salida (igual que antes, una fila por artículo).
+  const [filas, setFilas] = useState([{ k: 1, articuloId: "", cantidad: "1" }]);
+  const cambiarFila = (k, cambios) => setFilas((l) => l.map((f) => (f.k === k ? { ...f, ...cambios } : f)));
   const [motivoSelect, setMotivoSelect] = useState(MOTIVO_OPCIONES[0]);
   const [motivoOtro, setMotivoOtro] = useState("");
   const [autorizadoPor, setAutorizadoPor] = useState("");
@@ -25,8 +28,10 @@ export default function NuevaSalidaForm({ userId, nombreUsuario, articulos }) {
 
   function validar() {
     const e = {};
-    if (!articuloId) e.articulo = "Elige un artículo válido del catálogo.";
-    if (!cantidad || Number(cantidad) <= 0) e.cantidad = "Este campo es obligatorio.";
+    filas.forEach((f) => {
+      if (!f.articuloId) e[`articulo-${f.k}`] = "Elige un artículo válido del catálogo.";
+      if (!f.cantidad || Number(f.cantidad) <= 0) e[`cantidad-${f.k}`] = "Pon la cantidad.";
+    });
     if (!motivoFinal) e.motivo = "Este campo es obligatorio.";
     if (!autorizadoPor) e.autorizado = "Este campo es obligatorio.";
     return e;
@@ -40,20 +45,20 @@ export default function NuevaSalidaForm({ userId, nombreUsuario, articulos }) {
     setErrores(e);
     if (Object.keys(e).length > 0) return;
 
-    const articulo = articulos.find((a) => a.id === articuloId);
-
     setLoading(true);
 
-    const { error } = await supabase.from("salidas").insert({
-      user_id: userId,
-      articulo_id: articuloId,
-      articulo: articulo?.nombre || "",
-      cantidad: Number(cantidad),
-      motivo: motivoFinal,
-      autorizado_por: autorizadoPor,
-      nota: nota.trim() || null,
-      nombre_usuario_snapshot: nombreUsuario,
-    });
+    const { error } = await supabase.from("salidas").insert(
+      filas.map((f) => ({
+        user_id: userId,
+        articulo_id: f.articuloId,
+        articulo: articulos.find((a) => a.id === f.articuloId)?.nombre || "",
+        cantidad: Number(f.cantidad),
+        motivo: motivoFinal,
+        autorizado_por: autorizadoPor,
+        nota: nota.trim() || null,
+        nombre_usuario_snapshot: nombreUsuario,
+      }))
+    );
 
     setLoading(false);
 
@@ -79,29 +84,57 @@ export default function NuevaSalidaForm({ userId, nombreUsuario, articulos }) {
 
   return (
     <form onSubmit={handleSubmit} className="card" noValidate>
-      <label htmlFor="articulo">
-        Artículo / pieza <span style={{ color: "var(--rojo)" }}>*</span>
-      </label>
-      <ArticuloCombobox
-        articulos={articulos}
-        articuloId={articuloId}
-        onChange={setArticuloId}
-        hasError={!!errores.articulo}
-      />
-      {errores.articulo && <div className="error-msg">⚠ {errores.articulo}</div>}
-
-      <label htmlFor="cantidad">
-        Cantidad <span style={{ color: "var(--rojo)" }}>*</span>
-      </label>
-      <input
-        id="cantidad"
-        type="number"
-        min="1"
-        step="1"
-        value={cantidad}
-        onChange={(e) => setCantidad(e.target.value)}
-      />
-      {errores.cantidad && <div className="error-msg">⚠ {errores.cantidad}</div>}
+      <div className="salida-art-fila">
+        <label style={{ flex: 1 }}>
+          {filas.length > 1 ? "Artículos" : "Artículo / pieza"} <span style={{ color: "var(--rojo)" }}>*</span>
+        </label>
+        <label className="salida-cant">
+          Cantidad <span style={{ color: "var(--rojo)" }}>*</span>
+        </label>
+        {filas.length > 1 && <span className="salida-quitar" style={{ visibility: "hidden" }}>Quitar</span>}
+      </div>
+      {filas.map((f) => {
+        const art = articulos.find((a) => a.id === f.articuloId);
+        return (
+          <div key={f.k} className={filas.length > 1 ? "salida-art" : undefined}>
+            <div className="salida-art-fila">
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <ArticuloCombobox
+                  articulos={articulos}
+                  articuloId={f.articuloId}
+                  onChange={(id) => cambiarFila(f.k, { articuloId: id })}
+                  hasError={!!errores[`articulo-${f.k}`]}
+                />
+              </div>
+              <input
+                className="salida-cant"
+                type="number"
+                min="1"
+                step="1"
+                aria-label="Cantidad"
+                value={f.cantidad}
+                onChange={(e) => cambiarFila(f.k, { cantidad: e.target.value })}
+              />
+              {filas.length > 1 && (
+                <button type="button" className="salida-quitar" onClick={() => setFilas((l) => l.filter((x) => x.k !== f.k))}>
+                  Quitar
+                </button>
+              )}
+            </div>
+            {/* V127: la descripción del artículo escogido. */}
+            {art?.descripcion && <div className="salida-desc">{art.descripcion}</div>}
+            {errores[`articulo-${f.k}`] && <div className="error-msg">⚠ {errores[`articulo-${f.k}`]}</div>}
+            {errores[`cantidad-${f.k}`] && <div className="error-msg">⚠ {errores[`cantidad-${f.k}`]}</div>}
+          </div>
+        );
+      })}
+      <button
+        type="button"
+        className="salida-mas"
+        onClick={() => setFilas((l) => [...l, { k: Math.max(...l.map((x) => x.k)) + 1, articuloId: "", cantidad: "1" }])}
+      >
+        + Agregar otro artículo
+      </button>
 
       <label htmlFor="motivo">
         Motivo <span style={{ color: "var(--rojo)" }}>*</span>
@@ -157,7 +190,7 @@ export default function NuevaSalidaForm({ userId, nombreUsuario, articulos }) {
       {errorGeneral && <div className="error-box">{errorGeneral}</div>}
 
       <button className="btn btn-primary" type="submit" disabled={loading}>
-        {loading ? "Guardando..." : "Registrar salida"}
+        {loading ? "Guardando..." : filas.length > 1 ? `Registrar salida (${filas.length} artículos)` : "Registrar salida"}
       </button>
     </form>
   );

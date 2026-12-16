@@ -27,21 +27,71 @@ const PERMISOS_DEFAULT_LOCAL = {
 // Interno), pero acotada a las 2 columnas que deciden qué tarjetas se ven
 // en /espacio. El Titular no se lista con checkboxes -- siempre tiene
 // acceso a las dos, sin importar este valor (lib/roles.js -> tieneAcceso).
-export default function AccesosClient({ perfiles, miId }) {
+export default function AccesosClient({ perfiles, miId, roles = [] }) {
   const router = useRouter();
   const supabase = createClient();
   const [loadingId, setLoadingId] = useState(null);
 
+  const [error, setError] = useState("");
+  const rolesInterno = roles.filter((r) => r.app === "interno");
+  const rolesClientes = roles.filter((r) => r.app === "clientes");
+
+  async function guardar(perfil, cambios) {
+    setLoadingId(perfil.id);
+    setError("");
+    const { error: err } = await supabase.from("profiles").update(cambios).eq("id", perfil.id);
+    setLoadingId(null);
+    if (err) setError(err.message || "No se pudo guardar.");
+    router.refresh();
+  }
+
   async function togglePermiso(perfil, clave, valor) {
     const permisos = { ...PERMISOS_DEFAULT_LOCAL, ...(perfil.permisos || {}), [clave]: valor };
-    setLoadingId(perfil.id);
-    await supabase.from("profiles").update({ permisos }).eq("id", perfil.id);
-    setLoadingId(null);
-    router.refresh();
+    await guardar(perfil, { permisos });
+  }
+
+  // V128 (maqueta V165, "1. sí y pon regla de que administrador y solo ver no
+  // pueden estar encendidos al mismo tiempo"): Administrador vale para todas
+  // las apps (le quita el rol de App Interno y de Equipos de clientes, como en
+  // Administración) y apaga "Solo ver"; con Administrador, "Solo ver" no se
+  // puede prender.
+  async function cambiarAdmin(perfil, valor) {
+    if (valor) {
+      const permisos = { ...PERMISOS_DEFAULT_LOCAL, ...(perfil.permisos || {}), solo_ver: false };
+      await guardar(perfil, { is_admin: true, rol_interno_id: null, rol_clientes_id: null, permisos });
+    } else {
+      await guardar(perfil, { is_admin: false });
+    }
+  }
+  // El rol de una app (al escogerlo, la base le copia sus accesos, igual que en
+  // Administración). "Usuario" = sin rol, con sus permisos sueltos.
+  const cambiarRol = (perfil, campo, valor) => guardar(perfil, { [campo]: valor === "usuario" ? null : valor });
+
+  function selectorRol(p, campo, lista) {
+    if (p.is_admin) {
+      return (
+        <select className="acc-rol" disabled>
+          <option>Administrador</option>
+        </select>
+      );
+    }
+    if (!lista.length) return null;
+    const actual = p[campo] && lista.some((r) => r.id === p[campo]) ? p[campo] : "usuario";
+    return (
+      <select className="acc-rol" aria-label="Rol" value={actual} disabled={loadingId === p.id} onChange={(e) => cambiarRol(p, campo, e.target.value)}>
+        <option value="usuario">Usuario</option>
+        {lista.map((r) => (
+          <option key={r.id} value={r.id}>
+            {r.nombre}
+          </option>
+        ))}
+      </select>
+    );
   }
 
   return (
     <div style={{ overflowX: "auto" }}>
+      {error && <div className="error-box" style={{ marginTop: 0, marginBottom: 12 }}>{error}</div>}
       <table className="perm-table">
         <thead>
           <tr>
@@ -94,13 +144,26 @@ export default function AccesosClient({ perfiles, miId }) {
                 <td>
                   {p.full_name}
                   {p.id === miId && <span className="tag-tu">Tú</span>}
-                  {permisos.solo_ver && <span className="acc-solo-chip">Solo ver</span>}
+                  {p.is_admin && <span className="acc-solo-chip acc-admin-chip">Administrador</span>}
+                  {permisos.solo_ver && !p.is_admin && <span className="acc-solo-chip">Solo ver</span>}
                   <button
                     type="button"
                     role="switch"
-                    aria-checked={!!permisos.solo_ver}
-                    className={`acc-solo${permisos.solo_ver ? " on" : ""}`}
+                    aria-checked={!!p.is_admin}
+                    className={`acc-solo${p.is_admin ? " on" : ""}`}
                     disabled={loadingId === p.id}
+                    onClick={() => cambiarAdmin(p, !p.is_admin)}
+                  >
+                    <i aria-hidden="true" />
+                    Administrador
+                  </button>
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-checked={!!permisos.solo_ver && !p.is_admin}
+                    className={`acc-solo${permisos.solo_ver && !p.is_admin ? " on" : ""}`}
+                    disabled={loadingId === p.id || !!p.is_admin}
+                    title={p.is_admin ? "Un Administrador no puede tener Solo ver" : undefined}
                     onClick={() => togglePermiso(p, "solo_ver", !permisos.solo_ver)}
                   >
                     <i aria-hidden="true" />
@@ -114,6 +177,7 @@ export default function AccesosClient({ perfiles, miId }) {
                     disabled={loadingId === p.id}
                     onChange={(e) => togglePermiso(p, "equipos_clientes", e.target.checked)}
                   />
+                  {permisos.equipos_clientes && selectorRol(p, "rol_clientes_id", rolesClientes)}
                 </td>
                 <td>
                   <input
@@ -130,6 +194,7 @@ export default function AccesosClient({ perfiles, miId }) {
                     disabled={loadingId === p.id}
                     onChange={(e) => togglePermiso(p, "acceso_app_interno", e.target.checked)}
                   />
+                  {permisos.acceso_app_interno && selectorRol(p, "rol_interno_id", rolesInterno)}
                 </td>
                 <td>
                   <input
@@ -153,7 +218,7 @@ export default function AccesosClient({ perfiles, miId }) {
         </tbody>
       </table>
       <p className="hint-text" style={{ marginTop: 10 }}>
-        Solo ver: puede entrar y mirar, pero no cambiar nada. Vale en Equipos de clientes y App Interno.
+        Administrador: puede todo en todas las apps (no puede tener Solo ver). Solo ver: puede entrar y mirar, pero no cambiar nada, en todas las apps. Los roles se crean en la Administración de cada app.
       </p>
     </div>
   );

@@ -12,6 +12,55 @@ import { useState } from "react";
 // reemplaza los <PlaceholderShot /> de abajo por <img src="/changelog/..." />.
 const ENTRADAS = [
   {
+    version: "V133",
+    fecha: "16 de diciembre, 2026",
+    titulo: "Tanques con material, tamaño, gas, fabricante y fecha de fabricación",
+    descripcion:
+      "App Interno › Base de datos › Tanques de alquiler: en Nuevo tanque y Editar tanque la descripción ya no se escribe a mano. Se escoge Material (Aluminio o Acero), Tamaño (60cf, 80cf, 100cf, 110cf o 120cf) y Gas (Aire o Nitrox), con una Nota opcional al final (por ejemplo el color), y la descripción se arma sola como siempre: \"Aluminio 80cf · AIRE\". Debajo del número de serie hay Fabricante (Luxfer, Catalina, Faber, Worthington u Otro, escrito a mano) y Fecha de fabricación (mes y año). En la lista de tanques sale al lado de la serie (\"Luxfer · fabricado 03/2018\") y en la ficha del tanque también. Los tanques que ya estaban se llenan solos leyendo su descripción; los de 63cf pasan a 60cf. Necesita SQL: todo_v133_una_sola_vez.sql (migration_119, migration_120 y migration_121).",
+  },
+  {
+    version: "V132",
+    fecha: "16 de diciembre, 2026",
+    titulo: "Reportes de llenados con factura y correo semanal con un solo formato",
+    descripcion:
+      "App Interno: en los reportes de llenados (PDF, Excel, la vista de Más › Reportes y el correo semanal) hay una columna nueva \"Factura\", antes de la fecha: el número de factura si ya se facturó, o \"Sin facturar\" en rojo. En los totales de llenados sale también cuántos tanques están facturados y cuántos no. En todos los reportes de App Interno (salidas, llenados, inspecciones visuales y mantenimientos de reguladores) se quitó la columna \"No.\" (el folio) y la fecha queda de última. El correo semanal ya no trae dos formatos: el cuerpo del correo es igual que el PDF (la misma tabla, con todas las secciones marcadas y los totales), y el PDF y el Excel siguen adjuntos. Sin SQL.",
+  },
+  {
+    version: "V131",
+    fecha: "14 de diciembre, 2026",
+    titulo: "Aviso arriba cuando una orden cambia de estado",
+    descripcion:
+      "App Equipos de clientes: cuando alguien envía una orden a prueba hidrostática o a reparación, marca que regresó a la tienda, la deja lista (con o sin verificar), la verifica o la entrega, a los demás les sale arriba un aviso (por ejemplo \"Pipe envió la orden 2230 a prueba hidrostática\") en cualquier pantalla del app, con \"Ver orden\" y \"Leído\". Se queda hasta que tocan uno de los dos o abren esa orden; salen máximo 3 a la vez. A quien hizo el cambio no le sale. Todos llegan también a la campanita, y cuando alguien registra la respuesta de un Hold, también llega a la campanita. La campanita ahora enseña también las últimas 20 notificaciones ya leídas, más clarito, para consultarlas. El aviso de 15 segundos de \"orden nueva para entregar\" se quitó (ya sale con el aviso nuevo). Necesita SQL: todo_v131_una_sola_vez.sql (migration_119 y migration_120).",
+  },
+  {
+    version: "V130",
+    fecha: "14 de diciembre, 2026",
+    titulo: "Botones del Inicio en gris grafito y Por cliente con orden",
+    descripcion:
+      "App Interno: en el Inicio, \"Registrar salida de pieza\" y \"Registrar llenado de tanque\" pasan a gris grafito con letras blancas (los cuadros de números se quedan blancos). App Equipos de clientes › Inicio › Por cliente: \"Por trabajar\" pasa a \"Pendiente por trabajar\" y \"Para entregar\" a \"Listo\", y arriba hay \"Ordenar:\" por número de orden (primero el cliente con la orden más vieja) o en orden alfabético (A-Z); se recuerda lo que se escogió.",
+  },
+  {
+    version: "V129",
+    fecha: "14 de diciembre, 2026",
+    titulo: "Solo ver de verdad, en todas las apps",
+    descripcion:
+      "\"Solo ver\" ahora vale en todas las apps (antes solo en Equipos de clientes y App Interno): en Control Estudiantes, Buceos y Alquiler se esconden los botones para crear, cambiar o borrar. Y además la base de datos ya no le deja guardar nada a quien tenga Solo ver (ni subir archivos ni mandar correos o avisos), aunque se haya quedado algún botón a la vista; solo puede lo suyo: su perfil y marcar avisos y notas como leídos. Necesita SQL: todo_v129_una_sola_vez.sql (migration_119; también está dentro de todo_v131_una_sola_vez.sql).",
+  },
+  {
+    version: "V128",
+    fecha: "14 de diciembre, 2026",
+    titulo: "Roles en Accesos a apps y salidas con varios artículos",
+    descripcion:
+      "Selecciona tu espacio › Accesos a apps: debajo de Equipos de clientes y de App Interno sale el rol de cada persona en esa app (Usuario o los roles que creaste) y se puede cambiar ahí mismo. Debajo del nombre, un interruptor de \"Administrador\" (puede todo en todas las apps). Un Administrador no puede tener \"Solo ver\": al prender Administrador, \"Solo ver\" se apaga y no se puede prender. App Interno › Registrar salida: al escoger el artículo sale su descripción debajo, y con \"+ Agregar otro artículo\" se ponen varios en la misma salida (el motivo, quién autoriza y la nota valen para todos; cada artículo queda como su propia salida en la lista). El buscador de artículos también encuentra por la descripción.",
+  },
+  {
+    version: "V127",
+    fecha: "14 de diciembre, 2026",
+    titulo: "Buscar códigos por descripción",
+    descripcion:
+      "App Interno › Más › Base de datos › Códigos: el buscador ahora encuentra el artículo escribiendo su descripción (por ejemplo \"manguera braided 30\"), no solo el código, sin importar tildes, comillas ni el orden de las palabras.",
+  },
+  {
     version: "V126",
     fecha: "13 de diciembre, 2026",
     titulo: "Olvidé mi contraseña funciona de nuevo",

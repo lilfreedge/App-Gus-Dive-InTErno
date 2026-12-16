@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { esSoloVer } from "@/lib/roles";
 import { createClient } from "@/lib/supabase/server";
 import { createServiceClient } from "@/lib/supabase/service";
 import { filaAViaje } from "@/lib/viajes/datos";
@@ -28,7 +29,9 @@ export async function POST(request) {
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ error: "No autorizado." }, { status: 401 });
-  const { data: p } = await supabase.from("profiles").select("es_titular, permisos").eq("id", user.id).maybeSingle();
+  const { data: p } = await supabase.from("profiles").select("es_titular, is_admin, permisos").eq("id", user.id).maybeSingle();
+  // V129: con "Solo ver" no se hace nada.
+  if (esSoloVer(p)) return NextResponse.json({ error: "Con \"Solo ver\" no se puede hacer esto." }, { status: 403 });
   if (!p || !(p.es_titular || p.permisos?.acceso_viajes || p.permisos?.acceso_estudiantes)) return NextResponse.json({ error: "No autorizado." }, { status: 403 });
 
   const body = await request.json().catch(() => ({}));

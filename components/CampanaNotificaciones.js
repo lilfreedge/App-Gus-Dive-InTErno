@@ -32,6 +32,8 @@ export default function CampanaNotificaciones({ app, appsAvisos = null, tecnico 
   const [noLeidas, setNoLeidas] = useState(0);
   const [lista, setLista] = useState(null);
   const [avisos, setAvisos] = useState([]);
+  // V131 (maqueta V169, "2. ok"): también las últimas 20 leídas, para consultarlas.
+  const [leidas, setLeidas] = useState([]);
   const ref = useRef(null);
 
   useEffect(() => {
@@ -48,7 +50,7 @@ export default function CampanaNotificaciones({ app, appsAvisos = null, tecnico 
   async function cargar() {
     const { data: u } = await supabase.auth.getUser();
     const yoId = u?.user?.id;
-    const [{ data: ns }, { data: avs }, { data: leidos }] = await Promise.all([
+    const [{ data: ns }, { data: avs }, { data: leidos }, { data: ya }] = await Promise.all([
       // V123 (nota 12-dic: "el 9+ es falso, no hay tantas notificaciones"): el
       // número cuenta TODAS las no leídas, pero la lista traía solo las 12 más
       // recientes (leídas o no), así que las no leídas más viejas nunca salían.
@@ -56,13 +58,19 @@ export default function CampanaNotificaciones({ app, appsAvisos = null, tecnico 
       supabase.from("notificaciones").select("*").eq("app", app).is("leida_en", null).order("creado_en", { ascending: false }).limit(50),
       supabase.from("avisos_fijos").select("*").in("app", appsAvisos || [app]).eq("activo", true),
       yoId ? supabase.from("avisos_fijos_leidos").select("aviso_id, ocurrencia").eq("user_id", yoId) : Promise.resolve({ data: [] }),
+      supabase.from("notificaciones").select("*").eq("app", app).not("leida_en", "is", null).order("creado_en", { ascending: false }).limit(20),
     ]);
     setLista(ns || []);
+    setLeidas(ya || []);
     setAvisos(yoId ? avisosQueSalen(avs || [], { hoy: hoyISO(), yoId, tecnico, leidos: leidos || [] }) : []);
   }
 
   useEffect(() => {
     cargarConteo();
+    // V131: el aviso de arriba (AvisosEstado) avisa cuando marca algo leído.
+    const f = () => cargarConteo();
+    window.addEventListener("gus-notificaciones", f);
+    return () => window.removeEventListener("gus-notificaciones", f);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [app]);
 
@@ -78,6 +86,7 @@ export default function CampanaNotificaciones({ app, appsAvisos = null, tecnico 
     await supabase.from("notificaciones").update({ leida_en: ahora }).in("id", ids);
     setLista((l) => (l || []).map((n) => (ids.includes(n.id) ? { ...n, leida_en: ahora } : n)));
     setNoLeidas((c) => Math.max(0, c - ids.length));
+    window.dispatchEvent(new Event("gus-notificaciones-leidas"));
   }
 
   // V123: "Marcar todo leído" marca todas las no leídas de esta app, también
@@ -88,6 +97,7 @@ export default function CampanaNotificaciones({ app, appsAvisos = null, tecnico 
     if (error) return marcarLeidas(sinLeer.map((n) => n.id));
     setLista((l) => (l || []).map((n) => (n.leida_en ? n : { ...n, leida_en: ahora })));
     setNoLeidas(0);
+    window.dispatchEvent(new Event("gus-notificaciones-leidas"));
   }
 
   const sinLeer = (lista || []).filter((n) => !n.leida_en);
@@ -129,6 +139,26 @@ export default function CampanaNotificaciones({ app, appsAvisos = null, tecnico 
                 </button>
               </div>
             ))}
+            {/* V131 (maqueta V169): las últimas leídas, más clarito, para consultarlas. */}
+            {lista && leidas.filter((n) => !sinLeer.some((x) => x.id === n.id)).length > 0 && (
+              <>
+                <div className="campana-sec">LEÍDAS</div>
+                {leidas
+                  .filter((n) => !sinLeer.some((x) => x.id === n.id))
+                  .map((n) => (
+                    <div key={n.id} className="campana-fila">
+                      <a href={n.url || "#"} className="campana-item leida">
+                        <span className="campana-dot" />
+                        <span style={{ minWidth: 0 }}>
+                          <b>{n.titulo}</b>
+                          {n.texto && <span className="campana-txt">{n.texto}</span>}
+                          <small>{hace(n.creado_en)}</small>
+                        </span>
+                      </a>
+                    </div>
+                  ))}
+              </>
+            )}
           </div>
           {(avisos.length > 0 || puedeAdministrar) && (
             <>
