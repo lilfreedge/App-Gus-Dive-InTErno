@@ -74,7 +74,7 @@ export default async function EspacioPage({ searchParams }) {
   // V134: Inventario ADMcloud (migration_122.sql). Va aparte, abajo, en
   // "Herramientas" (maqueta V174, "B").
   const tieneInventario = tieneAcceso(profile, "acceso_inventario");
-  let lineaInventario = "Sin conteo abierto.";
+  let lineaInventario = "Sin inventario abierto.";
   if (tieneInventario) {
     try {
       const { data: abiertos } = await supabase.from("inv_conteos").select("id, total_items").eq("estado", "abierto").limit(1);
@@ -85,10 +85,10 @@ export default async function EspacioPage({ searchParams }) {
           .select("id", { count: "exact", head: true })
           .eq("conteo_id", abierto.id)
           .not("contado", "is", null);
-        lineaInventario = `Conteo abierto: ${(count || 0).toLocaleString("es-DO")} de ${Number(abierto.total_items || 0).toLocaleString("es-DO")} contados`;
+        lineaInventario = `Inventario abierto: ${(count || 0).toLocaleString("es-DO")} de ${Number(abierto.total_items || 0).toLocaleString("es-DO")} contados`;
       }
     } catch {
-      // Sin el SQL de la V134 todavía: se queda "Sin conteo abierto."
+      // Sin el SQL de la V134 todavía: se queda "Sin inventario abierto."
     }
   }
 

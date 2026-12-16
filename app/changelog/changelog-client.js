@@ -12,6 +12,13 @@ import { useState } from "react";
 // reemplaza los <PlaceholderShot /> de abajo por <img src="/changelog/..." />.
 const ENTRADAS = [
   {
+    version: "V135",
+    fecha: "16 de diciembre, 2026",
+    titulo: "Inventario por partes y con escáner",
+    descripcion:
+      "Inventario ADMcloud: donde decía \"conteo\" ahora dice \"inventario\" (Nuevo inventario, Abrir inventario, Inventario abierto…). Al abrir un inventario se escoge qué se cuenta: Todo, Por grupos (salen solos de la primera palabra de la descripción: BOTAS, CAMISETA, WETSUIT…; si algún día el Excel de ADM trae categoría, salen las categorías) o Buscando (escribes, por ejemplo, \"botas mares\" y agregas todo lo que sale; se pueden hacer varias búsquedas). Al contar, el botón \"Escanear\" abre la cámara del celular: lee el código de barras de la etiqueta (es el mismo código de ADM) y deja ese artículo listo para poner la cantidad; si no está en el inventario, ofrece agregarlo. Sin SQL.",
+  },
+  {
     version: "V134",
     fecha: "16 de diciembre, 2026",
     titulo: "Inventario ADMcloud",

@@ -20,6 +20,10 @@ import {
   nombreConteoDeHoy,
   faltaSQLInventario,
   normalizar,
+  gruposDe,
+  grupoDe,
+  usaCategorias,
+  buscarPorCodigo,
 } from "@/lib/inventario";
 
 // V134: Inventario ADMcloud (maquetas V173, V174 y V175). Una sola pantalla
@@ -188,7 +192,7 @@ export default function InventarioApp({ yo }) {
       .select("*")
       .single();
     if (e) {
-      avisar(/duplicate|unique/i.test(e.message || "") ? `El código ${codigo} ya está en este conteo.` : "No se pudo agregar.");
+      avisar(/duplicate|unique/i.test(e.message || "") ? `El código ${codigo} ya está en este inventario.` : "No se pudo agregar.");
       return false;
     }
     setItems((prev) => [...prev, data]);
@@ -202,7 +206,7 @@ export default function InventarioApp({ yo }) {
       .update({ estado: "cerrado", cerrado_por: yo.id, cerrado_por_nombre: yo.corto, cerrado_en: new Date().toISOString() })
       .eq("id", conteo.id);
     if (e) {
-      avisar("No se pudo cerrar el conteo.");
+      avisar("No se pudo cerrar el inventario.");
       return;
     }
     try {
@@ -217,7 +221,7 @@ export default function InventarioApp({ yo }) {
   async function borrarConteo() {
     const { error: e } = await supabase.from("inv_conteos").delete().eq("id", conteo.id);
     if (e) {
-      avisar("No se pudo borrar el conteo.");
+      avisar("No se pudo borrar el inventario.");
       return;
     }
     setVista("inicio");
@@ -342,13 +346,13 @@ function Inicio({ yo, historial, onNuevo, onVer }) {
   return (
     <>
       <div className="card inv-card">
-        <b>No hay ningún conteo abierto.</b>
+        <b>No hay ningún inventario abierto.</b>
         <p className="hint-text" style={{ margin: "4px 0 0" }}>
-          Para hacer inventario, sube el Excel de la tienda que sacas de ADM Cloud. Mientras el conteo esté abierto, todos los que tienen acceso cuentan desde su celular.
+          Para hacer inventario, sube el Excel de la tienda que sacas de ADM Cloud. Mientras el inventario esté abierto, todos los que tienen acceso cuentan desde su celular.
         </p>
         {!yo.soloVer && (
           <button className="btn btn-primary inv-btn" onClick={onNuevo}>
-            Nuevo conteo
+            Nuevo inventario
           </button>
         )}
       </div>
@@ -363,7 +367,7 @@ function ListaHistorial({ historial, onVer }) {
     <div className="card inv-card">
       <b>Historial</b>
       {historial.length === 0 ? (
-        <p className="hint-text" style={{ margin: "6px 0 0" }}>Todavía no se ha cerrado ningún conteo.</p>
+        <p className="hint-text" style={{ margin: "6px 0 0" }}>Todavía no se ha cerrado ningún inventario.</p>
       ) : (
         historial.map((c) => (
           <button key={c.id} className="inv-hist" onClick={() => onVer(c.id)}>
@@ -387,8 +391,16 @@ function NuevoConteo({ supabase, yo, onListo, onCancelar }) {
   const [col, setCol] = useState(null);
   const [ubicacion, setUbicacion] = useState("");
   const [nombre, setNombre] = useState(nombreConteoDeHoy());
+  const [nombreTocado, setNombreTocado] = useState(false);
   const [error, setError] = useState("");
   const [guardando, setGuardando] = useState("");
+  // V135 ("quiero todo"): qué se cuenta: todo, por grupos o buscando.
+  const [modo, setModo] = useState("todo");
+  const [gruposSel, setGruposSel] = useState(() => new Set());
+  const [qGrupo, setQGrupo] = useState("");
+  const [verTodosGrupos, setVerTodosGrupos] = useState(false);
+  const [qBuscar, setQBuscar] = useState("");
+  const [busquedas, setBusquedas] = useState([]); // [{ q, codigos: [] }]
 
   async function leer(file) {
     setError("");
@@ -413,8 +425,33 @@ function NuevoConteo({ supabase, yo, onListo, onCancelar }) {
 
   const ubis = filas && col ? ubicacionesDe(filas, col) : [];
   const listo = filas && col && !col.faltan.length;
-  const articulos = listo ? leerArticulos(filas, col, ubis.length > 1 ? ubicacion || "__ninguna__" : null) : [];
+  const articulos = useMemo(
+    () => (listo ? leerArticulos(filas, col, ubis.length > 1 ? ubicacion || "__ninguna__" : null) : []),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [filas, col, ubicacion, listo]
+  );
   const valor = articulos.reduce((a, x) => a + (x.existencia || 0) * (x.costo || 0), 0);
+  const conCat = useMemo(() => usaCategorias(articulos), [articulos]);
+  const grupos = useMemo(() => gruposDe(articulos), [articulos]);
+  const buscados = useMemo(() => new Set(busquedas.flatMap((b) => b.codigos)), [busquedas]);
+  const escogidos =
+    modo === "todo"
+      ? articulos
+      : modo === "grupos"
+        ? articulos.filter((a) => gruposSel.has(grupoDe(a, conCat)))
+        : articulos.filter((a) => buscados.has(a.codigo));
+  const valorEscogidos = escogidos.reduce((a, x) => a + (x.existencia || 0) * (x.costo || 0), 0);
+  const partes =
+    modo === "grupos"
+      ? grupos.filter((g) => gruposSel.has(g.clave)).map((g) => g.nombre)
+      : modo === "buscar"
+        ? busquedas.map((b) => b.q)
+        : [];
+  const nombreSugerido =
+    nombreConteoDeHoy() + (partes.length ? ` · ${partes.slice(0, 3).join(", ")}${partes.length > 3 ? ` y ${partes.length - 3} más` : ""}` : "");
+  useEffect(() => {
+    if (!nombreTocado) setNombre(nombreSugerido);
+  }, [nombreSugerido, nombreTocado]);
 
   function cambiarColumna(k, idx) {
     const mapa = { ...col.mapa };
@@ -429,15 +466,16 @@ function NuevoConteo({ supabase, yo, onListo, onCancelar }) {
   async function abrir() {
     setError("");
     if (!articulos.length) return setError("El archivo no trae artículos.");
-    if (!nombre.trim()) return setError("Ponle un nombre al conteo.");
-    setGuardando("Abriendo el conteo…");
+    if (!escogidos.length) return setError(modo === "grupos" ? "Marca por lo menos un grupo." : "Busca y agrega lo que vas a contar.");
+    if (!nombre.trim()) return setError("Ponle un nombre al inventario.");
+    setGuardando("Abriendo el inventario…");
     const { data: c, error: e1 } = await supabase
       .from("inv_conteos")
       .insert({
         nombre: nombre.trim(),
         ubicacion: ubicacion || articulos[0]?.ubicacion || "Tienda",
         archivo,
-        total_items: articulos.length,
+        total_items: escogidos.length,
         creado_por_nombre: yo.corto,
       })
       .select("*")
@@ -445,12 +483,12 @@ function NuevoConteo({ supabase, yo, onListo, onCancelar }) {
     if (e1 || !c) {
       setGuardando("");
       return setError(
-        /unique|duplicate/i.test(e1?.message || "") ? "Ya hay un conteo abierto. Ciérralo antes de abrir otro." : "No se pudo abrir el conteo."
+        /unique|duplicate/i.test(e1?.message || "") ? "Ya hay un inventario abierto. Ciérralo antes de abrir otro." : "No se pudo abrir el inventario."
       );
     }
-    for (let i = 0; i < articulos.length; i += 500) {
-      setGuardando(`Subiendo artículos… ${Math.min(i + 500, articulos.length)} de ${articulos.length}`);
-      const lote = articulos.slice(i, i + 500).map((a) => ({
+    for (let i = 0; i < escogidos.length; i += 500) {
+      setGuardando(`Subiendo artículos… ${Math.min(i + 500, escogidos.length)} de ${escogidos.length}`);
+      const lote = escogidos.slice(i, i + 500).map((a) => ({
         conteo_id: c.id,
         codigo: a.codigo,
         descripcion: a.descripcion,
@@ -475,7 +513,7 @@ function NuevoConteo({ supabase, yo, onListo, onCancelar }) {
   return (
     <>
       <div className="card inv-card">
-        <b>Nuevo conteo</b>
+        <b>Nuevo inventario</b>
         <label htmlFor="inv-archivo">Excel de ADM Cloud</label>
         <input id="inv-archivo" type="file" accept=".xlsx,.xls,.csv" onChange={(e) => leer(e.target.files?.[0])} disabled={!!guardando} />
         {col && col.faltan.length > 0 && (
@@ -521,17 +559,149 @@ function NuevoConteo({ supabase, yo, onListo, onCancelar }) {
             <b>{articulos.length.toLocaleString("es-DO")} artículos</b> de {ubicacion || articulos[0]?.ubicacion || "la tienda"} · valor {pesos(valor)}
           </div>
         )}
-        {listo && (
+        {listo && articulos.length > 0 && (
           <>
-            <label htmlFor="inv-nombre">Nombre del conteo</label>
-            <input id="inv-nombre" type="text" value={nombre} onChange={(e) => setNombre(e.target.value)} />
+            <label>¿Qué vas a contar?</label>
+            <div className="inv-modos" role="group" aria-label="Qué vas a contar">
+              {[
+                ["todo", "Todo"],
+                ["grupos", conCat ? "Por categoría" : "Por grupos"],
+                ["buscar", "Buscando"],
+              ].map(([k, t]) => (
+                <button key={k} type="button" aria-pressed={modo === k} onClick={() => setModo(k)}>
+                  {t}
+                </button>
+              ))}
+            </div>
+            {modo === "grupos" && (
+              <div className="inv-partes">
+                <p className="hint-text" style={{ margin: "0 0 6px" }}>
+                  {conCat
+                    ? "Las categorías vienen del Excel de ADM. Marca las que vas a contar."
+                    : "Los grupos salen de la primera palabra de la descripción. Marca los que vas a contar."}
+                </p>
+                <input
+                  type="search"
+                  placeholder="Buscar grupo"
+                  value={qGrupo}
+                  onChange={(e) => setQGrupo(e.target.value)}
+                  aria-label="Buscar grupo"
+                />
+                {(() => {
+                  const fil = grupos.filter((g) => !qGrupo.trim() || normalizar(g.nombre).includes(normalizar(qGrupo)));
+                  const ver = verTodosGrupos || qGrupo.trim() ? fil : fil.slice(0, 24);
+                  return (
+                    <>
+                      <div className="inv-grupos">
+                        {ver.map((g) => (
+                          <label key={g.clave} className={gruposSel.has(g.clave) ? "on" : ""}>
+                            <input
+                              type="checkbox"
+                              checked={gruposSel.has(g.clave)}
+                              onChange={(e) =>
+                                setGruposSel((prev) => {
+                                  const n = new Set(prev);
+                                  if (e.target.checked) n.add(g.clave);
+                                  else n.delete(g.clave);
+                                  return n;
+                                })
+                              }
+                            />
+                            {g.nombre} <small>{g.cantidad}</small>
+                          </label>
+                        ))}
+                      </div>
+                      {!verTodosGrupos && !qGrupo.trim() && fil.length > 24 && (
+                        <button type="button" className="inv-link" onClick={() => setVerTodosGrupos(true)}>
+                          Ver los {fil.length} grupos
+                        </button>
+                      )}
+                    </>
+                  );
+                })()}
+              </div>
+            )}
+            {modo === "buscar" && (
+              <div className="inv-partes">
+                <p className="hint-text" style={{ margin: "0 0 6px" }}>
+                  Escribe algo (por ejemplo "botas mares") y agrega todo lo que sale. Puedes hacer varias búsquedas.
+                </p>
+                {(() => {
+                  const salen = qBuscar.trim() ? articulos.filter((a) => coincide(a, qBuscar)) : [];
+                  return (
+                    <>
+                      <div className="inv-fbuscar">
+                        <input
+                          type="search"
+                          placeholder="Código o descripción"
+                          value={qBuscar}
+                          onChange={(e) => setQBuscar(e.target.value)}
+                          aria-label="Buscar artículos para el inventario"
+                        />
+                        <button
+                          type="button"
+                          className="btn btn-primary"
+                          disabled={!salen.length}
+                          onClick={() => {
+                            setBusquedas((b) => [...b.filter((x) => x.q !== qBuscar.trim()), { q: qBuscar.trim(), codigos: salen.map((a) => a.codigo) }]);
+                            setQBuscar("");
+                          }}
+                        >
+                          Agregar {salen.length ? `(${salen.length})` : ""}
+                        </button>
+                      </div>
+                      {qBuscar.trim() && (
+                        <div className="hint-text" style={{ marginTop: 4 }}>
+                          {salen.length
+                            ? `${salen.length} artículo${salen.length === 1 ? "" : "s"}: ${salen
+                                .slice(0, 3)
+                                .map((a) => a.descripcion || a.codigo)
+                                .join(" · ")}${salen.length > 3 ? "…" : ""}`
+                            : "No sale nada con esa búsqueda."}
+                        </div>
+                      )}
+                      {busquedas.length > 0 && (
+                        <div className="inv-chips" style={{ marginTop: 8, flexWrap: "wrap" }}>
+                          {busquedas.map((b) => (
+                            <button
+                              key={b.q}
+                              type="button"
+                              aria-pressed="true"
+                              onClick={() => setBusquedas((x) => x.filter((y) => y.q !== b.q))}
+                              aria-label={`Quitar ${b.q}`}
+                            >
+                              {b.q} ({b.codigos.length}) ×
+                            </button>
+                          ))}
+                        </div>
+                      )}
+                    </>
+                  );
+                })()}
+              </div>
+            )}
+            {modo !== "todo" && (
+              <div className="inv-leido">
+                Vas a contar <b>{escogidos.length.toLocaleString("es-DO")}</b> artículo{escogidos.length === 1 ? "" : "s"} · valor {pesos(valorEscogidos)}
+              </div>
+            )}
+            <label htmlFor="inv-nombre">Nombre del inventario</label>
+            <input
+              id="inv-nombre"
+              type="text"
+              value={nombre}
+              onChange={(e) => {
+                setNombreTocado(true);
+                setNombre(e.target.value);
+              }}
+            />
           </>
         )}
         {error && <div className="error-box">{error}</div>}
         {guardando && <div className="hint-text" style={{ marginTop: 10 }}>{guardando}</div>}
         <div className="inv-acciones">
-          <button className="btn btn-primary" onClick={abrir} disabled={!listo || !articulos.length || !!guardando}>
-            Abrir conteo
+          <button className="btn btn-primary" onClick={abrir} disabled={!listo || !escogidos.length || !!guardando}>
+            Abrir inventario{listo && escogidos.length ? ` (${escogidos.length.toLocaleString("es-DO")})` : ""}
           </button>
           <button className="btn btn-secondary" onClick={onCancelar} disabled={!!guardando}>
             Cancelar
@@ -549,6 +719,39 @@ function Contar({ yo, items, onGuardar, onAgregar, avisar }) {
   const [cuantos, setCuantos] = useState(POR_PAGINA);
   const [borr, setBorr] = useState({});
   const [nuevo, setNuevo] = useState(null);
+  const [escaneando, setEscaneando] = useState(false);
+  const enfocar = useRef(null);
+
+  // V135: lo que leyó la cámara. Si está en el conteo, lo deja listo para
+  // poner la cantidad; si no, ofrece agregarlo.
+  function alEscanear(texto) {
+    setEscaneando(false);
+    try {
+      navigator.vibrate?.(80);
+    } catch {}
+    const leido = String(texto || "").trim();
+    const it = buscarPorCodigo(items, leido);
+    if (it) {
+      const hecho = it.contado !== null && it.contado !== undefined;
+      setQ(it.codigo);
+      setPest(hecho ? "hechos" : "por");
+      enfocar.current = hecho ? null : it.id;
+      avisar(hecho ? `${it.codigo} ya está contado (${cantidad(it.contado)}).` : `Encontrado: ${it.codigo}. Pon la cantidad.`);
+    } else {
+      setQ(leido);
+      setNuevo(leido.toUpperCase());
+      avisar(`El código ${leido} no está en este inventario.`);
+    }
+  }
+
+  useEffect(() => {
+    if (!enfocar.current) return;
+    const el = document.querySelector(`[data-inv-input="${enfocar.current}"]`);
+    if (el) {
+      el.focus();
+      enfocar.current = null;
+    }
+  });
 
   const ordenados = useMemo(
     () => [...items].sort((a, b) => normalizar(a.descripcion || a.codigo).localeCompare(normalizar(b.descripcion || b.codigo), "es")),
@@ -585,14 +788,26 @@ function Contar({ yo, items, onGuardar, onAgregar, avisar }) {
 
   return (
     <>
-      <input
-        className="inv-buscar"
-        type="search"
-        placeholder="Buscar por código o descripción"
-        value={q}
-        onChange={(e) => setQ(e.target.value)}
-        aria-label="Buscar"
-      />
+      <div className="inv-fbuscar">
+        <input
+          className="inv-buscar"
+          type="search"
+          placeholder="Buscar por código o descripción"
+          value={q}
+          onChange={(e) => {
+            setQ(e.target.value);
+            setNuevo(null);
+          }}
+          aria-label="Buscar"
+        />
+        <button type="button" className="inv-escanear" onClick={() => setEscaneando(true)}>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+            <path d="M3 7V4h3M21 7V4h-3M3 17v3h3M21 17v3h-3M7 8v8M10 8v8M13 8v8M17 8v8" />
+          </svg>
+          Escanear
+        </button>
+      </div>
+      {escaneando && <Escaner onLeido={alEscanear} onCerrar={() => setEscaneando(false)} />}
       <div className="inv-progreso">
         <span>
           <b>{hechos.toLocaleString("es-DO")}</b> de {items.length.toLocaleString("es-DO")} contados
@@ -620,6 +835,7 @@ function Contar({ yo, items, onGuardar, onAgregar, avisar }) {
             {!yo.soloVer && (
               <div className="inv-cnt">
                 <input
+                  data-inv-input={it.id}
                   inputMode="decimal"
                   placeholder="0"
                   value={borr[it.id] ?? ""}
@@ -677,6 +893,62 @@ function Contar({ yo, items, onGuardar, onAgregar, avisar }) {
       )}
       {sinResultados && yo.soloVer && <div className="inv-vacio">Nada con esa búsqueda.</div>}
     </>
+  );
+}
+
+// V135: escanear el código de barras con la cámara del celular. El código de
+// barras de las etiquetas es el mismo Código (SKU) de ADM.
+function Escaner({ onLeido, onCerrar }) {
+  const video = useRef(null);
+  const [error, setError] = useState("");
+  useEffect(() => {
+    let controles = null;
+    let vivo = true;
+    (async () => {
+      try {
+        const { BrowserMultiFormatReader } = await import("@zxing/browser");
+        const lector = new BrowserMultiFormatReader();
+        controles = await lector.decodeFromConstraints(
+          { video: { facingMode: { ideal: "environment" } }, audio: false },
+          video.current,
+          (resultado, _err, ctrl) => {
+            if (resultado && vivo) {
+              vivo = false;
+              ctrl.stop();
+              onLeido(resultado.getText());
+            }
+          }
+        );
+        if (!vivo) controles.stop();
+      } catch (e) {
+        const n = e?.name || "";
+        setError(
+          n === "NotAllowedError" || n === "SecurityError"
+            ? "El celular no dio permiso para usar la cámara. Actívalo en los ajustes del navegador para esta página."
+            : n === "NotFoundError" || n === "OverconstrainedError"
+              ? "No se encontró una cámara en este aparato."
+              : "No se pudo abrir la cámara. Escribe el código en el buscador."
+        );
+      }
+    })();
+    return () => {
+      vivo = false;
+      try {
+        controles?.stop();
+      } catch {}
+    };
+  }, [onLeido]);
+  return (
+    <div className="inv-escaner" role="dialog" aria-label="Escanear código de barras">
+      <video ref={video} playsInline muted />
+      <div className="inv-escaner-marco" aria-hidden="true" />
+      <div className="inv-escaner-abajo">
+        {error ? <div className="inv-escaner-error">{error}</div> : <div>Apunta a la etiqueta del artículo.</div>}
+        <button className="btn btn-secondary" onClick={onCerrar}>
+          Cancelar
+        </button>
+      </div>
+    </div>
   );
 }
 
@@ -812,9 +1084,9 @@ function Diferencias({ yo, conteo, items, onCerrar, onBorrar }) {
         <div className="card inv-card">
           {confirmar === "cerrar" ? (
             <>
-              <b>¿Cerrar el conteo?</b>
+              <b>¿Cerrar el inventario?</b>
               <p className="hint-text" style={{ margin: "4px 0 0" }}>
-                Ya no se va a poder contar más en este conteo.{sin ? ` Faltan ${sin.toLocaleString("es-DO")} por contar: se quedan como dice ADM y no salen en los ajustes.` : ""} Se baja el Excel con los ajustes para ponerlos en ADM.
+                Ya no se va a poder contar más en este inventario.{sin ? ` Faltan ${sin.toLocaleString("es-DO")} por contar: se quedan como dice ADM y no salen en los ajustes.` : ""} Se baja el Excel con los ajustes para ponerlos en ADM.
               </p>
               <div className="inv-acciones">
                 <button
@@ -835,7 +1107,7 @@ function Diferencias({ yo, conteo, items, onCerrar, onBorrar }) {
             </>
           ) : confirmar === "borrar" ? (
             <>
-              <b>¿Borrar este conteo?</b>
+              <b>¿Borrar este inventario?</b>
               <p className="hint-text" style={{ margin: "4px 0 0" }}>Se pierde todo lo contado. Úsalo solo si se subió el archivo equivocado.</p>
               <div className="inv-acciones">
                 <button
@@ -857,10 +1129,10 @@ function Diferencias({ yo, conteo, items, onCerrar, onBorrar }) {
           ) : (
             <div className="inv-acciones" style={{ marginTop: 0 }}>
               <button className="btn btn-primary" onClick={() => setConfirmar("cerrar")}>
-                Cerrar conteo y bajar Excel de ajustes
+                Cerrar inventario y bajar Excel de ajustes
               </button>
               <button className="inv-link-rojo" onClick={() => setConfirmar("borrar")}>
-                Borrar este conteo
+                Borrar este inventario
               </button>
             </div>
           )}
@@ -877,9 +1149,9 @@ function DetalleHistorial({ supabase, conteo, onVolver }) {
     if (!conteo) return;
     traerItems(supabase, conteo.id)
       .then(setItems)
-      .catch(() => setErr("No se pudo cargar este conteo."));
+      .catch(() => setErr("No se pudo cargar este inventario."));
   }, [conteo, supabase]);
-  if (!conteo) return <div className="inv-vacio">No se encontró ese conteo.</div>;
+  if (!conteo) return <div className="inv-vacio">No se encontró ese inventario.</div>;
   return (
     <>
       <button className="back-link inv-volver" onClick={onVolver}>
