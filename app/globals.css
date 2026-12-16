@@ -5068,3 +5068,76 @@ html[data-theme="dark"] .ce-iti-avisar { background: #12301f; border-color: #1f5
   background: var(--superficie-suave);
   color: var(--texto);
 }
+
+/* ============================================================
+   V134: Inventario ADMcloud (maquetas V173–V175). Blanco con gris; arriba
+   el logo de Gus a la izquierda y el de ADM Cloud al lado.
+   ============================================================ */
+.inv-app { --inv-gris: #5f6b76; min-height: 100vh; background: var(--fondo); }
+.inv-barra { background: var(--tarjeta); border-bottom: 1px solid var(--borde); position: sticky; top: 0; z-index: 20; }
+.inv-barra-in { max-width: 760px; margin: 0 auto; padding: 10px 16px; display: flex; align-items: center; gap: 12px; min-height: 60px; }
+.inv-logo-gus img { height: 24px; width: auto; display: block; }
+.inv-sep { width: 1px; height: 30px; background: var(--borde); }
+.inv-logo-adm { height: 38px; width: auto; display: block; }
+.inv-gear { margin-left: auto; }
+.inv-pagina { max-width: 760px; margin: 0 auto; padding: 14px 16px 90px; }
+.inv-app .btn-primary { background: var(--inv-gris); }
+.inv-app .btn-primary:hover { background: #4d5862; }
+.inv-card { margin-bottom: 12px; }
+.inv-btn { margin-top: 12px; width: 100%; }
+.inv-pasos { background: var(--tarjeta); border: 1px dashed var(--borde); border-radius: 14px; padding: 14px 16px; margin-bottom: 12px; font-size: 14px; }
+.inv-pasos ol { margin: 6px 0 0; padding-left: 20px; }
+.inv-pasos li { margin-bottom: 3px; }
+.inv-titulo { display: flex; flex-direction: column; gap: 2px; margin-bottom: 8px; }
+.inv-titulo b { font-size: 17px; color: var(--texto); }
+.inv-titulo span { font-size: 12.5px; color: var(--texto-suave); }
+.inv-pestanas { display: flex; border-bottom: 1px solid var(--borde); margin: 0 -16px 12px; padding: 0 16px; background: var(--tarjeta); overflow-x: auto; }
+.inv-pestanas button { flex: 1 0 auto; border: 0; background: none; padding: 12px 10px; min-height: 44px; font-size: 14px; color: var(--texto-suave); border-bottom: 3px solid transparent; cursor: pointer; }
+.inv-pestanas button[aria-selected="true"] { color: var(--texto); font-weight: 700; border-bottom-color: var(--inv-gris); }
+.inv-pestanas-chicas { margin-top: 10px; }
+.inv-buscar { width: 100%; font-size: 16px; }
+.inv-progreso { margin-top: 10px; font-size: 13px; color: var(--texto-suave); }
+.inv-progreso b { color: var(--texto); }
+.inv-barra-prog { height: 8px; background: var(--superficie-suave); border-radius: 6px; overflow: hidden; margin-top: 5px; }
+.inv-barra-prog i { display: block; height: 100%; background: var(--inv-gris); }
+.inv-item { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: var(--tarjeta); border: 1px solid var(--borde); border-radius: 10px; padding: 9px 10px; margin-top: 6px; }
+.inv-item-txt { min-width: 0; font-size: 14px; line-height: 1.35; overflow-wrap: anywhere; }
+.inv-item-txt small { display: block; color: var(--texto-suave); font-size: 12px; margin-top: 2px; }
+.inv-cnt { display: flex; gap: 6px; align-items: center; flex: none; }
+.inv-cnt input { width: 66px; height: 42px; text-align: center; padding: 6px; font-size: 16px; }
+.inv-cnt button { height: 42px; border: 0; border-radius: 9px; background: var(--inv-gris); color: #fff; padding: 0 13px; font-weight: 700; cursor: pointer; }
+.inv-total { font-size: 19px; font-weight: 800; flex: none; color: var(--texto); }
+.inv-corregir { margin-top: 6px; border: 1px solid var(--borde); background: var(--tarjeta); color: var(--texto); border-radius: 8px; padding: 6px 12px; font-size: 13px; font-weight: 600; cursor: pointer; }
+.inv-mas { width: 100%; margin-top: 10px; }
+.inv-vacio { color: var(--texto-suave); text-align: center; padding: 22px 8px; font-size: 14px; }
+.inv-agregar { display: block; width: 100%; margin-top: 10px; border: 1px dashed var(--texto-suave); background: var(--tarjeta); color: var(--texto); border-radius: 10px; padding: 12px; min-height: 44px; cursor: pointer; font-size: 14px; }
+.inv-aviso { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(16px + env(safe-area-inset-bottom, 0px)); width: min(92vw, 520px); background: #2d3640; color: #fff; border-radius: 12px; padding: 12px 14px; font-size: 14px; z-index: 50; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2); }
+.inv-chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; }
+.inv-chips button { flex: none; border: 1px solid var(--borde); background: var(--tarjeta); color: var(--texto); border-radius: 999px; padding: 7px 12px; min-height: 38px; font-size: 13px; cursor: pointer; }
+.inv-chips button[aria-pressed="true"] { background: var(--inv-gris); border-color: var(--inv-gris); color: #fff; }
+.inv-dif { flex: none; text-align: right; font-weight: 800; font-size: 15px; }
+.inv-dif small { display: block; font-weight: 600; font-size: 12px; }
+.inv-falta { color: #c0392b; }
+.inv-sobra { color: #1d6fa5; }
+.inv-totales { margin-top: 12px; font-size: 14px; }
+.inv-totales > div { display: flex; justify-content: space-between; padding: 3px 0; }
+.inv-neto { border-top: 1px solid var(--borde); margin-top: 4px; padding-top: 8px !important; }
+.inv-acciones { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 12px; }
+.inv-link-rojo { border: 0; background: none; color: var(--rojo); font-weight: 600; cursor: pointer; padding: 8px 4px; }
+.inv-app .btn-danger { background: var(--rojo); color: #fff; }
+.inv-leido { margin-top: 10px; background: var(--superficie-suave); border-radius: 10px; padding: 10px 12px; font-size: 14px; }
+.inv-col-fila { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 8px; align-items: center; margin-top: 6px; font-size: 13px; }
+.inv-hist { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 10px; text-align: left; border: 0; border-top: 1px solid var(--borde); background: none; padding: 10px 0; cursor: pointer; color: var(--texto); }
+.inv-hist:first-of-type { margin-top: 6px; }
+.inv-hist small { display: block; color: var(--texto-suave); font-size: 12px; }
+.inv-volver { border: 0; background: none; padding: 0; cursor: pointer; margin-bottom: 8px; }
+
+/* En la pantalla de los apps: "Herramientas", aparte y a todo lo ancho. */
+.espacio-herramientas { margin-top: 18px; }
+.espacio-herr-titulo { font-size: 12px; font-weight: 800; color: var(--texto-suave); margin-bottom: 6px; }
+.espacio-herr { display: flex; align-items: center; gap: 14px; padding: 12px 16px; text-decoration: none; color: inherit; margin-bottom: 0; }
+.espacio-herr-logo { height: 42px; width: auto; flex: none; }
+.espacio-herr-txt { min-width: 0; }
+.espacio-herr-txt b { display: block; color: var(--texto); font-size: 15px; }
+.espacio-herr-txt small { color: var(--texto-suave); font-size: 12.5px; }
+.espacio-herr-flecha { margin-left: auto; color: var(--texto-suave); font-size: 22px; }

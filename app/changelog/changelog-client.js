@@ -12,6 +12,13 @@ import { useState } from "react";
 // reemplaza los <PlaceholderShot /> de abajo por <img src="/changelog/..." />.
 const ENTRADAS = [
   {
+    version: "V134",
+    fecha: "16 de diciembre, 2026",
+    titulo: "Inventario ADMcloud",
+    descripcion:
+      "Herramienta nueva para hacer el inventario de la tienda. En la pantalla de los apps sale aparte, abajo, en \"Herramientas\", con el logo de ADM Cloud y cuánto va contado. Se sube el Excel de ADM Cloud (Reportes › Inventario › Existencia por ubicación, con Ubicación: Tienda; los pasos salen dentro de la herramienta) y se abre un conteo. Desde el celular se busca el artículo por código o descripción, se pone cuántos hay y \"Listo\": pasa de \"Por contar\" a \"Contados\" para todos (si alguien se equivoca, \"Corregir\"). Si aparece algo que no está en el archivo, se agrega. En \"Diferencias\" sale lo que falta y lo que sobra, con su valor en pesos (costo promedio de ADM). El Titular o un administrador cierra el conteo y baja el Excel con los ajustes para ponerlos en ADM; lo que nadie contó se queda como dice ADM. Los conteos cerrados quedan en el Historial. Quién la usa se da en Accesos a apps › Inventario ADMcloud. Necesita SQL: todo_v134_una_sola_vez.sql.",
+  },
+  {
     version: "V133",
     fecha: "16 de diciembre, 2026",
     titulo: "Tanques con material, tamaño, gas, fabricante y fecha de fabricación",

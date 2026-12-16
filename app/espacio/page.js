@@ -71,6 +71,26 @@ export default async function EspacioPage({ searchParams }) {
   const tieneAlquiler = tieneAcceso(profile, "acceso_alquiler");
   // Control Estudiantes (migration_78.sql).
   const tieneEstudiantes = tieneAcceso(profile, "acceso_estudiantes");
+  // V134: Inventario ADMcloud (migration_122.sql). Va aparte, abajo, en
+  // "Herramientas" (maqueta V174, "B").
+  const tieneInventario = tieneAcceso(profile, "acceso_inventario");
+  let lineaInventario = "Sin conteo abierto.";
+  if (tieneInventario) {
+    try {
+      const { data: abiertos } = await supabase.from("inv_conteos").select("id, total_items").eq("estado", "abierto").limit(1);
+      const abierto = (abiertos || [])[0];
+      if (abierto) {
+        const { count } = await supabase
+          .from("inv_items")
+          .select("id", { count: "exact", head: true })
+          .eq("conteo_id", abierto.id)
+          .not("contado", "is", null);
+        lineaInventario = `Conteo abierto: ${(count || 0).toLocaleString("es-DO")} de ${Number(abierto.total_items || 0).toLocaleString("es-DO")} contados`;
+      }
+    } catch {
+      // Sin el SQL de la V134 todavía: se queda "Sin conteo abierto."
+    }
+  }
 
   // Conteo de cuentas esperando aprobación (item 10, 1-oct-2026) -- solo
   // le hace falta al Titular, para el badge del menú de ajustes.
@@ -284,7 +304,7 @@ export default async function EspacioPage({ searchParams }) {
             pedido explícito) -- ya no reemplaza toda la pantalla, porque
             siempre hay al menos la tarjeta de Viajes/Buceos para mostrar
             debajo; se deja como aviso aparte arriba del grid. */}
-        {totalTarjetas === 0 ? (
+        {totalTarjetas === 0 && !tieneInventario ? (
           <div className="card" style={{ marginTop: 18 }}>
             <div className="empty">Todavía no tienes acceso a ninguna app. Habla con el Titular.</div>
           </div>
@@ -400,6 +420,22 @@ export default async function EspacioPage({ searchParams }) {
             ]
           )}
         </div>
+
+        {/* V134 (maqueta V174, "B"): las herramientas van aparte, abajo, a
+            todo lo ancho, para que se note que no son una app más. */}
+        {tieneInventario && (
+          <div className="espacio-herramientas">
+            <div className="espacio-herr-titulo">Herramientas</div>
+            <Link href="/inventario" className="card espacio-herr">
+              <img src="/logo-adm-cloud.png" alt="ADM Cloud" className="espacio-herr-logo" />
+              <span className="espacio-herr-txt">
+                <b>Inventario ADMcloud</b>
+                <small>{lineaInventario}</small>
+              </span>
+              <span className="espacio-herr-flecha" aria-hidden="true">›</span>
+            </Link>
+          </div>
+        )}
       </div>
     </div>
   );

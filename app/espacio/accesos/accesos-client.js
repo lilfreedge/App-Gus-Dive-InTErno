@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
-import { IconUsers, IconTiendaTanque, IconBuzos, IconAlquiler, IconEstudiantes } from "@/components/icons";
+import { IconUsers, IconTiendaTanque, IconBuzos, IconAlquiler, IconEstudiantes, IconClipboard } from "@/components/icons";
 
 const PERMISOS_DEFAULT_LOCAL = {
   equipos_clientes: false,
@@ -12,6 +12,8 @@ const PERMISOS_DEFAULT_LOCAL = {
   acceso_viajes: false,
   // V37: acceso a Alquiler (migration_70.sql).
   acceso_alquiler: false,
+  // V134: Inventario ADMcloud (migration_122.sql).
+  acceso_inventario: false,
   // Control Estudiantes (migration_78.sql).
   acceso_estudiantes: false,
   // V70 (pedido explícito: "una opción para poder dar un acceso especial
@@ -116,6 +118,10 @@ export default function AccesosClient({ perfiles, miId, roles = [] }) {
               <IconAlquiler size={15} style={{ display: "block", margin: "0 auto 3px" }} />
               Alquiler
             </th>
+            <th title="Inventario ADMcloud (herramienta)">
+              <IconClipboard size={15} style={{ display: "block", margin: "0 auto 3px" }} />
+              Inventario ADMcloud
+            </th>
           </tr>
         </thead>
         <tbody>
@@ -127,6 +133,7 @@ export default function AccesosClient({ perfiles, miId, roles = [] }) {
                     {p.full_name}
                     <span className="role-tag role-tag-titular">Titular</span>
                   </td>
+                  <td>—</td>
                   <td>—</td>
                   <td>—</td>
                   <td>—</td>
@@ -210,6 +217,15 @@ export default function AccesosClient({ perfiles, miId, roles = [] }) {
                     checked={!!permisos.acceso_alquiler}
                     disabled={loadingId === p.id}
                     onChange={(e) => togglePermiso(p, "acceso_alquiler", e.target.checked)}
+                  />
+                </td>
+                <td>
+                  <input
+                    type="checkbox"
+                    checked={!!permisos.acceso_inventario}
+                    disabled={loadingId === p.id}
+                    onChange={(e) => togglePermiso(p, "acceso_inventario", e.target.checked)}
+                    aria-label="Inventario ADMcloud"
                   />
                 </td>
               </tr>
