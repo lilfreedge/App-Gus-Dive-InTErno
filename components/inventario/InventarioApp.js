@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import ConInfo from "@/components/ConInfo";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { IconGear, IconLogout, IconEdit } from "@/components/icons";
@@ -99,6 +100,25 @@ export default function InventarioApp({ yo }) {
   const [aviso, setAviso] = useState("");
   const avisoT = useRef(null);
   const ultimo = useRef(null);
+  // V136 (maqueta V176, "A"): filtro de grupos arriba, dentro del inventario.
+  const [grupoSel, setGrupoSel] = useState(null);
+  const grupoDeId = useMemo(() => new Map(items.map((it) => [it.id, grupoDe(it, false)])), [items]);
+  const gruposInv = useMemo(() => {
+    const hechosPor = new Map();
+    for (const it of items) {
+      if (it.contado === null || it.contado === undefined) continue;
+      const k = grupoDeId.get(it.id);
+      hechosPor.set(k, (hechosPor.get(k) || 0) + 1);
+    }
+    return gruposDe(items).map((g) => ({ ...g, hechos: hechosPor.get(g.clave) || 0 }));
+  }, [items, grupoDeId]);
+  const sel = gruposInv.some((g) => g.clave === grupoSel) ? grupoSel : null;
+  const itemsGrupo = useMemo(() => (sel ? items.filter((it) => grupoDeId.get(it.id) === sel) : items), [items, sel, grupoDeId]);
+  const totalHechos = items.filter((it) => it.contado !== null && it.contado !== undefined).length;
+  const filtroGrupos = (
+    <FiltroGrupos grupos={gruposInv} sel={sel} onSel={setGrupoSel} total={items.length} hechos={totalHechos} />
+  );
+  const nombreGrupo = sel ? gruposInv.find((g) => g.clave === sel)?.nombre : null;
 
   const avisar = useCallback((m) => {
     setAviso(m);
@@ -261,8 +281,30 @@ export default function InventarioApp({ yo }) {
             </button>
           ))}
         </div>
-        {vista === "contar" && <Contar yo={yo} items={items} onGuardar={guardarConteo} onAgregar={agregarItem} avisar={avisar} />}
-        {vista === "diferencias" && <Diferencias yo={yo} conteo={conteo} items={items} onCerrar={cerrarConteo} onBorrar={borrarConteo} />}
+        {vista === "contar" && (
+          <Contar
+            yo={yo}
+            items={items}
+            itemsGrupo={itemsGrupo}
+            nombreGrupo={nombreGrupo}
+            filtro={filtroGrupos}
+            onGrupo={setGrupoSel}
+            onGuardar={guardarConteo}
+            onAgregar={agregarItem}
+            avisar={avisar}
+          />
+        )}
+        {vista === "diferencias" && (
+          <Diferencias
+            yo={yo}
+            conteo={conteo}
+            items={items}
+            itemsTabla={itemsGrupo}
+            filtro={filtroGrupos}
+            onCerrar={cerrarConteo}
+            onBorrar={borrarConteo}
+          />
+        )}
         {vista === "historial" && <ListaHistorial historial={historial} onVer={(id) => setVista(`hist:${id}`)} />}
       </>
     );
@@ -329,15 +371,43 @@ function Barra() {
   );
 }
 
+// V136: los pasos van dentro de la "i" de "Excel de ADM Cloud" (Nuevo inventario).
 function PasosADM() {
   return (
-    <div className="inv-pasos">
+    <div className="inv-pasos-info">
       <b>Cómo sacar el Excel de ADM Cloud</b>
       <ol>
         {PASOS_ADM.map((p) => (
           <li key={p}>{p}</li>
         ))}
       </ol>
+    </div>
+  );
+}
+
+// V136 (maqueta V176, "A"): grupos arriba de la lista, con su avance.
+function FiltroGrupos({ grupos, sel, onSel, total, hechos }) {
+  const fila = useRef(null);
+  // Que el grupo escogido (o "Todos") quede a la vista en la fila.
+  useEffect(() => {
+    const el = fila.current?.querySelector('[aria-pressed="true"]');
+    if (el && fila.current) {
+      const f = fila.current;
+      const izq = el.offsetLeft - f.offsetLeft;
+      if (izq < f.scrollLeft || izq + el.offsetWidth > f.scrollLeft + f.clientWidth) f.scrollLeft = Math.max(0, izq - 16);
+    }
+  }, [sel]);
+  if (grupos.length < 2) return null;
+  return (
+    <div className="inv-chips inv-grupos-fila" role="group" aria-label="Grupos" ref={fila}>
+      <button type="button" aria-pressed={sel === null} onClick={() => onSel(null)}>
+        Todos <small>{hechos.toLocaleString("es-DO")}/{total.toLocaleString("es-DO")}</small>
+      </button>
+      {grupos.map((g) => (
+        <button key={g.clave} type="button" aria-pressed={sel === g.clave} onClick={() => onSel(sel === g.clave ? null : g.clave)}>
+          {g.nombre} <small>{g.hechos}/{g.cantidad}</small>
+        </button>
+      ))}
     </div>
   );
 }
@@ -356,7 +426,6 @@ function Inicio({ yo, historial, onNuevo, onVer }) {
           </button>
         )}
       </div>
-      <PasosADM />
       <ListaHistorial historial={historial} onVer={onVer} />
     </>
   );
@@ -514,7 +583,11 @@ function NuevoConteo({ supabase, yo, onListo, onCancelar }) {
     <>
       <div className="card inv-card">
         <b>Nuevo inventario</b>
-        <label htmlFor="inv-archivo">Excel de ADM Cloud</label>
+        <ConInfo style={{ margin: "14px 0 6px" }} texto={<PasosADM />}>
+          <label htmlFor="inv-archivo" style={{ margin: 0 }}>
+            Excel de ADM Cloud
+          </label>
+        </ConInfo>
         <input id="inv-archivo" type="file" accept=".xlsx,.xls,.csv" onChange={(e) => leer(e.target.files?.[0])} disabled={!!guardando} />
         {col && col.faltan.length > 0 && (
           <div className="inv-columnas">
@@ -708,12 +781,11 @@ function NuevoConteo({ supabase, yo, onListo, onCancelar }) {
           </button>
         </div>
       </div>
-      <PasosADM />
     </>
   );
 }
 
-function Contar({ yo, items, onGuardar, onAgregar, avisar }) {
+function Contar({ yo, items, itemsGrupo, nombreGrupo, filtro, onGrupo, onGuardar, onAgregar, avisar }) {
   const [q, setQ] = useState("");
   const [pest, setPest] = useState("por");
   const [cuantos, setCuantos] = useState(POR_PAGINA);
@@ -731,6 +803,7 @@ function Contar({ yo, items, onGuardar, onAgregar, avisar }) {
     } catch {}
     const leido = String(texto || "").trim();
     const it = buscarPorCodigo(items, leido);
+    if (it && !itemsGrupo.some((x) => x.id === it.id)) onGrupo(null);
     if (it) {
       const hecho = it.contado !== null && it.contado !== undefined;
       setQ(it.codigo);
@@ -753,17 +826,18 @@ function Contar({ yo, items, onGuardar, onAgregar, avisar }) {
     }
   });
 
+  // V136: la lista es la del grupo escogido arriba (o todo).
   const ordenados = useMemo(
-    () => [...items].sort((a, b) => normalizar(a.descripcion || a.codigo).localeCompare(normalizar(b.descripcion || b.codigo), "es")),
-    [items]
+    () => [...itemsGrupo].sort((a, b) => normalizar(a.descripcion || a.codigo).localeCompare(normalizar(b.descripcion || b.codigo), "es")),
+    [itemsGrupo]
   );
-  const hechos = items.filter((it) => it.contado !== null && it.contado !== undefined).length;
+  const hechos = itemsGrupo.filter((it) => it.contado !== null && it.contado !== undefined).length;
   const lista = ordenados.filter(
     (it) => (pest === "por" ? it.contado === null || it.contado === undefined : it.contado !== null && it.contado !== undefined) && coincide(it, q)
   );
   const visibles = lista.slice(0, cuantos);
 
-  useEffect(() => setCuantos(POR_PAGINA), [q, pest]);
+  useEffect(() => setCuantos(POR_PAGINA), [q, pest, nombreGrupo]);
 
   async function listo(it) {
     const txt = String(borr[it.id] ?? "").trim();
@@ -784,7 +858,8 @@ function Contar({ yo, items, onGuardar, onAgregar, avisar }) {
     if (ok) avisar(`${it.codigo} volvió a "Por contar".`);
   }
 
-  const sinResultados = q.trim() && !ordenados.some((it) => coincide(it, q));
+  const sinResultados = q.trim() && !items.some((it) => coincide(it, q));
+  const enOtroGrupo = q.trim() && !sinResultados && nombreGrupo && !ordenados.some((it) => coincide(it, q));
 
   return (
     <>
@@ -808,17 +883,19 @@ function Contar({ yo, items, onGuardar, onAgregar, avisar }) {
         </button>
       </div>
       {escaneando && <Escaner onLeido={alEscanear} onCerrar={() => setEscaneando(false)} />}
+      {filtro}
       <div className="inv-progreso">
         <span>
-          <b>{hechos.toLocaleString("es-DO")}</b> de {items.length.toLocaleString("es-DO")} contados
+          {nombreGrupo && <b>{nombreGrupo}: </b>}
+          <b>{hechos.toLocaleString("es-DO")}</b> de {itemsGrupo.length.toLocaleString("es-DO")} contados
         </span>
         <div className="inv-barra-prog">
-          <i style={{ width: `${items.length ? (hechos / items.length) * 100 : 0}%` }} />
+          <i style={{ width: `${itemsGrupo.length ? (hechos / itemsGrupo.length) * 100 : 0}%` }} />
         </div>
       </div>
       <div className="inv-pestanas inv-pestanas-chicas" role="tablist">
         <button role="tab" aria-selected={pest === "por"} onClick={() => setPest("por")}>
-          Por contar ({(items.length - hechos).toLocaleString("es-DO")})
+          Por contar ({(itemsGrupo.length - hechos).toLocaleString("es-DO")})
         </button>
         <button role="tab" aria-selected={pest === "hechos"} onClick={() => setPest("hechos")}>
           Contados ({hechos.toLocaleString("es-DO")})
@@ -869,7 +946,12 @@ function Contar({ yo, items, onGuardar, onAgregar, avisar }) {
           Ver más ({(lista.length - cuantos).toLocaleString("es-DO")})
         </button>
       )}
-      {!visibles.length && !sinResultados && (
+      {enOtroGrupo && (
+        <button className="inv-agregar" onClick={() => onGrupo(null)}>
+          No está en {nombreGrupo}: buscar en todos los grupos
+        </button>
+      )}
+      {!visibles.length && !sinResultados && !enOtroGrupo && (
         <div className="inv-vacio">{q ? "Nada con esa búsqueda aquí." : pest === "por" ? "Ya se contó todo." : "Todavía no se ha contado nada."}</div>
       )}
       {sinResultados && !yo.soloVer && (
@@ -1042,7 +1124,9 @@ function TablaDiferencias({ items }) {
           Ver más ({(lista.length - cuantos).toLocaleString("es-DO")})
         </button>
       )}
-      {!lista.length && <div className="inv-vacio">Nada aquí.</div>}
+      {!lista.length && (
+        <div className="inv-vacio">{fil === "dif" ? "Sin diferencias: todo lo contado coincide con ADM." : "Nada aquí."}</div>
+      )}
       <div className="card inv-card inv-totales">
         <div>
           <span>Contados</span>
@@ -1068,13 +1152,14 @@ function TablaDiferencias({ items }) {
   );
 }
 
-function Diferencias({ yo, conteo, items, onCerrar, onBorrar }) {
+function Diferencias({ yo, conteo, items, itemsTabla, filtro, onCerrar, onBorrar }) {
   const [confirmar, setConfirmar] = useState("");
   const [trabajando, setTrabajando] = useState(false);
   const sin = items.filter((it) => it.contado === null || it.contado === undefined).length;
   return (
     <>
-      <TablaDiferencias items={items} />
+      {filtro}
+      <TablaDiferencias items={itemsTabla || items} />
       <div className="inv-acciones">
         <button className="btn btn-secondary" onClick={() => bajarExcel(conteo, items)}>
           Bajar Excel de ajustes (hasta ahora)

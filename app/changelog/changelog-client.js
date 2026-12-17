@@ -12,6 +12,13 @@ import { useState } from "react";
 // reemplaza los <PlaceholderShot /> de abajo por <img src="/changelog/..." />.
 const ENTRADAS = [
   {
+    version: "V136",
+    fecha: "17 de diciembre, 2026",
+    titulo: "Inventario: grupos arriba de la lista y los pasos de ADM en la \"i\"",
+    descripcion:
+      "Inventario ADMcloud: dentro de un inventario (también cuando se abrió con \"Todo\"), arriba de la lista sale una fila con los grupos (BOTAS, CAMISETA, WETSUIT…) y cuánto va contado de cada uno (\"BOTAS 42/104\"). Tocas uno y Contar y Diferencias enseñan solo ese grupo; \"Todos\" vuelve a la lista completa. Si buscas algo que está en otro grupo, te ofrece buscarlo en todos. Los pasos para sacar el Excel de ADM Cloud ahora están en la \"i\" al lado de \"Excel de ADM Cloud\", en Nuevo inventario. En Diferencias, cuando no hay nada distinto, dice \"Sin diferencias: todo lo contado coincide con ADM.\". Sin SQL.",
+  },
+  {
     version: "V135",
     fecha: "16 de diciembre, 2026",
     titulo: "Inventario por partes y con escáner",
