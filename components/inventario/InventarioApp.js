@@ -14,7 +14,6 @@ import {
   coincide,
   estadoItem,
   resumen,
-  pesos,
   cantidad,
   filasAjustes,
   ENCABEZADO_AJUSTES,
@@ -29,7 +28,7 @@ import {
 
 // V134: Inventario ADMcloud (maquetas V173, V174 y V175). Una sola pantalla
 // con vistas: sin conteo abierto (cómo sacar el Excel, Nuevo conteo,
-// historial) y con conteo abierto (Contar, Diferencias, Historial).
+// historial) y con conteo abierto (Contar, Cierre, Historial; "Cierre" se llamaba "Diferencias" hasta la V137).
 // Respuestas: al tocar "Listo" pasa a "Contados"; se cuenta una sola vez
 // (solo la tienda); el que cuenta ve lo que dice ADM; lo que nadie contó se
 // queda como dice ADM; barra blanca con gris, Gus a la izquierda y ADM Cloud
@@ -69,13 +68,13 @@ async function bajarExcel(conteo, items) {
   const r = resumen(items);
   const aoa = [
     [`Ajustes de inventario — ${conteo.nombre}`],
-    [`${conteo.ubicacion || "Tienda"} · ${r.contados} de ${r.total} contados · faltan ${pesos(r.valorFalta)} · sobran ${pesos(r.valorSobra)}`],
+    [`${conteo.ubicacion || "Tienda"} · ${r.contados} de ${r.total} contados · faltan ${r.faltan} · sobran ${r.sobran} · iguales ${r.iguales} · sin contar ${r.sinContar}`],
     [],
     ENCABEZADO_AJUSTES,
     ...filasAjustes(items),
   ];
   const hoja = XLSX.utils.aoa_to_sheet(aoa);
-  hoja["!cols"] = [{ wch: 18 }, { wch: 44 }, { wch: 14 }, { wch: 10 }, { wch: 11 }, { wch: 14 }, { wch: 20 }, { wch: 12 }, { wch: 16 }];
+  hoja["!cols"] = [{ wch: 18 }, { wch: 44 }, { wch: 14 }, { wch: 10 }, { wch: 11 }, { wch: 12 }, { wch: 16 }];
   XLSX.utils.book_append_sheet(wb, hoja, "Ajustes");
   const todo = [
     ["Código", "Descripción", "Existencia ADM", "Contado", "Contó"],
@@ -273,7 +272,7 @@ export default function InventarioApp({ yo }) {
         <div className="inv-pestanas" role="tablist">
           {[
             ["contar", "Contar"],
-            ["diferencias", "Diferencias"],
+            ["diferencias", "Cierre"],
             ["historial", "Historial"],
           ].map(([k, t]) => (
             <button key={k} role="tab" aria-selected={vista === k} onClick={() => setVista(k)}>
@@ -499,7 +498,6 @@ function NuevoConteo({ supabase, yo, onListo, onCancelar }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [filas, col, ubicacion, listo]
   );
-  const valor = articulos.reduce((a, x) => a + (x.existencia || 0) * (x.costo || 0), 0);
   const conCat = useMemo(() => usaCategorias(articulos), [articulos]);
   const grupos = useMemo(() => gruposDe(articulos), [articulos]);
   const buscados = useMemo(() => new Set(busquedas.flatMap((b) => b.codigos)), [busquedas]);
@@ -509,7 +507,6 @@ function NuevoConteo({ supabase, yo, onListo, onCancelar }) {
       : modo === "grupos"
         ? articulos.filter((a) => gruposSel.has(grupoDe(a, conCat)))
         : articulos.filter((a) => buscados.has(a.codigo));
-  const valorEscogidos = escogidos.reduce((a, x) => a + (x.existencia || 0) * (x.costo || 0), 0);
   const partes =
     modo === "grupos"
       ? grupos.filter((g) => gruposSel.has(g.clave)).map((g) => g.nombre)
@@ -598,7 +595,6 @@ function NuevoConteo({ supabase, yo, onListo, onCancelar }) {
               ["codigo", "Código"],
               ["descripcion", "Descripción"],
               ["existencia", "Existencia"],
-              ["costo", "Costo (opcional)"],
             ].map(([k, n]) => (
               <div key={k} className="inv-col-fila">
                 <span>{n}</span>
@@ -629,7 +625,7 @@ function NuevoConteo({ supabase, yo, onListo, onCancelar }) {
         )}
         {listo && articulos.length > 0 && (
           <div className="inv-leido">
-            <b>{articulos.length.toLocaleString("es-DO")} artículos</b> de {ubicacion || articulos[0]?.ubicacion || "la tienda"} · valor {pesos(valor)}
+            <b>{articulos.length.toLocaleString("es-DO")} artículos</b> de {ubicacion || articulos[0]?.ubicacion || "la tienda"}
           </div>
         )}
         {listo && articulos.length > 0 && (
@@ -755,7 +751,7 @@ function NuevoConteo({ supabase, yo, onListo, onCancelar }) {
             )}
             {modo !== "todo" && (
               <div className="inv-leido">
-                Vas a contar <b>{escogidos.length.toLocaleString("es-DO")}</b> artículo{escogidos.length === 1 ? "" : "s"} · valor {pesos(valorEscogidos)}
+                Vas a contar <b>{escogidos.length.toLocaleString("es-DO")}</b> artículo{escogidos.length === 1 ? "" : "s"}
               </div>
             )}
             <label htmlFor="inv-nombre">Nombre del inventario</label>
@@ -1086,7 +1082,7 @@ function TablaDiferencias({ items }) {
   const cuenta = (k) => conEstado.filter(({ s }) => (k === "dif" ? s.e === "falta" || s.e === "sobra" : s.e === k)).length;
   const lista = conEstado
     .filter(({ s }) => pasa(s))
-    .sort((a, b) => Math.abs(b.s.valor || 0) - Math.abs(a.s.valor || 0) || normalizar(a.it.descripcion).localeCompare(normalizar(b.it.descripcion), "es"));
+    .sort((a, b) => Math.abs(b.s.dif || 0) - Math.abs(a.s.dif || 0) || normalizar(a.it.descripcion).localeCompare(normalizar(b.it.descripcion), "es"));
   const r = resumen(items);
 
   useEffect(() => setCuantos(POR_PAGINA), [fil]);
@@ -1114,7 +1110,6 @@ function TablaDiferencias({ items }) {
             <div className={`inv-dif inv-${s.e}`}>
               {s.dif > 0 ? "+" : ""}
               {cantidad(s.dif)}
-              <small>{s.valor !== null ? pesos(s.valor) : "sin costo"}</small>
             </div>
           )}
         </div>
@@ -1134,19 +1129,30 @@ function TablaDiferencias({ items }) {
             {r.contados.toLocaleString("es-DO")} de {r.total.toLocaleString("es-DO")}
           </b>
         </div>
+        {/* V137: sin pesos; artículos y unidades. */}
+        <div>
+          <span>Iguales</span>
+          <b>{r.iguales.toLocaleString("es-DO")}</b>
+        </div>
         <div>
           <span>Faltan</span>
-          <b className="inv-falta">{pesos(r.valorFalta)}</b>
+          <b className="inv-falta">
+            {r.faltan.toLocaleString("es-DO")}
+            {r.faltan ? <small> ({cantidad(r.unidadesFalta)} unidad{r.unidadesFalta === 1 ? "" : "es"})</small> : null}
+          </b>
         </div>
         <div>
           <span>Sobran</span>
-          <b className="inv-sobra">{pesos(r.valorSobra)}</b>
+          <b className="inv-sobra">
+            {r.sobran.toLocaleString("es-DO")}
+            {r.sobran ? <small> ({cantidad(r.unidadesSobra)} unidad{r.unidadesSobra === 1 ? "" : "es"})</small> : null}
+          </b>
         </div>
-        <div className="inv-neto">
-          <span>Diferencia en pesos</span>
-          <b>{pesos(r.neto)}</b>
+        <div>
+          <span>Sin contar</span>
+          <b>{r.sinContar.toLocaleString("es-DO")}</b>
         </div>
-        <small className="hint-text">Con el costo promedio del Excel de ADM. Lo que nadie contó se queda como dice ADM.</small>
+        <small className="hint-text">Lo que nadie contó se queda como dice ADM.</small>
       </div>
     </>
   );

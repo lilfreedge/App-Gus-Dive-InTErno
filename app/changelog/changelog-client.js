@@ -12,6 +12,13 @@ import { useState } from "react";
 // reemplaza los <PlaceholderShot /> de abajo por <img src="/changelog/..." />.
 const ENTRADAS = [
   {
+    version: "V137",
+    fecha: "17 de diciembre, 2026",
+    titulo: "Inventario sin dinero y pestaña \"Cierre\"",
+    descripcion:
+      "Inventario ADMcloud: la pestaña \"Diferencias\" ahora se llama \"Cierre\". Ya no sale dinero en ningún lado. Nuevo inventario dice solo cuántos artículos son. En Cierre cada fila enseña la diferencia en unidades (sin pesos), y las de más diferencia salen primero. Abajo, en vez de pesos, sale cuántos artículos están iguales, cuántos faltan y cuántos sobran (con cuántas unidades), y cuántos quedan sin contar. El Excel de ajustes ya no trae \"Costo promedio\" ni \"Valor de la diferencia\". Sin SQL.",
+  },
+  {
     version: "V136",
     fecha: "17 de diciembre, 2026",
     titulo: "Inventario: grupos arriba de la lista y los pasos de ADM en la \"i\"",
