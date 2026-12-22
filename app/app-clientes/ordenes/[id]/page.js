@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { requirePermiso, tieneAcceso, esTecnico } from "@/lib/roles";
+import { requirePermiso, tieneAcceso, esTecnico, esSoloVer } from "@/lib/roles";
+import PonerFactura from "@/components/PonerFactura";
+import { facturaValida } from "@/lib/conciliacion";
 import AsignarOrden from "@/components/AsignarOrden";
 import { tecnicosConCarga } from "@/lib/tecnicos";
 import { ultimosAvisos, fechaHoraRD, dondeAviso } from "@/lib/avisos-tecnicos";
@@ -693,7 +695,22 @@ export default async function FichaOrdenPage({ params, searchParams }) {
             </Campo>
             <Campo etiqueta="Fecha de entrega al cliente" valor={o.fecha_entrega_cliente ? formatFechaDDMMAAAADeDate(o.fecha_entrega_cliente) : "—"} />
             <Campo etiqueta="Nombre de quien recibe" valor={o.nombre_recibe || "—"} />
-            <Campo etiqueta="Factura de repuesto o servicio" valor={o.factura || "—"} />
+            {/* V140 (maqueta V182, "2"): si la factura es la cotización (o no es un
+                No. de factura), lo dice al lado y deja ponerla. */}
+            {o.estado === "Entregado" && !facturaValida(o.factura, o.cotizacion) ? (
+              <Campo etiqueta="Factura de repuesto o servicio">
+                <PonerFactura
+                  ordenId={o.id}
+                  factura={o.factura}
+                  cotizacion={o.cotizacion}
+                  bitacora={o.bitacora_orden}
+                  puede={(esTitular || tieneAcceso(profile, "equipos_clientes_cerrar_orden")) && !esSoloVer(profile)}
+                  nombreUsuario={profile?.full_name || ""}
+                />
+              </Campo>
+            ) : (
+              <Campo etiqueta="Factura de repuesto o servicio" valor={o.factura || "—"} />
+            )}
             {/* "Códigos a cobrar" (23-sep-2026, pedido explícito: "que se
                 vea que es algo aparte, que llame la atención") -- vivía en
                 su propia caja destacada acá mismo. Desde el 6-oct-2026

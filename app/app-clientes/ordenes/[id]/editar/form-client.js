@@ -1,5 +1,6 @@
 "use client";
 
+import { facturaValida, motivoNoConciliable } from "@/lib/conciliacion";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
@@ -509,11 +510,8 @@ export default function EditarSeguimientoForm({
         ],
       });
       setCotizacionModo(null);
-      // Si todavía no se cerró la orden, la Factura del Cierre sigue a la
-      // cotización (mientras nadie haya escrito otra cosa ahí).
-      if (!ordenLocal.factura) {
-        setDraftFactura((f) => (!f.trim() || f.trim() === anterior ? nuevo : f));
-      }
+      // V140 (maqueta V182, "3"): la Factura del Cierre ya no sigue a la
+      // cotización (antes se llenaba sola con ella).
     } catch (e) {
       setErrorCotizacion(mensajeError(e));
     } finally {
@@ -811,7 +809,9 @@ export default function EditarSeguimientoForm({
   const [draftRecibe, setDraftRecibe] = useState(ordenLocal.nombre_recibe || "");
   // V32: si la orden tiene No. de cotización, la Factura sale ya escrita
   // con ese número (se puede cambiar).
-  const [draftFactura, setDraftFactura] = useState(ordenLocal.factura || ordenLocal.cotizacion || "");
+  // V140 (maqueta V182, "3"): ya no viene llena con la cotización (si nadie la
+  // cambiaba, la orden quedaba cerrada con el número de la cotización).
+  const [draftFactura, setDraftFactura] = useState(ordenLocal.factura || "");
   const [cierreEditando, setCierreEditando] = useState(false);
   const [guardandoCierre, setGuardandoCierre] = useState(false);
   const [erroresCierre, setErroresCierre] = useState({});
@@ -824,7 +824,7 @@ export default function EditarSeguimientoForm({
   function abrirEdicionCierre() {
     setDraftEntrega(ordenLocal.fecha_entrega_cliente || "");
     setDraftRecibe(ordenLocal.nombre_recibe || "");
-    setDraftFactura(ordenLocal.factura || ordenLocal.cotizacion || "");
+    setDraftFactura(ordenLocal.factura || "");
     setErroresCierre({});
     setConfirmandoCierreSinCodigos(false);
     setCierreEditando(true);
@@ -851,6 +851,13 @@ export default function EditarSeguimientoForm({
       errores.entrega = "No puede ser anterior a la fecha de notificación al cliente.";
     if (!draftRecibe.trim()) errores.recibe = "Indica el nombre de quien recibe.";
     if (!draftFactura.trim()) errores.factura = "Indica la factura de repuesto o servicio.";
+    // V140 (maqueta V182, "3"): no deja cerrar con el No. de la cotización ni con
+    // algo que no sea un No. de factura (la misma regla de Conciliación).
+    else if (!facturaValida(draftFactura, ordenLocal.cotizacion))
+      errores.factura =
+        ordenLocal.cotizacion && draftFactura.trim().toUpperCase() === String(ordenLocal.cotizacion).trim().toUpperCase()
+          ? "Ese es el No. de la cotización. Pon el No. de la factura de ADM."
+          : motivoNoConciliable({ factura: draftFactura, cotizacion: ordenLocal.cotizacion }) || "Pon el No. de la factura de ADM.";
     if (Object.keys(errores).length > 0) {
       setErroresCierre(errores);
       return;
@@ -1917,8 +1924,8 @@ export default function EditarSeguimientoForm({
               Factura de repuesto o servicio <span className="req">*</span>
             </label>
             <input type="text" value={draftFactura} onChange={(e) => setDraftFactura(e.target.value)} />
-            {ordenLocal.cotizacion && draftFactura.trim() === ordenLocal.cotizacion.trim() && (
-              <div className="hint-text">Viene de la cotización. Si se facturó con otro número, cámbialo aquí.</div>
+            {ordenLocal.cotizacion && (
+              <div className="hint-text">Cotización de esta orden: {ordenLocal.cotizacion}. Aquí va el No. de la factura de ADM.</div>
             )}
             {erroresCierre.factura && <div className="error-msg">⚠ {erroresCierre.factura}</div>}
 

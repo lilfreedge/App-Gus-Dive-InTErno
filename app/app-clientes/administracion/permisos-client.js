@@ -39,6 +39,7 @@ const PERMISOS_DEFAULT = {
   equipos_clientes_informe_mantenimiento: false,
   equipos_clientes_bitacora_movimientos: false,
   equipos_clientes_bitacora_orden: false,
+  equipos_clientes_conciliacion: false,
   equipos_clientes_editar_hold: false,
   equipos_clientes_listado_clientes: false,
   equipos_clientes_listado_ordenes: false,

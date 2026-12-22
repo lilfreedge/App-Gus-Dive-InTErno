@@ -4,7 +4,7 @@ import { requirePermiso } from "@/lib/roles";
 import { createClient } from "@/lib/supabase/server";
 import AppHeaderClientes from "@/components/AppHeaderClientes";
 import NavArrowsClientesServer from "@/components/NavArrowsClientesServer";
-import { IconCatalog, IconReport, IconHistory, IconClipboard, IconPhone, IconBook } from "@/components/icons";
+import { IconCatalog, IconReport, IconHistory, IconClipboard, IconPhone, IconBook, IconReceipt } from "@/components/icons";
 
 // Hub "Más" de App Clientes (23-sep-2026, pedido explícito: "agregar un
 // botón de 'mas' al lado de historial de ordenes... igual como que en
@@ -39,6 +39,14 @@ const OPCIONES = [
     // veía con solo tener acceso base a la app, igual que "Listado de
     // clientes" (top nav, ver lib/nav-clientes.js).
     permiso: "equipos_clientes_listado_ordenes",
+  },
+  // V139 (maqueta V181): las órdenes entregadas por conciliar contra la factura de ADM.
+  {
+    href: "/app-clientes/conciliacion",
+    titulo: "Conciliación",
+    descripcion: "Revisar que cada orden entregada esté facturada con lo que dice la orden.",
+    Icono: IconReceipt,
+    permiso: "equipos_clientes_conciliacion",
   },
   // "Próximos mantenimientos" (1-oct-2026, nueva feature, pedido
   // explícito: "necesito un lado donde pueda hacer ese tipo de consultar

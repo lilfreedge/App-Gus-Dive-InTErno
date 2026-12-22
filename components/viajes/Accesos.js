@@ -1,5 +1,6 @@
 "use client";
 
+import LoadingLogo from "@/components/LoadingLogo";
 import { useEffect, useState } from "react";
 import { PERMISOS, EVENTOS_AVISO, VIAS_AVISO } from "@/lib/viajes/modelo";
 import { IconEdit, IconLink, IconPlus, IconCheck, IconBuzos, IconReceipt, IconLock, IconReport, IconHistory, IconGauge, IconUsers, IconBell } from "@/components/icons";
@@ -132,7 +133,7 @@ export function AccesosViajes({ supabase, avisar, yo }) {
     setGuardando(null);
   }
 
-  if (!perfiles) return <div className="hint-text">Cargando…</div>;
+  if (!perfiles) return <LoadingLogo dentro />;
   return (
     <>
       <h1 className="page-title">Administración</h1>

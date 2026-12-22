@@ -1,5 +1,6 @@
 "use client";
 
+import LoadingLogo from "@/components/LoadingLogo";
 import { useEffect, useMemo, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { PERMISOS_EST, valorPermisoEst } from "@/lib/estudiantes/modelo";
@@ -69,7 +70,7 @@ export function AdminEst({ yo, avisar, ir }) {
     }
   }
 
-  if (!perfiles) return <div className="hint-text">Cargando…</div>;
+  if (!perfiles) return <LoadingLogo dentro src="/logo-gus-estudiantes-transparente.png" />;
   return (
     <>
       <a className="back-link" onClick={() => ir("mas")} style={{ cursor: "pointer" }}>

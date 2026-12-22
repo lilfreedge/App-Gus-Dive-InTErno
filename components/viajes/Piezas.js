@@ -1,5 +1,6 @@
 "use client";
 
+import LoadingLogo from "@/components/LoadingLogo";
 import { useEffect, useRef, useState } from "react";
 import { formatoCel, soloDigitos, esCelExtranjero } from "@/lib/viajes/modelo";
 import { IconClip, IconSearch, IconX } from "@/components/icons";
@@ -58,7 +59,7 @@ export function VisorComprobante({ nombre, url, pdf, cerrar }) {
       </div>
       <div ref={cuerpo} className={`vj-visor-cuerpo${zoom ? " zoom" : ""}${pdf && url ? " pdf" : ""}`}>
         {!url ? (
-          <div className="vj-visor-msg">Cargando…</div>
+          <LoadingLogo dentro blanco />
         ) : pdf ? (
           <iframe className="vj-visor-pdf" src={url} title={nombre} onClick={(e) => e.stopPropagation()} />
         ) : falla ? (

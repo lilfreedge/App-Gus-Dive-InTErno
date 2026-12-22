@@ -1,5 +1,6 @@
 "use client";
 
+import { irSinEsperar } from "@/lib/navegar";
 import LoadingLogo from "@/components/LoadingLogo";
 import FechaHoy from "@/components/FechaHoy";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -143,7 +144,6 @@ function Topbar({ nombre, nombreCompleto, correo, rol, esTitular, links, activo,
 
 export default function ViajesApp({ p, yo, personas, calUrl, children }) {
   const pathname = usePathname();
-  const router = useRouter();
   const supabase = useMemo(() => createClient(), []);
   const [db, setDb] = useState(null);
   const [error, setError] = useState("");
@@ -166,10 +166,8 @@ export default function ViajesApp({ p, yo, personas, calUrl, children }) {
   }, [recargar]);
   const av = useAvisos(supabase, yo, recargar);
 
-  const ir = (r) => {
-    router.push(urlDeRuta(r));
-    window.scrollTo(0, 0);
-  };
+  // V139: sin esperar al servidor (lib/navegar.js).
+  const ir = (r) => irSinEsperar(urlDeRuta(r));
   const avisar = (t) => {
     setToast(t);
     setTimeout(() => setToast(""), 2600);
@@ -510,7 +508,7 @@ export default function ViajesApp({ p, yo, personas, calUrl, children }) {
       </div>
     );
   } else if (!db) {
-    cuerpo = <div className="hint-text">Cargando…</div>;
+    cuerpo = <LoadingLogo dentro />;
   } else {
     const q = { db, setDb, ops, p, rol, yo, ir, avisar, recargar, supabase, personas, calUrl };
     if (ruta === "inicio") cuerpo = <Inicio {...q} />;

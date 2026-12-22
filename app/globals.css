@@ -1946,6 +1946,12 @@ label .req {
   animation: loading-logo-pulse 1.4s ease-in-out infinite;
 }
 
+/* V139: dentro de la pantalla (sin tapar la barra) y en tarjetas. */
+.loading-logo-dentro { min-height: 45vh; display: flex; align-items: center; justify-content: center; }
+.loading-logo-dentro .loading-logo-icon { width: 110px; }
+.loading-logo-chico { min-height: 72px; }
+.loading-logo-chico .loading-logo-icon { width: 54px; }
+
 @keyframes loading-logo-pulse {
   0%,
   100% {
@@ -5080,6 +5086,19 @@ html[data-theme="dark"] .ce-iti-avisar { background: #12301f; border-color: #1f5
 .inv-sep { width: 1px; height: 30px; background: var(--borde); }
 .inv-logo-adm { height: 38px; width: auto; display: block; }
 .inv-gear { margin-left: auto; }
+/* V138: "¿Seguro que hay N?" antes de guardar una cantidad rara, y el Excel original. */
+.inv-duda { background: var(--tarjeta); border: 1px solid var(--borde); border-left: 4px solid #d48a1a; border-radius: 12px; padding: 12px 14px; margin: -2px 0 10px; box-shadow: 0 6px 18px rgba(15, 30, 45, 0.08); }
+.inv-duda b { display: block; color: var(--texto); }
+.inv-duda span { display: block; font-size: 13px; color: var(--texto-suave); margin-top: 2px; }
+.inv-duda-btns { display: flex; gap: 8px; margin-top: 10px; }
+.inv-duda-btns .btn { flex: 1; margin: 0; }
+.inv-original { margin-top: 10px; }
+.inv-original b { display: block; color: var(--texto); }
+.inv-original small { display: block; color: var(--texto-suave); margin-top: 2px; }
+.inv-original .btn { margin-top: 10px; width: 100%; }
+/* V138: la rueda era blanca (como en las barras oscuras) y no se veía sobre la barra blanca. */
+.inv-barra .gear-btn { color: var(--texto-suave); border-color: var(--borde); background: var(--tarjeta); }
+.inv-barra .gear-btn:hover { color: var(--texto); background: var(--superficie-suave); }
 .inv-pagina { max-width: 760px; margin: 0 auto; padding: 14px 16px 90px; }
 .inv-app .btn-primary { background: var(--inv-gris); }
 .inv-app .btn-primary:hover { background: #4d5862; }
@@ -5169,3 +5188,41 @@ html[data-theme="dark"] .ce-iti-avisar { background: #12301f; border-color: #1f5
 .inv-pasos-info li { margin-bottom: 3px; }
 .inv-grupos-fila { margin: 10px -16px 0; padding: 0 16px 4px; }
 .inv-grupos-fila small { opacity: 0.75; }
+
+/* V139: Conciliación (App Equipos de clientes › Más). Lo que más resalta: el
+   No. de orden, el No. de factura y los códigos a cobrar. */
+.conc-pestanas { display: flex; border-bottom: 1px solid var(--borde); margin: 4px 0 12px; }
+.conc-pestanas button { flex: 1; border: 0; background: none; padding: 12px 8px; min-height: 44px; font-size: 14.5px; color: var(--texto-suave); border-bottom: 3px solid transparent; cursor: pointer; }
+.conc-pestanas button[aria-selected="true"] { color: var(--texto); font-weight: 700; border-bottom-color: var(--azul); }
+.conc-filtros { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+.conc-filtros input { flex: 1 1 220px; min-width: 0; font-size: 16px; }
+.conc-filtros select { flex: 0 0 auto; }
+.conc-orden { margin-bottom: 12px; }
+.conc-hecha { border-left: 4px solid var(--verde, #1f8f4e); }
+.conc-cabeza { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+.conc-num span, .conc-fac span, .conc-etq { display: block; font-size: 11.5px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--texto-suave); }
+.conc-num b, .conc-fac b { display: block; font-size: 22px; line-height: 1.2; color: var(--texto); overflow-wrap: anywhere; }
+.conc-fac { text-align: right; }
+.conc-fac-mal b { color: var(--rojo, #c0392b); }
+.conc-codigos { margin-top: 12px; background: var(--superficie-suave); border-radius: 10px; padding: 10px 12px; }
+.conc-codigo { display: flex; gap: 10px; align-items: baseline; padding: 4px 0; flex-wrap: wrap; }
+.conc-codigo b { font-size: 16.5px; color: var(--texto); }
+.conc-codigo span { font-size: 14.5px; color: var(--texto); }
+.conc-sin-codigos { font-size: 14px; color: var(--texto-suave); padding-top: 2px; }
+.conc-datos { margin-top: 10px; font-size: 13px; color: var(--texto-suave); }
+.conc-quien { margin-top: 6px; font-size: 13px; font-weight: 600; color: var(--verde, #1f8f4e); }
+.conc-motivo { margin-top: 8px; font-size: 13.5px; font-weight: 600; color: var(--rojo, #c0392b); }
+.conc-acciones { display: flex; gap: 8px; margin-top: 12px; }
+.conc-acciones .btn { flex: 1; margin: 0; text-align: center; }
+.conc-mas { width: 100%; }
+.conc-aviso { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); background: #2b3640; color: #fff; padding: 10px 16px; border-radius: 10px; font-size: 14px; z-index: 50; max-width: calc(100% - 32px); }
+.conc-acciones .btn-danger { background: var(--rojo); color: #fff; border: 0; }
+.conc-acciones a.btn { text-decoration: none; display: flex; align-items: center; justify-content: center; }
+
+/* V140 (maqueta V182, "2"): ficha de la orden, factura que es la cotización. */
+.poner-factura-chip { display: inline-block; margin-left: 8px; background: #fff4e5; color: #8a5200; border-radius: 999px; padding: 1px 9px; font-size: 12px; font-weight: 700; vertical-align: middle; }
+.poner-factura-link { border: 0; background: none; padding: 6px 0 0; color: var(--azul); font-weight: 700; font-size: 14px; text-decoration: underline; cursor: pointer; }
+.poner-factura-form { margin-top: 8px; max-width: 360px; }
+.poner-factura-form input { width: 100%; font-size: 16px; }
+.poner-factura-btns { display: flex; gap: 8px; margin-top: 8px; }
+.poner-factura-btns .btn { flex: 1; margin: 0; }

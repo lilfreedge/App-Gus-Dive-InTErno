@@ -1,5 +1,6 @@
 "use client";
 
+import { irSinEsperar } from "@/lib/navegar";
 import LoadingLogo from "@/components/LoadingLogo";
 import FechaHoy from "@/components/FechaHoy";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -153,7 +154,6 @@ function Topbar({ yo, links, activo, ir }) {
 
 export default function EstudiantesApp({ p, yo, personas }) {
   const pathname = usePathname();
-  const router = useRouter();
   const supabase = useMemo(() => createClient(), []);
   const [db, setDb] = useState(null);
   const [error, setError] = useState("");
@@ -172,10 +172,8 @@ export default function EstudiantesApp({ p, yo, personas }) {
     recargar();
   }, [recargar]);
 
-  const ir = (r) => {
-    router.push(urlDeRuta(r));
-    window.scrollTo(0, 0);
-  };
+  // V139: sin esperar al servidor (lib/navegar.js).
+  const ir = (r) => irSinEsperar(urlDeRuta(r));
   const avisar = (t) => {
     setToast(t);
     setTimeout(() => setToast(""), 2600);
@@ -698,7 +696,7 @@ export default function EstudiantesApp({ p, yo, personas }) {
         </div>
       </div>
     );
-  else if (!db) cuerpo = <div className="hint-text">Cargando…</div>;
+  else if (!db) cuerpo = <LoadingLogo dentro src="/logo-gus-estudiantes-transparente.png" />;
   else if (ruta === "inicio") cuerpo = <Inicio {...q} />;
   else if (ruta === "estudiantes") cuerpo = <Directorio {...q} />;
   else if (ruta === "cursos") cuerpo = <Lista key={ruta} {...q} />;

@@ -1,8 +1,9 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import ConInfo from "@/components/ConInfo";
+import LoadingLogo from "@/components/LoadingLogo";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { IconGear, IconLogout, IconEdit } from "@/components/icons";
@@ -24,6 +25,9 @@ import {
   grupoDe,
   usaCategorias,
   buscarPorCodigo,
+  cantidadRara,
+  BUCKET_INVENTARIO,
+  rutaOriginal,
 } from "@/lib/inventario";
 
 // V134: Inventario ADMcloud (maquetas V173, V174 y V175). Una sola pantalla
@@ -67,7 +71,8 @@ async function bajarExcel(conteo, items) {
   const wb = XLSX.utils.book_new();
   const r = resumen(items);
   const aoa = [
-    [`Ajustes de inventario — ${conteo.nombre}`],
+    // V138 ("quita ajuste de inventario"): arriba va solo el nombre del inventario.
+    [conteo.nombre],
     [`${conteo.ubicacion || "Tienda"} · ${r.contados} de ${r.total} contados · faltan ${r.faltan} · sobran ${r.sobran} · iguales ${r.iguales} · sin contar ${r.sinContar}`],
     [],
     ENCABEZADO_AJUSTES,
@@ -231,31 +236,34 @@ export default function InventarioApp({ yo }) {
     try {
       await bajarExcel(conteo, items);
     } catch {
-      avisar("Se cerró, pero no se pudo bajar el Excel. Bájalo desde el historial.");
+      avisar("Se cerró, pero no se pudo descargar el Excel. Descárgalo desde el historial.");
     }
     setVista("inicio");
     await cargar();
   }
 
   async function borrarConteo() {
+    const ruta = conteo.archivo_ruta;
     const { error: e } = await supabase.from("inv_conteos").delete().eq("id", conteo.id);
     if (e) {
       avisar("No se pudo borrar el inventario.");
       return;
     }
+    // V138: con el inventario se va su Excel original.
+    if (ruta) await supabase.storage.from(BUCKET_INVENTARIO).remove([ruta]).catch(() => {});
     setVista("inicio");
     await cargar();
   }
 
   let cuerpo;
-  if (cargando) cuerpo = <div className="inv-vacio">Cargando…</div>;
+  if (cargando) cuerpo = null;
   else if (faltaSQL)
     cuerpo = (
       <div className="error-box">Falta correr el SQL de la V134 en Supabase (todo_v134_una_sola_vez.sql). Después de correrlo, vuelve a abrir esta pantalla.</div>
     );
   else if (error) cuerpo = <div className="error-box">{error}</div>;
   else if (vista === "nuevo")
-    cuerpo = <NuevoConteo supabase={supabase} yo={yo} onListo={cargar} onCancelar={() => setVista("inicio")} />;
+    cuerpo = <NuevoConteo supabase={supabase} yo={yo} onListo={cargar} onCancelar={() => setVista("inicio")} avisar={avisar} />;
   else if (vista.startsWith("hist:"))
     cuerpo = <DetalleHistorial supabase={supabase} conteo={historial.find((c) => c.id === vista.slice(5))} onVolver={() => setVista(conteo ? "historial" : "inicio")} />;
   else if (!conteo)
@@ -295,6 +303,7 @@ export default function InventarioApp({ yo }) {
         )}
         {vista === "diferencias" && (
           <Diferencias
+            supabase={supabase}
             yo={yo}
             conteo={conteo}
             items={items}
@@ -307,6 +316,10 @@ export default function InventarioApp({ yo }) {
         {vista === "historial" && <ListaHistorial historial={historial} onVer={(id) => setVista(`hist:${id}`)} />}
       </>
     );
+
+  // V139: al entrar, la misma pantalla de carga blanca de loading.js hasta que
+  // llegan los datos (antes salía el logo y después "Cargando…" en letras).
+  if (cargando) return <LoadingLogo fondo="#ffffff" />;
 
   return (
     <div className="inv-app">
@@ -453,8 +466,9 @@ function ListaHistorial({ historial, onVer }) {
   );
 }
 
-function NuevoConteo({ supabase, yo, onListo, onCancelar }) {
+function NuevoConteo({ supabase, yo, onListo, onCancelar, avisar }) {
   const [archivo, setArchivo] = useState(null);
+  const [archivoFile, setArchivoFile] = useState(null);
   const [filas, setFilas] = useState(null);
   const [col, setCol] = useState(null);
   const [ubicacion, setUbicacion] = useState("");
@@ -482,6 +496,7 @@ function NuevoConteo({ supabase, yo, onListo, onCancelar }) {
       const f = XLSX.utils.sheet_to_json(ws, { header: 1, defval: null, raw: true });
       const c = detectarColumnas(f);
       setArchivo(file.name);
+      setArchivoFile(file);
       setFilas(f);
       setCol(c);
       const ubis = ubicacionesDe(f, c);
@@ -572,7 +587,11 @@ function NuevoConteo({ supabase, yo, onListo, onCancelar }) {
         return setError("No se pudieron subir todos los artículos. Vuelve a intentar.");
       }
     }
+    // V138: se guarda el Excel tal cual, para verlo después en el historial.
+    setGuardando("Guardando el Excel original…");
+    const guardado = await guardarOriginal(supabase, c.id, archivoFile);
     setGuardando("");
+    if (!guardado) avisar?.("El inventario se abrió, pero no se pudo guardar el Excel original (falta el SQL de la V138).");
     onListo();
   }
 
@@ -788,6 +807,8 @@ function Contar({ yo, items, itemsGrupo, nombreGrupo, filtro, onGrupo, onGuardar
   const [borr, setBorr] = useState({});
   const [nuevo, setNuevo] = useState(null);
   const [escaneando, setEscaneando] = useState(false);
+  // V138: cantidad rara esperando el "¿Seguro?" ({ id, valor, esCodigo }).
+  const [duda, setDuda] = useState(null);
   const enfocar = useRef(null);
 
   // V135: lo que leyó la cámara. Si está en el conteo, lo deja listo para
@@ -835,18 +856,32 @@ function Contar({ yo, items, itemsGrupo, nombreGrupo, filtro, onGrupo, onGuardar
 
   useEffect(() => setCuantos(POR_PAGINA), [q, pest, nombreGrupo]);
 
-  async function listo(it) {
+  async function listo(it, seguro = false) {
     const txt = String(borr[it.id] ?? "").trim();
     if (txt === "" || !/^\d+([.,]\d+)?$/.test(txt)) {
       avisar("Pon la cantidad primero.");
       return;
     }
     const valor = Number(txt.replace(",", "."));
+    if (!seguro) {
+      const rara = cantidadRara(it, txt, valor);
+      if (rara) {
+        setDuda({ id: it.id, valor, esCodigo: rara.esCodigo });
+        return;
+      }
+    }
+    setDuda(null);
     const ok = await onGuardar(it, valor);
     if (ok) {
       setBorr((b) => ({ ...b, [it.id]: "" }));
       avisar(`${it.codigo}: ${cantidad(valor)}. Pasó a "Contados".`);
     }
+  }
+
+  function corregirDuda(it) {
+    setDuda(null);
+    setBorr((b) => ({ ...b, [it.id]: "" }));
+    enfocar.current = it.id;
   }
 
   async function corregir(it) {
@@ -900,7 +935,8 @@ function Contar({ yo, items, itemsGrupo, nombreGrupo, filtro, onGrupo, onGuardar
 
       {visibles.map((it) =>
         pest === "por" ? (
-          <div key={it.id} className="inv-item">
+          <Fragment key={it.id}>
+          <div className="inv-item">
             <div className="inv-item-txt">
               <b>{it.codigo}</b> {it.descripcion}
               <small>ADM: {cantidad(it.existencia)}{it.agregado ? " · No está en el archivo de ADM" : ""}</small>
@@ -912,7 +948,10 @@ function Contar({ yo, items, itemsGrupo, nombreGrupo, filtro, onGrupo, onGuardar
                   inputMode="decimal"
                   placeholder="0"
                   value={borr[it.id] ?? ""}
-                  onChange={(e) => setBorr((b) => ({ ...b, [it.id]: e.target.value }))}
+                  onChange={(e) => {
+                    setBorr((b) => ({ ...b, [it.id]: e.target.value }));
+                    if (duda?.id === it.id) setDuda(null);
+                  }}
                   onKeyDown={(e) => e.key === "Enter" && listo(it)}
                   aria-label={`Cuántos hay de ${it.descripcion || it.codigo}`}
                 />
@@ -920,6 +959,16 @@ function Contar({ yo, items, itemsGrupo, nombreGrupo, filtro, onGrupo, onGuardar
               </div>
             )}
           </div>
+          {duda?.id === it.id && (
+            <DudaCantidad
+              valor={duda.valor}
+              esCodigo={duda.esCodigo}
+              adm={it.existencia}
+              onSi={() => listo(it, true)}
+              onCorregir={() => corregirDuda(it)}
+            />
+          )}
+          </Fragment>
         ) : (
           <div key={it.id} className="inv-item">
             <div className="inv-item-txt">
@@ -1030,11 +1079,32 @@ function Escaner({ onLeido, onCerrar }) {
   );
 }
 
+// V138: "¿Seguro que hay N?" antes de guardar una cantidad rara.
+function DudaCantidad({ valor, esCodigo, adm, onSi, onCorregir }) {
+  return (
+    <div className="inv-duda" role="alertdialog" aria-label="Confirmar la cantidad">
+      <b>¿Seguro que hay {cantidad(valor)}?</b>
+      <span>
+        {esCodigo ? "Ese número es el código del artículo. " : ""}ADM dice {cantidad(adm)}.
+      </span>
+      <div className="inv-duda-btns">
+        <button className="btn btn-primary" onClick={onSi}>
+          Sí, hay {cantidad(valor)}
+        </button>
+        <button className="btn btn-secondary" onClick={onCorregir}>
+          Corregir
+        </button>
+      </div>
+    </div>
+  );
+}
+
 function AgregarItem({ inicial, onAgregar, onCancelar }) {
   const [codigo, setCodigo] = useState(inicial);
   const [descripcion, setDescripcion] = useState("");
   const [valor, setValor] = useState("");
   const [err, setErr] = useState("");
+  const [duda, setDuda] = useState(null);
   return (
     <div className="card inv-card">
       <b>Agregar algo que no está en el archivo de ADM</b>
@@ -1043,8 +1113,32 @@ function AgregarItem({ inicial, onAgregar, onCancelar }) {
       <label htmlFor="inv-n-desc">Descripción (opcional)</label>
       <input id="inv-n-desc" value={descripcion} onChange={(e) => setDescripcion(e.target.value)} />
       <label htmlFor="inv-n-cant">Cuántos hay</label>
-      <input id="inv-n-cant" inputMode="decimal" value={valor} onChange={(e) => setValor(e.target.value)} />
+      <input
+        id="inv-n-cant"
+        inputMode="decimal"
+        value={valor}
+        onChange={(e) => {
+          setValor(e.target.value);
+          setDuda(null);
+        }}
+      />
       {err && <div className="error-box">{err}</div>}
+      {duda && (
+        <DudaCantidad
+          valor={duda.valor}
+          esCodigo={duda.esCodigo}
+          adm={0}
+          onSi={() => {
+            setDuda(null);
+            onAgregar({ codigo: codigo.trim(), descripcion: descripcion.trim(), valor: duda.valor });
+          }}
+          onCorregir={() => {
+            setDuda(null);
+            setValor("");
+            document.getElementById("inv-n-cant")?.focus();
+          }}
+        />
+      )}
       <div className="inv-acciones">
         <button
           className="btn btn-primary"
@@ -1053,7 +1147,12 @@ function AgregarItem({ inicial, onAgregar, onCancelar }) {
             const v = valor.trim();
             if (!c) return setErr("Pon el código.");
             if (!/^\d+([.,]\d+)?$/.test(v)) return setErr("Pon cuántos hay.");
-            onAgregar({ codigo: c, descripcion: descripcion.trim(), valor: Number(v.replace(",", ".")) });
+            setErr("");
+            const n = Number(v.replace(",", "."));
+            // V138: lo que no está en ADM cuenta como 0 en ADM.
+            const rara = cantidadRara({ codigo: c, existencia: 0 }, v, n);
+            if (rara) return setDuda({ valor: n, esCodigo: rara.esCodigo });
+            onAgregar({ codigo: c, descripcion: descripcion.trim(), valor: n });
           }}
         >
           Agregar
@@ -1158,7 +1257,7 @@ function TablaDiferencias({ items }) {
   );
 }
 
-function Diferencias({ yo, conteo, items, itemsTabla, filtro, onCerrar, onBorrar }) {
+function Diferencias({ supabase, yo, conteo, items, itemsTabla, filtro, onCerrar, onBorrar }) {
   const [confirmar, setConfirmar] = useState("");
   const [trabajando, setTrabajando] = useState(false);
   const sin = items.filter((it) => it.contado === null || it.contado === undefined).length;
@@ -1168,16 +1267,17 @@ function Diferencias({ yo, conteo, items, itemsTabla, filtro, onCerrar, onBorrar
       <TablaDiferencias items={itemsTabla || items} />
       <div className="inv-acciones">
         <button className="btn btn-secondary" onClick={() => bajarExcel(conteo, items)}>
-          Bajar Excel de ajustes (hasta ahora)
+          Descargar inventario realizado (hasta ahora)
         </button>
       </div>
+      <ExcelOriginal supabase={supabase} conteo={conteo} />
       {yo.esJefe && !yo.soloVer && (
         <div className="card inv-card">
           {confirmar === "cerrar" ? (
             <>
               <b>¿Cerrar el inventario?</b>
               <p className="hint-text" style={{ margin: "4px 0 0" }}>
-                Ya no se va a poder contar más en este inventario.{sin ? ` Faltan ${sin.toLocaleString("es-DO")} por contar: se quedan como dice ADM y no salen en los ajustes.` : ""} Se baja el Excel con los ajustes para ponerlos en ADM.
+                Ya no se va a poder contar más en este inventario.{sin ? ` Faltan ${sin.toLocaleString("es-DO")} por contar: se quedan como dice ADM y no salen en los ajustes.` : ""} Se descarga el inventario realizado para poner los ajustes en ADM.
               </p>
               <div className="inv-acciones">
                 <button
@@ -1189,7 +1289,7 @@ function Diferencias({ yo, conteo, items, itemsTabla, filtro, onCerrar, onBorrar
                     setTrabajando(false);
                   }}
                 >
-                  Sí, cerrar y bajar el Excel
+                  Sí, cerrar y descargar
                 </button>
                 <button className="btn btn-secondary" onClick={() => setConfirmar("")}>
                   No
@@ -1220,7 +1320,7 @@ function Diferencias({ yo, conteo, items, itemsTabla, filtro, onCerrar, onBorrar
           ) : (
             <div className="inv-acciones" style={{ marginTop: 0 }}>
               <button className="btn btn-primary" onClick={() => setConfirmar("cerrar")}>
-                Cerrar inventario y bajar Excel de ajustes
+                Cerrar inventario y descargar inventario realizado
               </button>
               <button className="inv-link-rojo" onClick={() => setConfirmar("borrar")}>
                 Borrar este inventario
@@ -1230,6 +1330,64 @@ function Diferencias({ yo, conteo, items, itemsTabla, filtro, onCerrar, onBorrar
         </div>
       )}
     </>
+  );
+}
+
+// V138 ("que cada inventario guarde también el reporte inicial que uno importa").
+async function guardarOriginal(supabase, conteoId, file) {
+  if (!file) return false;
+  try {
+    const ruta = rutaOriginal(conteoId, file.name);
+    const { error: e1 } = await supabase.storage
+      .from(BUCKET_INVENTARIO)
+      .upload(ruta, file, { upsert: false, contentType: file.type || "application/octet-stream" });
+    if (e1) return false;
+    const { error: e2 } = await supabase.from("inv_conteos").update({ archivo_ruta: ruta }).eq("id", conteoId);
+    return !e2;
+  } catch {
+    return false;
+  }
+}
+
+function ExcelOriginal({ supabase, conteo }) {
+  const [err, setErr] = useState("");
+  const [bajando, setBajando] = useState(false);
+  async function descargar() {
+    setErr("");
+    setBajando(true);
+    try {
+      const { data, error: e } = await supabase.storage
+        .from(BUCKET_INVENTARIO)
+        .createSignedUrl(conteo.archivo_ruta, 120, { download: conteo.archivo || "original.xlsx" });
+      if (e || !data?.signedUrl) throw e || new Error("sin link");
+      const a = document.createElement("a");
+      a.href = data.signedUrl;
+      a.rel = "noopener";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    } catch {
+      setErr("No se pudo descargar el original. Vuelve a intentar.");
+    }
+    setBajando(false);
+  }
+  return (
+    <div className="card inv-card inv-original">
+      <b>Excel original de ADM</b>
+      {conteo.archivo_ruta ? (
+        <>
+          <small>
+            {conteo.archivo || "Archivo de ADM"} · lo subió {conteo.creado_por_nombre || "—"} el {fechaCorta(conteo.creado_en)}
+          </small>
+          <button className="btn btn-secondary" onClick={descargar} disabled={bajando}>
+            {bajando ? "Descargando…" : "Descargar el original"}
+          </button>
+        </>
+      ) : (
+        <small>Este inventario se abrió antes de que se guardara el Excel original.</small>
+      )}
+      {err && <div className="error-box">{err}</div>}
+    </div>
   );
 }
 
@@ -1251,18 +1409,19 @@ function DetalleHistorial({ supabase, conteo, onVolver }) {
       <div className="inv-titulo">
         <b>{conteo.nombre}</b>
         <span>
-          Cerrado el {fechaCorta(conteo.cerrado_en)} por {conteo.cerrado_por_nombre || "—"} · {conteo.archivo || ""}
+          Cerrado el {fechaCorta(conteo.cerrado_en)} por {conteo.cerrado_por_nombre || "—"}
         </span>
       </div>
       {err && <div className="error-box">{err}</div>}
-      {!items && !err && <div className="inv-vacio">Cargando…</div>}
+      {!items && !err && <LoadingLogo dentro />}
       {items && (
         <>
           <div className="inv-acciones">
             <button className="btn btn-primary" onClick={() => bajarExcel(conteo, items)}>
-              Bajar Excel de ajustes
+              Descargar inventario realizado
             </button>
           </div>
+          <ExcelOriginal supabase={supabase} conteo={conteo} />
           <TablaDiferencias items={items} />
         </>
       )}

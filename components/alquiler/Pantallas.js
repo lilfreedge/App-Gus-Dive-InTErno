@@ -1,5 +1,6 @@
 "use client";
 
+import LoadingLogo from "@/components/LoadingLogo";
 import { useEffect, useMemo, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import ReporteCorreoConfig from "@/app/reportes/reporte-correo-client";
@@ -1267,7 +1268,7 @@ export function CorreosAlquiler({ ir }) {
       </a>
       <h1 className="page-title">Correos automáticos</h1>
       {error && <div className="card hint-text" style={{ color: "var(--rojo)" }}>{error}</div>}
-      {!error && envios === null && <div className="hint-text">Cargando…</div>}
+      {!error && envios === null && <LoadingLogo dentro src="/logo-gus-franjas.png" />}
       {envios !== null && <ReporteCorreoConfig enviosIniciales={envios} esTitular enAdministracion app="alquiler" />}
     </>
   );

@@ -31,6 +31,11 @@ Producción: `app-gus-dive-in-t-erno.vercel.app`. Vercel publica solo cada vez q
     NEXT_PUBLIC_SUPABASE_URL=https://example.supabase.co NEXT_PUBLIC_SUPABASE_ANON_KEY=x SUPABASE_SERVICE_ROLE_KEY=x npx next build
     ```
 13. **Alquiler:** solo lo que él apruebe (ya aprobó y se hizo "Vino con problemas"; los premios, 232, quedan para más adelante).
+14. **Pantallas de carga (pedido del 22-dic: "para un futuro, si seguimos agregando cosas en cualquier parte, ten pendiente lo de los loading screens"):**
+    - Toda carpeta nueva con pantallas lleva su `loading.js` con el color de su app (`components/LoadingLogo.js`: App Interno `LOADING_INTERNO` grafito, Equipos de clientes azul marino sin props, Control Estudiantes amarillo con su logo, Buceos `#4EBAE8`, Alquiler rojo con el logo de franjas en blanco, Inventario blanco). En Next la de una carpeta sale cuando cambia la pantalla de adentro: por eso va en cada carpeta, no solo arriba.
+    - En Control Estudiantes, Buceos y Alquiler se navega con `irSinEsperar` (`lib/navegar.js`), nunca con `router.push`.
+    - Nunca "Cargando…" en letras: `<LoadingLogo dentro />` (o `chico` dentro de una tarjeta).
+    - Pantallas que se abren desde varias apps (Mi perfil, Novedades): `components/LoadingPorApp.js`.
 
 ## Las apps (en `/espacio` se escoge una)
 

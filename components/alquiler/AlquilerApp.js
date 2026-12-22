@@ -1,5 +1,6 @@
 "use client";
 
+import { irSinEsperar } from "@/lib/navegar";
 import LoadingLogo from "@/components/LoadingLogo";
 import FechaHoy from "@/components/FechaHoy";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -118,7 +119,6 @@ function Topbar({ yo, links, activo, ir }) {
 
 export default function AlquilerApp({ p, yo }) {
   const pathname = usePathname();
-  const router = useRouter();
   const supabase = useMemo(() => createClient(), []);
   const [db, setDb] = useState(null);
   const [error, setError] = useState("");
@@ -137,10 +137,8 @@ export default function AlquilerApp({ p, yo }) {
     recargar();
   }, [recargar]);
 
-  const ir = (r) => {
-    router.push(urlDeRuta(r));
-    window.scrollTo(0, 0);
-  };
+  // V139: sin esperar al servidor (lib/navegar.js).
+  const ir = (r) => irSinEsperar(urlDeRuta(r));
   const avisar = (t) => {
     setToast(t);
     setTimeout(() => setToast(""), 2800);

@@ -1,5 +1,6 @@
 "use client";
 
+import LoadingLogo from "@/components/LoadingLogo";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { EVENTOS_AVISO, VIAS_AVISO } from "@/lib/viajes/modelo";
 import { IconBell, IconCheck, IconX, IconPhone } from "@/components/icons";
@@ -334,7 +335,7 @@ export function MisNotificaciones({ supabase, yo, ir, avisar, av }) {
       <div className="card">
         <div className="vj-av-cel-t">Lo que te llega</div>
         {mio === undefined ? (
-          <div className="hint-text">Cargando…</div>
+          <LoadingLogo chico />
         ) : !algo ? (
           <div className="hint-text">Todavía no tienes avisos activados. {yo.esTitular ? "Actívalos en ⚙ › Administración." : "Te los activa el Titular."}</div>
         ) : (

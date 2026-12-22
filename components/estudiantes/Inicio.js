@@ -1,5 +1,6 @@
 "use client";
 
+import LoadingLogo from "@/components/LoadingLogo";
 import { useEffect, useState } from "react";
 import { Buscar, IconoWA } from "@/components/viajes/Piezas";
 import { IconHistory, IconPlus, IconCatalog, IconEdit, IconChart, IconLink, IconUsers, IconMail, IconCheck } from "@/components/icons";
@@ -563,7 +564,7 @@ function BitacoraCurso({ db, f, c }) {
     <div className="card ce-bit-curso">
       <b>Bitácora del curso</b> <span className="hint-text">(solo tú)</span>
       {filas === null ? (
-        <div className="hint-text">Cargando…</div>
+        <LoadingLogo chico src="/logo-gus-estudiantes-transparente.png" />
       ) : !filas.length ? (
         <div className="hint-text">Todavía no hay nada anotado de este curso.</div>
       ) : (
@@ -1483,7 +1484,7 @@ export function CorreosEstudiantes({ ir }) {
       </a>
       <h1 className="page-title">Correos automáticos</h1>
       {error && <div className="card hint-text" style={{ color: "var(--rojo)" }}>{error}</div>}
-      {!error && correos === null && <div className="hint-text">Cargando…</div>}
+      {!error && correos === null && <LoadingLogo dentro src="/logo-gus-estudiantes-transparente.png" />}
       {correos !== null && (
         <SeccionColapsable titulo="Presupuesto de cursos" abiertoInicial>
           <CorreosAlmacen
@@ -1524,7 +1525,7 @@ export function UsoAppGus({ ir }) {
       </div>
       {error && <div className="card aviso-box">{error}</div>}
       {datos?.falta && <div className="card aviso-box">Falta correr en Supabase el SQL de la V85 (migration_99.sql).</div>}
-      {!datos && !error && <div className="hint-text">Cargando…</div>}
+      {!datos && !error && <LoadingLogo dentro src="/logo-gus-estudiantes-transparente.png" />}
       {datos && !datos.falta && (
         <>
           <div className="ce-cuadros">

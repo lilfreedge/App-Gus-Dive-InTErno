@@ -12,6 +12,27 @@ import { useState } from "react";
 // reemplaza los <PlaceholderShot /> de abajo por <img src="/changelog/..." />.
 const ENTRADAS = [
   {
+    version: "V140",
+    fecha: "22 de diciembre, 2026",
+    titulo: "No. de factura en las órdenes",
+    descripcion:
+      "App Equipos de clientes: en la ficha de una orden entregada cuya factura es el número de la cotización (o no es un No. de factura), al lado dice \"Es la cotización\" y sale \"Poner No. de factura\" (para quien puede cerrar órdenes). Queda en la bitácora de la orden (\"Factura puesta: X (antes decía Y)\"). Al cerrar una orden, la factura ya no viene llena con la cotización: la cotización sale al lado para verla y no deja cerrar con su número ni con algo que no sea un No. de factura. Conciliación sigue sin dejar conciliar hasta que la orden tenga su No. de factura. Sin SQL.",
+  },
+  {
+    version: "V139",
+    fecha: "22 de diciembre, 2026",
+    titulo: "Pantallas de carga en todas las apps y Conciliación",
+    descripcion:
+      "Pantallas de carga: ahora salen siempre, al entrar a cada app y al moverte dentro de ella, con el color de su app. App Interno tenía 51 pantallas sin pantalla de carga (todo Equipos, Más, Mi perfil, Notificaciones, Solicitudes, Técnico, Manuales y otras): al tocar se quedaba quieta la pantalla de antes; ya tienen la suya, en grafito como su barra (la que salía era azul marino). App Equipos de clientes la tiene también en los pasos de adentro (por ejemplo, de la ficha a Actualizar estado). En Control Estudiantes, Buceos y Alquiler, moverse entre secciones es al instante (antes cada toque esperaba al servidor sin enseñar nada). Donde decía \"Cargando…\" en letras ahora sale el logo. Mi perfil y Novedades cargan con el color del app de donde vienes. El menú principal, Accesos a apps y Aprobaciones también tienen la suya. App Equipos de clientes › Más › Conciliación: las órdenes entregadas, en \"Por conciliar\" y \"Conciliadas\". En cada una resalta el No. de orden, el No. de factura y los códigos a cobrar (lo que tiene que estar en la factura de ADM). \"Conciliar\" no deja si la orden solo tiene la cotización, no tiene factura o el número no es de una factura. Queda quién y cuándo, y en la bitácora de la orden; \"Deshacer\" la devuelve. Permiso nuevo \"Conciliación\" en Administración › Permisos (sección Más), apagado para todos. Necesita SQL: todo_v139_una_sola_vez.sql (trae también el de la V138).",
+  },
+  {
+    version: "V138",
+    fecha: "17 de diciembre, 2026",
+    titulo: "Inventario: volver al menú, \"¿Seguro?\" y el Excel original",
+    descripcion:
+      "Inventario ADMcloud: la rueda de ajustes de arriba a la derecha no se veía (era blanca sobre la barra blanca). Ahora se ve en gris y trae \"Cambiar de app\" para volver al menú principal, además de Mi Perfil y Cerrar sesión. El logo de Gus de arriba a la izquierda también lleva al menú principal. En el Excel que se baja, arriba ya no dice \"Ajustes de inventario\": dice solo el nombre del inventario. Al contar, si la cantidad que escribes es el mismo número que el código del artículo, o es muchísimo más de lo que dice ADM (más de 10 veces y por más de 20), el app pregunta \"¿Seguro que hay…?\" antes de guardar; lo mismo al agregar algo que no está en ADM. Cada inventario nuevo guarda el Excel de ADM que se subió, tal cual: en el Historial (y en Cierre mientras está abierto) sale \"Excel original de ADM\" con \"Descargar el original\". Donde decía \"Bajar Excel de ajustes\" ahora dice \"Descargar inventario realizado\" (en el Historial y en Cierre), y cerrar dice \"Cerrar inventario y descargar inventario realizado\". Necesita SQL: todo_v138_una_sola_vez.sql (migration_123).",
+  },
+  {
     version: "V137",
     fecha: "17 de diciembre, 2026",
     titulo: "Inventario sin dinero y pestaña \"Cierre\"",
