@@ -307,6 +307,19 @@ export default async function FichaOrdenPage({ params, searchParams }) {
               </Link>
             )}
           </div>
+          {/* V143 (maqueta V183, pestaña 3, "sí"): botón de ADM Cloud sin funcionar,
+              igual que en Alquiler y Control Estudiantes, solo para ver cómo quedará. */}
+          <div style={{ marginTop: 8 }}>
+            <button
+              type="button"
+              className="btn secondary"
+              disabled
+              title="Próximamente: facturar en ADM Cloud"
+              style={{ marginTop: 0, width: "auto", padding: "9px 14px", fontSize: 13, opacity: 0.55, cursor: "not-allowed" }}
+            >
+              Facturar en ADM · Próximamente
+            </button>
+          </div>
           {/* V51: atajo al manual de ese modelo, arriba y sutil ("23. A. pero
               ponlo más sutil el botón"). Solo sale si hay manual. */}
           {manualesEquipo.map((m) => (

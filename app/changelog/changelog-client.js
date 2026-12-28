@@ -12,6 +12,48 @@ import { useState } from "react";
 // reemplaza los <PlaceholderShot /> de abajo por <img src="/changelog/..." />.
 const ENTRADAS = [
   {
+    version: "V146",
+    fecha: "28 de diciembre, 2026",
+    titulo: "\"¿Es la factura?\" al poner el No. de factura",
+    descripcion:
+      "App Equipos de clientes, ficha de la orden, \"Poner No. de factura\": si escribes el mismo número que está guardado como cotización (por ejemplo, una orden con \"Fact. 2111\" en los dos), la app pregunta \"¿Es la factura?\". Con \"Sí, es la factura\" ese número pasa a ser la factura, la cotización queda vacía y queda en la bitácora; ya se puede conciliar. Con \"No\", pide el No. de la factura de ADM. Sin SQL.",
+  },
+  {
+    version: "V145",
+    fecha: "28 de diciembre, 2026",
+    titulo: "Conciliación con notas, y conciliación de llenados en App Interno",
+    descripcion:
+      "App Equipos de clientes › Más › Conciliación: \"Conciliar\" lleva una marca de visto, y en cada orden se puede \"Agregar nota\" (varias; cada una con quién y cuándo, y también en la bitácora de la orden). App Interno › Más › Conciliación (permiso nuevo \"Conciliación\", apagado para todos; el Titular siempre): las facturas de llenados, cada una con sus llenados por gas; \"Ver llenados\" abre cada llenado (gas, tanques, fecha y hora, quién lo registró y su nota) con el total de tanques; se concilia con el botón del color de App Interno, se puede deshacer y se le ponen notas. Pestañas Por conciliar, Conciliadas y Sin facturar. Necesita el SQL de la V145 (todo_v145_una_sola_vez.sql).",
+  },
+  {
+    version: "V144",
+    fecha: "28 de diciembre, 2026",
+    titulo: "Conciliación: factura junto al No. de orden y ordenar por No. de orden",
+    descripcion:
+      "App Equipos de clientes › Más › Conciliación: el No. de factura va pegado al No. de orden. Si el número que tiene la orden es el de la cotización, ahí dice \"Cotización\" (en vez de \"Factura\") y debajo \"Falta el No. de factura\". La lista se puede ordenar también por No. de orden (menor a mayor o mayor a menor). Sin SQL.",
+  },
+  {
+    version: "V143",
+    fecha: "28 de diciembre, 2026",
+    titulo: "Botón de Facturar en ADM en la ficha de la orden",
+    descripcion:
+      "App Equipos de clientes, ficha de la orden: debajo de los botones de arriba sale \"Facturar en ADM · Próximamente\", apagado, igual que en Alquiler y Control Estudiantes. Todavía no hace nada ni manda datos a ADM; sirve para ver cómo quedará cuando se conecte. Sin SQL.",
+  },
+  {
+    version: "V142",
+    fecha: "28 de diciembre, 2026",
+    titulo: "Solo ver puede dejar notas internas",
+    descripcion:
+      "App Equipos de clientes: quien tiene \"Solo ver\" ahora puede dejar notas internas en las órdenes (a su nombre, como todos) y quitar las suyas. Sigue sin poder hacer nada más, y ahora tampoco por fuera de la app: asignar órdenes, registrar pruebas hidrostáticas y guardar los correos del presupuesto quedaron cerrados también en la base de datos. Necesita el SQL de la V142 (todo_v142_una_sola_vez.sql); sin él, todo queda como antes.",
+  },
+  {
+    version: "V141",
+    fecha: "22 de diciembre, 2026",
+    titulo: "Inicio de Equipos de clientes sin secciones vacías",
+    descripcion:
+      "App Equipos de clientes, Inicio: cada sección (por trabajar, por verificar, por entregar, en prueba hidrostática, enviadas a reparación) sale solo si tiene órdenes; \"Órdenes en Hold (0)\" ya no sale (las que están en Hold siguen saliendo arriba, en rojo). Si no hay ninguna orden abierta, dice \"No hay órdenes abiertas.\". Sin SQL.",
+  },
+  {
     version: "V140",
     fecha: "22 de diciembre, 2026",
     titulo: "No. de factura en las órdenes",

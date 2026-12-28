@@ -54,6 +54,7 @@ export const PERMISOS_DEFAULT = {
   correos_semanales: false,
   equipos_clientes: false,
   solicitudes_almacen: false,
+  conciliacion_llenados: false,
   manuales_editar: false,
 };
 
@@ -142,6 +143,8 @@ export const SECCIONES = [
         destacado: true,
       },
       { clave: "solicitudes_almacen", label: "Solicitudes al almacén", Icono: IconPackage },
+      // V145 (maqueta V184): apagado para todos; el Titular siempre.
+      { clave: "conciliacion_llenados", label: "Conciliación", sub: "Revisar en ADM las facturas de llenados y conciliarlas", Icono: IconReceipt },
       { clave: "historial", label: "Anulaciones y ediciones", Icono: IconHistory },
       // V51 ("19. solo yo por ahora pero pon para poder dar acceso"): ver los
       // manuales lo pueden todos; esto es para agregar y quitar (en los dos apps).

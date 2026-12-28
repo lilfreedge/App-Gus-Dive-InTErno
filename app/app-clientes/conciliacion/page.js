@@ -19,7 +19,10 @@ export default async function ConciliacionPage() {
 
   const { error: sinSQL } = await supabase.from("ordenes_equipos").select("conciliada_en").limit(1);
   const faltaSQL = !!sinSQL;
-  const columnas = faltaSQL ? COLUMNAS : `${COLUMNAS}, conciliada_en, conciliada_por_nombre`;
+  // V145: notas de conciliación (migration_127); sin ese SQL, todo lo demás sigue igual.
+  const { error: sinNotas } = faltaSQL ? { error: true } : await supabase.from("ordenes_equipos").select("conciliacion_notas").limit(1);
+  const faltaNotas = !!sinNotas;
+  const columnas = faltaSQL ? COLUMNAS : `${COLUMNAS}, conciliada_en, conciliada_por_nombre${faltaNotas ? "" : ", conciliacion_notas"}`;
   const ordenes = await todasLasFilas(supabase, "ordenes_equipos", (q) =>
     q.select(columnas).eq("estado", "Entregado").order("fecha_entrega_cliente", { ascending: true, nullsFirst: true }).order("folio")
   );
@@ -47,7 +50,7 @@ export default async function ConciliacionPage() {
             Falta correr en Supabase el SQL de la V139 (todo_v139_una_sola_vez.sql). Mientras tanto se ven las órdenes, pero no se pueden conciliar.
           </div>
         )}
-        <ConciliacionClient ordenesIniciales={ordenes} faltaSQL={faltaSQL} soloVer={esSoloVer(profile)} />
+        <ConciliacionClient ordenesIniciales={ordenes} faltaSQL={faltaSQL} faltaNotas={faltaNotas} soloVer={esSoloVer(profile)} />
       </div>
     </div>
   );

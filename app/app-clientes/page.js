@@ -228,6 +228,7 @@ export default async function AppClientesPage() {
   // V122 (maqueta V139, "1. A"): "Nota nueva" en las órdenes con una nota
   // interna de otra persona que todavía no he leído (se lee al abrir la
   // orden). Sin migration_111, no sale.
+  const hayAlgunaInicio = [porTrabajar, porVerificar, listasParaEntregar, enEspera, enHidrostatica, enReparacion].some((l) => (l || []).length > 0);
   const idsInicio = [...new Set([porTrabajar, porEntregar, enEspera, enHidrostatica, enReparacion].flatMap((l) => (l || []).map((o) => o.id)))];
   let notasNuevas = [];
   if (idsInicio.length) {
@@ -291,6 +292,8 @@ export default async function AppClientesPage() {
           </div>
         )}
 
+        {porTrabajar.length > 0 && (
+          <>
         <div className="section-title" style={{ marginTop: 0 }}>
           Órdenes pendientes por trabajar ({porTrabajar.length})
           <span className="section-fecha">Fecha de ingreso a tienda</span>
@@ -304,10 +307,14 @@ export default async function AppClientesPage() {
           avisoAtrasadaDias={5}
           diasDesdeCampo="fecha_retorno_tienda"
         />
+          </>
+        )}
 
         {/* V57 -- "las órdenes que estén en pendientes de entregar pero que
             estén pendientes de verificar para despachar, ponlo en un paso
             aparte que se llame pendiente verificar, así no nos confundimos". */}
+        {porVerificar.length > 0 && (
+          <>
         <div className="section-title">
           Pendiente por verificar para despachar ({porVerificar.length})
           <span className="section-fecha">Fecha listo para entrega</span>
@@ -320,7 +327,11 @@ export default async function AppClientesPage() {
           fechaLabel="Fecha listo para entrega"
           mostrarSinVerificar
         />
+          </>
+        )}
 
+        {listasParaEntregar.length > 0 && (
+          <>
         <div className="section-title">
           Órdenes pendientes por entregar ({listasParaEntregar.length})
           <span className="section-fecha">Fecha listo para entrega</span>
@@ -339,27 +350,15 @@ export default async function AppClientesPage() {
           fechaLabel="Fecha listo para entrega"
           mostrarSinVerificar
         />
-
-        {/* Estas 3 secciones ahora siempre se muestran, aunque estén en 0
-            (25-sep-2026, pedido explícito: "pon que aparezcan las otra
-            secciones aunque no tengan ordenes, solo para que se sepa que
-            esta en '0'") -- antes se escondían por completo si no había
-            ninguna orden en ese estado ("en caso de que no haya ninguna
-            orden pues que no salga en inicio esto", pedido de v28), pero
-            tras probar en vivo el usuario prefirió verlas siempre. */}
-        {/* "En Hold" (pedido explícito, ronda grande de feedback,
-            27-sep-2026: renombrar "Órdenes en espera" en Inicio y también
-            el badge "En espera" en todos lados). */}
-        {(enEspera || []).length === 0 && (
-          <>
-            <div className="section-title">
-              Órdenes en Hold (0)
-              <span className="section-fecha">Fecha de ingreso a tienda</span>
-            </div>
-            <ListaOrdenes notasNuevas={notasNuevas} delCliente={delCliente} nombresTecnicos={nombresTecnicos} ordenes={[]} vacio="No hay órdenes en Hold." />
           </>
         )}
 
+        {/* V141 (nota del 22-dic: "en inicio, si hay una sección de estas que
+            están vacías, pues que no figuren... que solo figuren si hay algo
+            dentro"): cada sección sale solo si tiene órdenes; ya no sale
+            "Órdenes en Hold (0)" (las que están en Hold salen arriba, en rojo). */}
+        {(enHidrostatica || []).length > 0 && (
+          <>
         <div className="section-title">
           Órdenes en prueba hidrostáticas ({(enHidrostatica || []).length})
           <span className="section-fecha">Fecha enviado</span>
@@ -373,7 +372,11 @@ export default async function AppClientesPage() {
           mostrarDiasAfuera
           diasAfueraMinimo={15}
         />
+          </>
+        )}
 
+        {(enReparacion || []).length > 0 && (
+          <>
         <div className="section-title">
           Órdenes enviadas a reparación ({(enReparacion || []).length})
           <span className="section-fecha">Fecha enviado</span>
@@ -386,6 +389,13 @@ export default async function AppClientesPage() {
           fechaLabel="Fecha enviado"
           mostrarDiasAfuera
         />
+          </>
+        )}
+        {!hayAlgunaInicio && (
+          <div className="card">
+            <div className="empty">No hay órdenes abiertas.</div>
+          </div>
+        )}
         </InicioPestanas>
       </div>
     </div>

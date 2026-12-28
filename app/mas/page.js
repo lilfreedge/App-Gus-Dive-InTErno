@@ -4,7 +4,7 @@ import { requireInterno, tieneAlguno, esOperativo, getProfileYUser } from "@/lib
 import { MAS_PERMISOS } from "@/lib/nav";
 import AppHeader from "@/components/AppHeader";
 import NavArrowsServer from "@/components/NavArrowsServer";
-import { IconCatalog, IconReport, IconHistory, IconShuffle, IconCalendar, IconBook, IconClock } from "@/components/icons";
+import { IconCatalog, IconReport, IconHistory, IconShuffle, IconCalendar, IconBook, IconClock, IconReceipt } from "@/components/icons";
 
 // Hub "Más": une Catálogo, Historial y Reportes en un solo botón del menú
 // superior para no sobrecargarlo (antes eran 3 botones fijos aparte).
@@ -42,6 +42,14 @@ const OPCIONES = [
     descripcion: "Lo que hay que hacer en los equipos, cada cuánto y a quién le toca.",
     permiso: null,
     Icono: IconClock,
+  },
+  // V145 (maqueta V184): la conciliación de llenados por factura.
+  {
+    href: "/conciliacion",
+    titulo: "Conciliación",
+    descripcion: "Revisa en ADM las facturas de llenados y concílialas.",
+    permiso: "conciliacion_llenados",
+    Icono: IconReceipt,
   },
   {
     href: "/reportes",

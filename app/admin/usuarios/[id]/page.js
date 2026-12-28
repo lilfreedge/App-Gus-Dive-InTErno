@@ -37,6 +37,7 @@ const PERMISOS_DEFAULT = {
   correos_semanales: false,
   equipos_clientes: false,
   solicitudes_almacen: false,
+  conciliacion_llenados: false,
   manuales_editar: false,
 };
 
@@ -67,6 +68,7 @@ const PERMISOS_LABELS = [
   { clave: "reportes", label: "Reportes", Icono: IconReport },
   { clave: "correos_semanales", label: "Correos semanales", Icono: IconMail },
   { clave: "solicitudes_almacen", label: "Solicitudes al almacén", Icono: IconPackage },
+  { clave: "conciliacion_llenados", label: "Conciliación de llenados", Icono: IconReceipt },
   { clave: "historial", label: "Anulaciones y ediciones", Icono: IconHistory },
   { clave: "manuales_editar", label: "Agregar y quitar manuales", Icono: IconBook },
   { clave: "changelog", label: "Changelog", Icono: IconHistory },
