@@ -1,6 +1,7 @@
 "use client";
 
 import FechaHoy from "@/components/FechaHoy";
+import { textoAvisoConciliar } from "@/lib/conciliacion";
 import { useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -30,6 +31,7 @@ export default function TopbarClientes({
   ordenMenuClientes,
   menuPersonalizadoClientes,
   inicio = "/app-clientes",
+  porConciliar = 0,
 }) {
   const router = useRouter();
   const pathname = usePathname();
@@ -211,6 +213,12 @@ export default function TopbarClientes({
               }
             >
               {l.label}
+              {/* V147 (maqueta V187, pestaña 3): órdenes con más de 7 días sin conciliar. */}
+              {l.href === "/app-clientes/mas" && porConciliar > 0 && (
+                <span className="nav-aviso" title={textoAvisoConciliar(porConciliar)} aria-label={textoAvisoConciliar(porConciliar)}>
+                  +{porConciliar > 99 ? "99" : porConciliar}
+                </span>
+              )}
             </Link>
           );
         })}

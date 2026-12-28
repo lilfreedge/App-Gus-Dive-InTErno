@@ -572,3 +572,22 @@ export function IconGlobe(props) {
     </Base>
   );
 }
+
+// V149 (maqueta V189, "D, el cangrejo"): el cangrejo robótico de los usuarios
+// bot ("Bot Gus"). Sale al lado del nombre: ver components/NombreUsuario.js.
+export function IconCangrejoBot(props) {
+  return (
+    <Base {...props}>
+      <path d="M6 14.5c0-3 2.7-5 6-5s6 2 6 5-2.7 4.5-6 4.5-6-1.5-6-4.5z" />
+      <rect x="9" y="12.6" width="1.9" height="1.9" rx="0.3" fill="currentColor" stroke="none" />
+      <rect x="13.1" y="12.6" width="1.9" height="1.9" rx="0.3" fill="currentColor" stroke="none" />
+      <path d="M12 9.5V6.8" />
+      <circle cx="12" cy="5.6" r="0.9" />
+      <path d="M6.5 12.5 4 9.5" />
+      <path d="M2.5 5.5c-1 2.5 0 4 1.7 4s2.8-1.5 1.8-4L4.3 7.3z" />
+      <path d="M17.5 12.5 20 9.5" />
+      <path d="M21.5 5.5c1 2.5 0 4-1.7 4s-2.8-1.5-1.8-4l1.7 1.8z" />
+      <path d="M7.5 18 5.5 20.5M16.5 18l2 2.5" />
+    </Base>
+  );
+}

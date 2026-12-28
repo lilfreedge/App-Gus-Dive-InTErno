@@ -3,6 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { requirePermiso, tieneAcceso, esTecnico, esSoloVer } from "@/lib/roles";
 import PonerFactura from "@/components/PonerFactura";
+import BotonFacturarADM from "@/components/BotonFacturarADM";
 import { facturaValida } from "@/lib/conciliacion";
 import AsignarOrden from "@/components/AsignarOrden";
 import { tecnicosConCarga } from "@/lib/tecnicos";
@@ -307,19 +308,8 @@ export default async function FichaOrdenPage({ params, searchParams }) {
               </Link>
             )}
           </div>
-          {/* V143 (maqueta V183, pestaña 3, "sí"): botón de ADM Cloud sin funcionar,
-              igual que en Alquiler y Control Estudiantes, solo para ver cómo quedará. */}
-          <div style={{ marginTop: 8 }}>
-            <button
-              type="button"
-              className="btn secondary"
-              disabled
-              title="Próximamente: facturar en ADM Cloud"
-              style={{ marginTop: 0, width: "auto", padding: "9px 14px", fontSize: 13, opacity: 0.55, cursor: "not-allowed" }}
-            >
-              Facturar en ADM · Próximamente
-            </button>
-          </div>
+          {/* V148 (maqueta V188, "1. sí ok"): "Facturar en ADM" ya no va aquí arriba:
+              va al lado de "Factura" (más abajo) y al cerrar la orden. */}
           {/* V51: atajo al manual de ese modelo, arriba y sutil ("23. A. pero
               ponlo más sutil el botón"). Solo sale si hay manual. */}
           {manualesEquipo.map((m) => (
@@ -712,17 +702,26 @@ export default async function FichaOrdenPage({ params, searchParams }) {
                 No. de factura), lo dice al lado y deja ponerla. */}
             {o.estado === "Entregado" && !facturaValida(o.factura, o.cotizacion) ? (
               <Campo etiqueta="Factura de repuesto o servicio">
-                <PonerFactura
-                  ordenId={o.id}
-                  factura={o.factura}
-                  cotizacion={o.cotizacion}
-                  bitacora={o.bitacora_orden}
-                  puede={(esTitular || tieneAcceso(profile, "equipos_clientes_cerrar_orden")) && !esSoloVer(profile)}
-                  nombreUsuario={profile?.full_name || ""}
-                />
+                <div className="factura-adm">
+                  <PonerFactura
+                    ordenId={o.id}
+                    factura={o.factura}
+                    cotizacion={o.cotizacion}
+                    bitacora={o.bitacora_orden}
+                    puede={(esTitular || tieneAcceso(profile, "equipos_clientes_cerrar_orden")) && !esSoloVer(profile)}
+                    nombreUsuario={profile?.full_name || ""}
+                  />
+                  <BotonFacturarADM />
+                </div>
               </Campo>
             ) : (
-              <Campo etiqueta="Factura de repuesto o servicio" valor={o.factura || "—"} />
+              <Campo etiqueta="Factura de repuesto o servicio">
+                {/* V148 (maqueta V188): "Facturar en ADM" al lado del No. de factura. */}
+                <div className="factura-adm">
+                  <span>{o.factura || "—"}</span>
+                  <BotonFacturarADM />
+                </div>
+              </Campo>
             )}
             {/* "Códigos a cobrar" (23-sep-2026, pedido explícito: "que se
                 vea que es algo aparte, que llame la atención") -- vivía en

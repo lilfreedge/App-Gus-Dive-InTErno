@@ -5,6 +5,7 @@ import { MAS_PERMISOS } from "@/lib/nav";
 import AppHeader from "@/components/AppHeader";
 import NavArrowsServer from "@/components/NavArrowsServer";
 import { IconCatalog, IconReport, IconHistory, IconShuffle, IconCalendar, IconBook, IconClock, IconReceipt } from "@/components/icons";
+import { contarLlenadosPorConciliarViejos, textoAvisoLlenados } from "@/lib/conciliacion";
 
 // Hub "Más": une Catálogo, Historial y Reportes en un solo botón del menú
 // superior para no sobrecargarlo (antes eran 3 botones fijos aparte).
@@ -93,6 +94,8 @@ export default async function MasPage() {
   const { profile } = await requireInterno(supabase, esOperativo(yo) ? MAS_PERMISOS : []);
 
   const opciones = OPCIONES.filter((o) => !o.permiso || tieneAlguno(profile, Array.isArray(o.permiso) ? o.permiso : [o.permiso]));
+  // V148 ("5. sí"): el aviso rojo también en la tarjeta de Conciliación.
+  const porConciliar = opciones.some((o) => o.href === "/conciliacion") ? await contarLlenadosPorConciliarViejos(supabase) : 0;
 
   return (
     <div>
@@ -114,6 +117,11 @@ export default async function MasPage() {
                 {/* V38: sin la descripción debajo ("vamos a quitar las letricas"). */}
                 <div className="hub-link-title">{o.titulo}</div>
               </div>
+              {o.href === "/conciliacion" && porConciliar > 0 && (
+                <span className="nav-aviso hub-aviso" title={textoAvisoLlenados(porConciliar)} aria-label={textoAvisoLlenados(porConciliar)}>
+                  +{porConciliar > 99 ? "99" : porConciliar}
+                </span>
+              )}
             </div>
           </Link>
         ))}

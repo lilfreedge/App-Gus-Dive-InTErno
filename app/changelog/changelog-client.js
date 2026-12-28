@@ -12,6 +12,27 @@ import { useState } from "react";
 // reemplaza los <PlaceholderShot /> de abajo por <img src="/changelog/..." />.
 const ENTRADAS = [
   {
+    version: "V149",
+    fecha: "28 de diciembre, 2026",
+    titulo: "Un cangrejo robot para los usuarios bot",
+    descripcion:
+      "Al lado del nombre de un usuario bot (los que se llaman \"Bot …\", como \"Bot Gus\") sale un cangrejo robot, para que se note que no lo hizo una persona: en \"Conciliada por\", en las notas de conciliación (App Equipos de clientes y App Interno), en las notas internas de la orden y en la bitácora de la orden. Sin SQL.",
+  },
+  {
+    version: "V148",
+    fecha: "28 de diciembre, 2026",
+    titulo: "Facturar en ADM junto a la factura, colores en Conciliación y aviso en App Interno",
+    descripcion:
+      "App Equipos de clientes: el botón \"Facturar en ADM · Próximamente\" ya no va arriba en la ficha: sale al lado de \"Factura\" en la ficha de la orden y al lado de donde se escribe el No. de factura al cerrar la orden (todavía sin funcionar). En Conciliación, el No. de orden va en azul y la factura en un recuadro verde azulado, para distinguirlos. El aviso \"+N\" vuelve al rojo lleno, un poco más suave. App Interno: el mismo aviso rojo al lado de \"Más\" y en la tarjeta Conciliación, con las facturas de llenados de hace más de 7 días sin conciliar. Necesita el SQL de la V148 (todo_v148_una_sola_vez.sql).",
+  },
+  {
+    version: "V147",
+    fecha: "28 de diciembre, 2026",
+    titulo: "Conciliación: misma factura juntas, Cot. en rojo y aviso de pendientes",
+    descripcion:
+      "App Equipos de clientes › Conciliación: las órdenes con el mismo No. de factura salen en una sola tarjeta (cada una con sus códigos a cobrar) y se concilian juntas con \"Conciliar las N\", que pregunta antes; la nota que se pone ahí queda en todas. Una orden sola se concilia de una vez. Después de conciliar sale un aviso con \"Deshacer\". Si el número de la orden es la cotización, dice \"Cot. 2111\" en rojo (en vez de \"Fact. 2111\"). Al lado de \"Más\" (y en la tarjeta Conciliación) sale un aviso rojo \"+N\" con las órdenes entregadas hace más de 7 días que faltan por conciliar; con el cursor encima dice qué es. Solo lo ve quien puede conciliar. Sin SQL.",
+  },
+  {
     version: "V146",
     fecha: "28 de diciembre, 2026",
     titulo: "\"¿Es la factura?\" al poner el No. de factura",

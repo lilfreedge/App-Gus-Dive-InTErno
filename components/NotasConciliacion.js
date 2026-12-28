@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { IconEdit } from "@/components/icons";
+import NombreUsuario from "@/components/NombreUsuario";
 import { formatFecha } from "@/lib/format";
 
 // V145 (maqueta V184, "sí"): notas en la conciliación ("permite que uno le
@@ -9,7 +10,7 @@ import { formatFecha } from "@/lib/format";
 // Interno (cada factura de llenados: "deja poner nota en las conciliaciones de
 // App Interno también"). Se pueden poner varias; cada una queda con quién y
 // cuándo. `guardar(texto)` devuelve { notas } o { error }.
-export default function NotasConciliacion({ notas, puede, guardar }) {
+export default function NotasConciliacion({ notas, puede, guardar, etiqueta = "" }) {
   const [abierta, setAbierta] = useState(false);
   const [texto, setTexto] = useState("");
   const [guardando, setGuardando] = useState(false);
@@ -33,7 +34,7 @@ export default function NotasConciliacion({ notas, puede, guardar }) {
       {lista.map((n, i) => (
         <div key={i} className="conc-nota">
           <small>
-            Nota · {n.usuario || "—"}
+            Nota · <NombreUsuario nombre={n.usuario} />
             {n.creado_en ? ` · ${formatFecha(n.creado_en)}` : ""}
           </small>
           {n.texto}
@@ -72,6 +73,7 @@ export default function NotasConciliacion({ notas, puede, guardar }) {
         ) : (
           <button type="button" className="conc-nota-add" onClick={() => setAbierta(true)}>
             <IconEdit size={15} /> {lista.length ? "Agregar otra nota" : "Agregar nota"}
+            {etiqueta ? ` (${etiqueta})` : ""}
           </button>
         ))}
     </div>

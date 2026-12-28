@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase/client";
 import { formatFecha, formatFechaSolo } from "@/lib/format";
 import { IconCheck } from "@/components/icons";
 import NotasConciliacion from "@/components/NotasConciliacion";
+import NombreUsuario from "@/components/NombreUsuario";
 
 // V145 (maqueta V184 pestaña 2, "sí"): conciliación de llenados por factura.
 // "Ver llenados" abre los llenados de esa factura (sin el No. del llenado:
@@ -246,7 +247,7 @@ export default function ConciliacionLlenadosClient({ llenados, conciliacionesIni
 
                 {c?.conciliada_en && (
                   <div className="conc-quien">
-                    Conciliada por {c.conciliada_por_nombre || "—"} el {formatFechaSolo(c.conciliada_en)}
+                    Conciliada por <NombreUsuario nombre={c.conciliada_por_nombre} /> el {formatFechaSolo(c.conciliada_en)}
                   </div>
                 )}
 

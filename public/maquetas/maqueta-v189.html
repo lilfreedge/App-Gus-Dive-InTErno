@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Maqueta V189 Bot Gus</title>
+<meta name="claude:search" content="Maqueta con cuatro animales marinos robóticos para el ícono del usuario bot (pulpo, tortuga, tiburón y cangrejo), grandes y chiquitos al lado del nombre, y el tono final del aviso rojo del menú en las dos apps.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f6f8,#12171c);--ink:light-dark(#1a2733,#e8edf1);--sub:light-dark(#5c6b78,#a9b4bd);--line:light-dark(#dfe6ea,#2c3640);--verde:#1f8f4e;--verdeF:light-dark(#e6f5ec,#173a27)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;overflow-x:clip}
+main{max-width:1160px;margin:0 auto;padding:16px}
+h1{font-size:28px;line-height:1.1;margin:8px 0 4px}
+.lead,.intro{color:var(--sub);margin:0 0 12px;font-size:15px}
+.verde{display:inline-block;background:var(--verdeF);border:2px solid var(--verde);border-radius:6px;padding:0 6px;font-size:13px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}
+.tabs button{font:inherit;font-size:15px;min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:light-dark(#fff,#1c242b);color:var(--ink);cursor:pointer}
+.tabs button[aria-selected=true]{background:#1d3b5e;color:#fff;border-color:#1d3b5e}
+.pane h2{font-size:20px;margin:6px 0}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px}
+.rc{background:light-dark(#fff,#1c242b);border:1px solid var(--line);border-radius:14px;padding:14px}
+.big{width:92px;height:92px;color:#1d3b5e;background:#eef2f5;border-radius:16px;display:grid;place-items:center}
+.big svg{width:66px;height:66px}
+.rc h3{margin:10px 0 2px;font-size:17px}
+.rc p{margin:0 0 8px;font-size:14px;color:var(--sub)}
+.en{color-scheme:light;background:#fff;color:#1a2733;border:1px solid #dfe6ea;border-radius:10px;padding:8px 10px;font-size:13.5px;margin-top:6px}
+.en.no{background:#fff8e1;border-color:#f0d98a}.en.no small{color:#7a6a2e;font-size:12px}
+.bot{display:inline-flex;align-items:center;gap:3px;font-weight:700;vertical-align:-4px}
+.bot svg{width:19px;height:19px;flex:none}
+.lab{font-weight:700;font-size:14px;margin:0 0 6px}.lab.n{color:var(--verde)}
+.bar{color-scheme:light;color:#fff;padding:12px;border-radius:14px}
+.nav{display:flex;gap:6px;flex-wrap:wrap}
+.nav span{background:rgba(255,255,255,.12);border-radius:999px;padding:6px 11px;font-size:13px;font-weight:700;color:#d6e1ea}
+.nav i{font-style:normal;display:inline-block;margin-left:6px;min-width:22px;text-align:center;border-radius:999px;font-size:11.5px;font-weight:800;line-height:17px;padding:0 6px}
+</style>
+</head>
+<body>
+<main>
+<h1>Maqueta V189</h1>
+<p class="lead">El animal robótico de "Bot Gus" y el tono del aviso rojo. Datos de ejemplo.</p>
+<div class="tabs" role="tablist">
+<button role="tab" aria-selected="true" data-t="t1">1. Animal robótico</button>
+<button role="tab" aria-selected="false" data-t="t2">2. Tono del rojo</button>
+</div>
+<section class="pane" id="t1">
+<h2>1. ¿Cuál es Bot Gus?</h2>
+<p class="intro">Cuatro animales del mar, todos con antena o piezas de robot. Te recomiendo el pulpo: tiene muchos brazos, y a este bot le vas a ir dando más tareas. Además es el que mejor se distingue en chiquito.</p>
+<div class="g" id="r"></div>
+</section>
+<section class="pane" id="t2" hidden>
+<h2>2. El rojo de siempre, menos intenso</h2>
+<p class="intro">Rojo lleno con el número en blanco, como el primero, pero un tono más bajo. Va igual en las dos apps.</p>
+<div class="g">
+<div><div class="lab">El viejo (V187)</div><div class="bar" style="background:#1d3b5e"><div class="nav"><span>Inicio</span><span>Más<i style="background:#e0261b;color:#fff">+3</i></span></div></div></div>
+<div><div class="lab">El rosado (V188)</div><div class="bar" style="background:#1d3b5e"><div class="nav"><span>Inicio</span><span>Más<i style="background:#fde3df;color:#b3261e">+3</i></span></div></div></div>
+<div><div class="lab n">Como quedó · Equipos de clientes</div><div class="bar" style="background:#1d3b5e"><div class="nav"><span>Inicio</span><span>Más<i style="background:#e5534b;color:#fff">+3</i></span></div></div></div>
+<div><div class="lab n">Como quedó · App Interno</div><div class="bar" style="background:#36454f"><div class="nav"><span>Inicio</span><span>Más<i style="background:#e5534b;color:#fff">+2</i></span></div></div></div>
+</div>
+</section>
+</main>
+<script>
+{
+const I={
+pulpo:'<path d="M6 13V11a6 6 0 0 1 12 0v2"/><path d="M12 5V3.6"/><circle cx="12" cy="2.4" r=".9"/><rect x="8.7" y="9.6" width="2" height="2" rx=".3" fill="currentColor" stroke="none"/><rect x="13.3" y="9.6" width="2" height="2" rx=".3" fill="currentColor" stroke="none"/><path d="M6 13c0 3-1 4.5-3.5 5"/><path d="M10 14c0 3-.6 5-2.5 7"/><path d="M14 14c0 3 .6 5 2.5 7"/><path d="M18 13c0 3 1 4.5 3.5 5"/>',
+tortuga:'<path d="M2.5 16c0-5 3.6-8.5 7.8-8.5S18 11 18 16z"/><path d="M7 16l1.6-4.2h3.4L13.6 16"/><path d="M18 12.5h1.2a2.3 2.3 0 0 1 0 4.6H18"/><path d="M5.5 16v3M14.5 16v3"/><path d="M10.3 7.5V5"/><circle cx="10.3" cy="3.8" r=".9"/>',
+tiburon:'<path d="M2 14.5c4-3.5 10-4.5 14.5-2.3L21.5 8l-1.3 6 1.3 5-5-2.6C11.5 18.8 6 17.8 2 14.5z"/><path d="M8.5 11.3 11.5 6l2.2 5"/><rect x="5.6" y="12.6" width="1.9" height="1.9" rx=".3" fill="currentColor" stroke="none"/><path d="M10.5 13.5v2.6M13 13.3v2.6"/>',
+cangrejo:'<path d="M6 14.5c0-3 2.7-5 6-5s6 2 6 5-2.7 4.5-6 4.5-6-1.500-6-4.500z"/><rect x="9" y="12.600" width="1.900" height="1.900" rx=".3" fill="currentColor" stroke="none"/><rect x="13.100" y="12.600" width="1.900" height="1.900" rx=".3" fill="currentColor" stroke="none"/><path d="M12 9.500V6.800"/><circle cx="12" cy="5.600" r=".9"/><path d="M6.500 12.500 4 9.500"/><path d="M2.500 5.500c-1 2.500 0 4 1.700 4s2.800-1.500 1.800-4L4.300 7.300z"/><path d="M17.500 12.500 20 9.500"/><path d="M21.500 5.500c1 2.500 0 4-1.700 4s-2.800-1.500-1.800-4l1.700 1.800z"/><path d="M7.500 18 5.500 20.500M16.500 18l2 2.500"/>'};
+const T={pulpo:['A · Pulpo','Muchos brazos para muchas tareas.'],tortuga:['B · Tortuga','Va con calma y revisa todo.'],tiburon:['C · Tiburón','Con aleta y branquias de máquina.'],cangrejo:['D · Cangrejo','Con pinzas y antena.']};
+const svg=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+document.getElementById('r').innerHTML=Object.entries(I).map(([k,p])=>`<div class="rc"><div class="big">${svg(p)}</div><h3>${T[k][0]}</h3><p>${T[k][1]}</p><div class="en">Conciliada por <span class="bot">${svg(p)}Bot Gus</span> el 28 dic 2026</div><div class="en no"><small>Nota · <span class="bot">${svg(p)}Bot Gus</span> · 28 dic, 15:02</small><br>La factura también trae una careta.</div></div>`).join('');
+document.addEventListener('click',e=>{const t=e.target.closest('.tabs button');if(!t)return;document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',x===t));document.querySelectorAll('.pane').forEach(p=>p.hidden=p.id!==t.dataset.t)});
+}
+</script>
+</body>
+</html>

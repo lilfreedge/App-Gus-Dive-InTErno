@@ -1,6 +1,7 @@
 "use client";
 
 import { facturaValida, motivoNoConciliable } from "@/lib/conciliacion";
+import BotonFacturarADM from "@/components/BotonFacturarADM";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
@@ -1923,7 +1924,12 @@ export default function EditarSeguimientoForm({
             <label style={{ marginTop: 10 }}>
               Factura de repuesto o servicio <span className="req">*</span>
             </label>
-            <input type="text" value={draftFactura} onChange={(e) => setDraftFactura(e.target.value)} />
+            {/* V148 (maqueta V187 "C" y V188, "sí ok"): "Facturar en ADM" al lado
+                de donde se escribe el No. de factura (todavía sin funcionar). */}
+            <div className="factura-adm factura-adm-cierre">
+              <input type="text" value={draftFactura} onChange={(e) => setDraftFactura(e.target.value)} />
+              <BotonFacturarADM />
+            </div>
             {ordenLocal.cotizacion && (
               <div className="hint-text">Cotización de esta orden: {ordenLocal.cotizacion}. Aquí va el No. de la factura de ADM.</div>
             )}

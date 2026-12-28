@@ -1,6 +1,7 @@
 "use client";
 
 import FechaHoy from "@/components/FechaHoy";
+import { textoAvisoLlenados } from "@/lib/conciliacion";
 import { useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -21,6 +22,7 @@ export default function TopbarClient({
   ordenMenu,
   menuPersonalizado,
   inicio = "/dashboard",
+  porConciliar = 0,
 }) {
   const router = useRouter();
   const pathname = usePathname();
@@ -208,6 +210,12 @@ export default function TopbarClient({
               }
             >
               {l.label}
+              {/* V148 ("5. sí"): facturas de llenados con más de 7 días sin conciliar. */}
+              {l.href === "/mas" && porConciliar > 0 && (
+                <span className="nav-aviso" title={textoAvisoLlenados(porConciliar)} aria-label={textoAvisoLlenados(porConciliar)}>
+                  +{porConciliar > 99 ? "99" : porConciliar}
+                </span>
+              )}
             </Link>
           );
         })}

@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import AppHeaderClientes from "@/components/AppHeaderClientes";
 import NavArrowsClientesServer from "@/components/NavArrowsClientesServer";
 import { IconCatalog, IconReport, IconHistory, IconClipboard, IconPhone, IconBook, IconReceipt } from "@/components/icons";
+import { contarPorConciliarViejas, textoAvisoConciliar } from "@/lib/conciliacion";
 
 // Hub "Más" de App Clientes (23-sep-2026, pedido explícito: "agregar un
 // botón de 'mas' al lado de historial de ordenes... igual como que en
@@ -157,6 +158,8 @@ export default async function MasClientesPage() {
   // V30: sin ninguna opción, "Más" ya no sale en el menú -- si se entra
   // escribiendo la dirección, de vuelta a Inicio.
   if (opcionesVisibles.length === 0) redirect("/app-clientes");
+  // V147 (maqueta V187, pestaña 3): el mismo aviso rojo en la tarjeta de Conciliación.
+  const porConciliar = opcionesVisibles.some((o) => o.href === "/app-clientes/conciliacion") ? await contarPorConciliarViejas(supabase) : 0;
 
   return (
     <div>
@@ -179,6 +182,11 @@ export default async function MasClientesPage() {
                 {/* V38: sin la descripción debajo ("vamos a quitar las letricas"). */}
                 <div className="hub-link-title">{o.titulo}</div>
               </div>
+              {o.href === "/app-clientes/conciliacion" && porConciliar > 0 && (
+                <span className="nav-aviso hub-aviso" title={textoAvisoConciliar(porConciliar)} aria-label={textoAvisoConciliar(porConciliar)}>
+                  +{porConciliar > 99 ? "99" : porConciliar}
+                </span>
+              )}
             </div>
           </Link>
         ))}

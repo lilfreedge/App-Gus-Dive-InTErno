@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Maqueta V185 Bot Gus</title>
+<meta name="claude:search" content="Maqueta del ícono de robot al lado del nombre del usuario bot en la app: en la conciliación, en las notas y en la bitácora de la orden. Compara hoy y después en dos teléfonos.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f6f8,#12171c);--ink:light-dark(#1a2733,#e8edf1);--sub:light-dark(#5c6b78,#a9b4bd);--line:light-dark(#dfe6ea,#2c3640);--verde:#1f8f4e;--verdeF:light-dark(#e6f5ec,#173a27)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;overflow-x:clip}
+main{max-width:1100px;margin:0 auto;padding:16px}
+h1{font-size:28px;line-height:1.1;margin:8px 0 4px}
+.lead{color:var(--sub);margin:0 0 14px;font-size:15px}
+.verde{display:inline-block;background:var(--verdeF);border:2px solid var(--verde);border-radius:6px;padding:0 6px;font-size:13px}
+.dos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:16px}
+.lab{font-weight:700;font-size:14px;margin:0 0 6px}.lab.n{color:var(--verde)}
+.tel{color-scheme:light;background:#fff;color:#1a2733;border:1px solid #dfe6ea;border-radius:18px;overflow:hidden;max-width:400px}
+.bar{padding:12px 14px;color:#fff;font-weight:700;font-size:15px;background:#0a3d62}
+.cu{padding:12px;background:#f4f6f8}
+.sec{font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#5c6b78;margin:12px 0 6px}
+.sec:first-child{margin-top:0}
+.co{background:#fff;border:1px solid #dfe6ea;border-left:4px solid #1f8f4e;border-radius:14px;padding:12px}
+.n{font-size:20px;font-weight:800}
+.quien{margin-top:6px;font-size:13px;font-weight:700;color:#1f8f4e}
+.nota{margin-top:8px;background:#fff8e1;border:1px solid #f0d98a;border-radius:10px;padding:8px 10px;font-size:14px}
+.nota small{display:block;color:#7a6a2e;font-size:12px;margin-bottom:2px}
+.bit{background:#fff;border:1px solid #dfe6ea;border-radius:12px;padding:8px 12px;font-size:14px}
+.bit div{padding:6px 0;border-top:1px solid #eef2f5}.bit div:first-child{border-top:0}
+.bit>div>span{color:#5c6b78;font-size:12.5px;display:block}
+.bot{display:inline-flex;align-items:center;gap:3px;vertical-align:-2px}
+.bot svg{width:15px;height:15px;flex:none}
+.nuevo{outline:2px solid #1f8f4e;outline-offset:1px;background:#e6f5ec;border-radius:5px;padding:0 2px}
+.q{margin-top:16px;background:light-dark(#fff,#1c242b);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:15px}
+.q b{display:block;margin-bottom:4px}
+</style>
+</head>
+<body>
+<main>
+<h1>Maqueta V185</h1>
+<p class="lead">Ícono de robot al lado de "Bot Gus" en toda la app. <span class="verde">Lo verde</span> solo marca lo nuevo. Datos de ejemplo.</p>
+<div class="dos">
+<div><div class="lab">Hoy</div><div class="tel"><div class="bar">Equipos de clientes</div><div class="cu" id="hoy"></div></div></div>
+<div><div class="lab n">Después</div><div class="tel"><div class="bar">Equipos de clientes</div><div class="cu" id="desp"></div></div></div>
+</div>
+<div class="q"><b>Por qué un ícono y no el emoji</b>La app no usa emojis: cada celular y cada computadora los dibuja distinto (en algunos sale en colores, en otros como un cuadrito). El ícono es un dibujo nuestro, del mismo estilo que los demás íconos de la app, y se ve igual en todos lados.</div>
+<div class="q"><b>Cómo sabe la app que es un bot</b>Por el nombre: a todo usuario cuyo nombre empiece con "Bot" le sale el robot. Así no hace falta nada más; si mañana creas otro, por ejemplo "Bot Inventario", también le sale.</div>
+</main>
+<script>
+{
+const robot='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 8V4"/><circle cx="12" cy="3" r="1"/><circle cx="9" cy="13" r="1.2" fill="currentColor" stroke="none"/><circle cx="15" cy="13" r="1.2" fill="currentColor" stroke="none"/><path d="M9.5 17h5"/><path d="M2 13v3M22 13v3"/></svg>';
+const n=b=>b?`<span class="bot nuevo">${robot}Bot Gus</span>`:'Bot Gus';
+const pinta=b=>`<div class="sec">Más › Conciliación › Conciliadas</div><div class="co"><span class="n">No. 02190 · 2020</span><div class="nota"><small>Nota · ${n(b)} · 28 dic 2026, 15:02</small>La factura también trae una careta (producto de la tienda).</div><div class="quien">Conciliada por ${n(b)} el 28 dic 2026</div></div><div class="sec">Bitácora de la orden No. 02190</div><div class="bit"><div>Orden conciliada · Factura 2020<span>28 dic 2026 · ${n(b)}</span></div><div>Nota de conciliación: La factura también trae una careta<span>28 dic 2026 · ${n(b)}</span></div><div>Entregada al cliente<span>23 oct 2026 · Gugi</span></div></div><div class="sec">Notas internas de la orden</div><div class="nota" style="background:#fff;border-color:#dfe6ea"><small>${n(b)} · 28 dic 2026, 15:03</small>Revisada contra ADM.</div>`;
+document.getElementById('hoy').innerHTML=pinta(false);
+document.getElementById('desp').innerHTML=pinta(true);
+}
+</script>
+</body>
+</html>

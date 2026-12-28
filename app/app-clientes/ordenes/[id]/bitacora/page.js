@@ -1,4 +1,5 @@
 import Link from "next/link";
+import NombreUsuario from "@/components/NombreUsuario";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { requirePermiso, tieneAcceso } from "@/lib/roles";
@@ -105,7 +106,7 @@ export default async function BitacoraOrdenPage({ params }) {
                 <div key={`l-${l.id}`} className="card">
                   <div className="list-item-top">
                     <span className="list-item-title">
-                      {l.quien} leyó la nota de {l.autor}
+                      <NombreUsuario nombre={l.quien} /> leyó la nota de <NombreUsuario nombre={l.autor} />
                     </span>
                   </div>
                   <div style={{ fontSize: 14, marginTop: 4 }}>&quot;{l.texto.length > 160 ? `${l.texto.slice(0, 160)}…` : l.texto}&quot;</div>
@@ -134,7 +135,14 @@ export default async function BitacoraOrdenPage({ params }) {
                 <div className="hint-text" style={{ marginTop: 6 }}>
                   {formatFechaDDMMAAAADeDate(e.fecha)}
                   {/* V32: quién lo hizo (las entradas de la cotización lo guardan). */}
-                  {e.usuario ? ` · ${e.usuario}` : ""}
+                  {e.usuario ? (
+                    <>
+                      {" · "}
+                      <NombreUsuario nombre={e.usuario} />
+                    </>
+                  ) : (
+                    ""
+                  )}
                 </div>
               </div>
             );

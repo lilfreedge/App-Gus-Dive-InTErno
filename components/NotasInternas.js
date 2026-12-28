@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { IconLock } from "@/components/icons";
+import NombreUsuario from "@/components/NombreUsuario";
 import { formatFecha } from "@/lib/format";
 
 // V50 -- Notas internas de una orden (nota "App Gus interno": "me gustaría
@@ -99,7 +100,7 @@ export default function NotasInternas({ ordenId, nombre = "", puedeQuitarTodas =
         <div key={n.id} className={`nota-i${nueva ? " nota-i-nueva" : ""}`}>
           <div className="nota-i-meta">
             <span>
-              {n.nombre || "—"} · {formatFecha(n.creado_en)}
+              <NombreUsuario nombre={n.nombre} /> · {formatFecha(n.creado_en)}
               {nueva && <span className="nota-i-badge">Nueva</span>}
             </span>
             {(n.user_id === yoId || puedeQuitarTodas) &&

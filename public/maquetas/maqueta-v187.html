@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Maqueta V187 conciliación</title>
+<meta name="claude:search" content="Maqueta interactiva de App Equipos de clientes: más lugares para el botón Facturar en ADM, órdenes con la misma factura juntas en la conciliación con confirmación, contador rojo de pendientes con más de 7 días y opciones de ícono de robot para el usuario bot.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f6f8,#12171c);--ink:light-dark(#1a2733,#e8edf1);--sub:light-dark(#5c6b78,#a9b4bd);--line:light-dark(#dfe6ea,#2c3640);--verde:#1f8f4e;--verdeF:light-dark(#e6f5ec,#173a27)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;overflow-x:clip}
+main{max-width:1240px;margin:0 auto;padding:16px}
+h1{font-size:28px;line-height:1.1;margin:8px 0 4px}
+.lead{color:var(--sub);margin:0 0 10px;font-size:15px}
+.verde{display:inline-block;background:var(--verdeF);border:2px solid var(--verde);border-radius:6px;padding:0 6px;font-size:13px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}
+.tabs button{font:inherit;font-size:15px;min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:light-dark(#fff,#1c242b);color:var(--ink);cursor:pointer}
+.tabs button[aria-selected=true]{background:#1d3b5e;color:#fff;border-color:#1d3b5e}
+.pane h2{font-size:20px;margin:6px 0}
+.intro{color:var(--sub);margin:0 0 12px;font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:16px}
+.lab{font-weight:700;font-size:14px;margin:0 0 6px}.lab.n{color:var(--verde)}
+.tel{color-scheme:light;background:#fff;color:#1a2733;border:1px solid #dfe6ea;border-radius:18px;overflow:hidden}
+.cu{padding:12px;background:#f4f6f8}
+.h1{font-size:18px;font-weight:800;margin:0 0 8px;color:#1d3b5e}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.bp{background:#1d3b5e;color:#fff;border-radius:10px;padding:8px 11px;font-weight:700;font-size:13px}
+.bs{background:#fff;border:1px solid #d5dde3;border-radius:10px;padding:7px 11px;font-weight:700;font-size:12.5px;color:#1d3b5e}
+.boff{background:#fff;border:1px solid #e3e8ec;border-radius:10px;padding:7px 11px;font-weight:700;font-size:12px;color:#9aa6b0;display:inline-block}
+.card{background:#fff;border:1px solid #dfe6ea;border-radius:14px;padding:12px;margin-top:10px}
+.lbl{font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#5c6b78}
+.campo{margin-top:8px}.campo input{width:100%;font:inherit;font-size:15px;border:1px solid #c9d3da;border-radius:8px;padding:7px 9px;background:#fff}
+.nuevo{outline:2px solid #1f8f4e;outline-offset:2px;background-color:#e6f5ec;border-radius:10px}
+.co{background:#fff;border:1px solid #dfe6ea;border-radius:14px;padding:12px;margin-bottom:10px}
+.co.hecha{border-left:4px solid #1f8f4e}
+.n{font-size:19px;font-weight:800}
+.sub{font-size:12px;color:#5c6b78}
+.cd{margin-top:8px;background:#eef2f5;border-radius:10px;padding:8px 10px;font-size:13.5px}
+.cd b{margin-right:6px}
+.ord{border-top:1px solid #e3e9ed;padding-top:8px;margin-top:8px}
+.ord:first-of-type{border-top:0}
+.bts{display:flex;gap:8px;margin-top:10px}
+.bts button{flex:1;font:inherit;font-size:14.5px;min-height:44px;border-radius:10px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.b1{background:#1d3b5e;color:#fff;border:0}.b2{background:#eef2f5;color:#1d3b5e;border:0}
+.b1 svg{width:17px;height:17px}
+.conf{margin-top:10px;padding:10px;font-size:14px}
+.toast{margin-top:8px;background:#2b3640;color:#fff;border-radius:10px;padding:10px 12px;font-size:14px;display:flex;justify-content:space-between;gap:10px;align-items:center}
+.toast button{background:none;border:0;color:#ffd27a;font:inherit;font-weight:700;cursor:pointer;min-height:36px}
+.quien{margin-top:8px;font-size:13px;font-weight:700;color:#1f8f4e;display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.lnk{font:inherit;font-size:13px;background:none;border:0;color:#1d3b5e;text-decoration:underline;cursor:pointer;padding:6px 0;min-height:36px}
+.nota{display:flex;gap:6px;align-items:center;color:#1d3b5e;font-size:14px;margin-top:8px}
+.bar{background:#1d3b5e;color:#fff;padding:10px 12px}
+.bar .t{font-weight:800;font-size:15px;color:#e05a3a}
+.nav{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.nav span{background:rgba(255,255,255,.12);border-radius:999px;padding:5px 10px;font-size:12.5px;font-weight:700;color:#d6e1ea;display:inline-flex;align-items:center;gap:5px;position:relative}
+.rojo{display:inline-block;min-width:22px;text-align:center;background:#e0261b;color:#fff;border-radius:999px;font-size:11px;font-weight:800;padding:1px 6px;line-height:16px;cursor:help;box-shadow:0 0 0 2px rgba(224,38,27,.25)}
+.tip{position:absolute;top:calc(100% + 8px);right:0;width:230px;background:#1a2733;color:#fff;font-weight:500;font-size:12.5px;line-height:1.35;border-radius:8px;padding:8px 10px;z-index:3;box-shadow:0 6px 16px rgba(0,0,0,.25)}
+.hub{background:#fff;border:1px solid #dfe6ea;border-radius:14px;padding:12px;margin-bottom:10px;display:flex;align-items:center;gap:10px;font-weight:800;color:#1d3b5e;font-size:15px;position:relative}
+.ic{width:32px;height:32px;border-radius:50%;background:#1d3b5e;flex:none}
+.dias{display:inline-block;background:#fde8e6;color:#b3261e;border-radius:999px;font-size:11.5px;font-weight:800;padding:1px 8px;margin-left:6px;vertical-align:middle}
+.rob{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:14px}
+.rc{background:light-dark(#fff,#1c242b);border:1px solid var(--line);border-radius:14px;padding:14px}
+.rc .big{width:64px;height:64px;color:#1d3b5e;background:#eef2f5;border-radius:14px;display:grid;place-items:center}
+.rc .big svg{width:42px;height:42px}
+.rc h3{margin:10px 0 2px;font-size:16px}
+.rc p{margin:0 0 8px;font-size:13.5px;color:var(--sub)}
+.en{color-scheme:light;background:#fff;color:#1a2733;border:1px solid #dfe6ea;border-radius:10px;padding:8px 10px;font-size:13.5px}
+.bot{display:inline-flex;align-items:center;gap:3px;font-weight:700;vertical-align:-3px}
+.bot svg{width:16px;height:16px;flex:none}
+.q{margin-top:16px;background:light-dark(#fff,#1c242b);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:15px}
+.q b{display:block;margin-bottom:4px}
+button:focus-visible{outline:3px solid #f0a500;outline-offset:2px}
+</style>
+</head>
+<body>
+<main>
+<h1>Maqueta V187</h1>
+<p class="lead">Tus respuestas de la V186 y la foto de las órdenes 2205 y 2206. <span class="verde">Lo verde</span> solo marca lo nuevo. Datos de ejemplo.</p>
+<div class="tabs" role="tablist">
+<button role="tab" aria-selected="true" data-t="t1">1. Facturar en ADM</button>
+<button role="tab" aria-selected="false" data-t="t2">2. Misma factura, juntas</button>
+<button role="tab" aria-selected="false" data-t="t3">3. Aviso rojo</button>
+<button role="tab" aria-selected="false" data-t="t4">4. Robot</button>
+<button role="tab" aria-selected="false" data-t="t5">5. "Cot." en rojo</button>
+</div>
+
+<section class="pane" id="t1">
+<h2>1. Otros lugares para "Facturar en ADM"</h2>
+<p class="intro">C (te la recomiendo): al cerrar la orden, al lado de donde se escribe el No. de factura. Es justo el momento de facturar: cuando se conecte con ADM, el botón haría la factura y llenaría el número solo. D: arriba, en la misma línea del título, pegado a la derecha (en computadora). E: una tarjeta "Facturación" al final de la ficha, con los códigos a cobrar, el No. de factura y el botón.</p>
+<div class="grid">
+<div><div class="lab">Hoy (ficha)</div><div class="tel"><div class="cu" id="f0"></div></div></div>
+<div><div class="lab n">C · al cerrar la orden</div><div class="tel"><div class="cu" id="fc"></div></div></div>
+<div><div class="lab n">D · al lado del título</div><div class="tel"><div class="cu" id="fd"></div></div></div>
+<div><div class="lab n">E · tarjeta Facturación</div><div class="tel"><div class="cu" id="fe"></div></div></div>
+</div>
+</section>
+
+<section class="pane" id="t2" hidden>
+<h2>2. Órdenes con la misma factura, juntas</h2>
+<p class="intro">Si varias órdenes tienen el mismo No. de factura, salen en una sola tarjeta: la factura arriba y cada orden con sus códigos a cobrar, para revisarlas juntas en ADM. "Conciliar las 2" concilia las dos a la vez, y solo en este caso pregunta antes. Una orden sola se concilia de una vez, como hoy. Después de conciliar, sale abajo un aviso con "Deshacer". La nota que pongas aquí queda en las dos órdenes. Toca "Conciliar las 2".</p>
+<div class="grid">
+<div><div class="lab">Hoy (tu foto)</div><div class="tel"><div class="cu" id="g0"></div></div></div>
+<div><div class="lab n">Después</div><div class="tel"><div class="cu" id="g1"></div></div></div>
+</div>
+</section>
+
+<section class="pane" id="t3" hidden>
+<h2>3. Aviso rojo de órdenes sin conciliar</h2>
+<p class="intro">El número va en rojo, como una notificación. Solo cuenta las órdenes que tienen más de 7 días entregadas y todavía no se han conciliado. Si pones el cursor encima (en la computadora), te dice qué es. Dentro de Conciliación, esas órdenes salen con "Hace 12 días" en rojo. Pon el cursor sobre el número rojo.</p>
+<div class="grid">
+<div><div class="lab">Hoy</div><div class="tel" id="a0"></div></div>
+<div><div class="lab n">Después</div><div class="tel" id="a1"></div></div>
+</div>
+</section>
+
+<section class="pane" id="t4" hidden>
+<h2>4. El robot de "Bot Gus"</h2>
+<p class="intro">Cuatro dibujos para escoger. Sale chiquito al lado del nombre en "Conciliada por", en las notas y en la bitácora. No es el emoji: la app no usa emojis porque cada celular los dibuja distinto; este es un dibujo del mismo estilo que los demás íconos de la app. Sale a todo usuario cuyo nombre empiece con "Bot".</p>
+<div class="rob" id="r"></div>
+</section>
+
+<section class="pane" id="t5" hidden>
+<h2>5. Cuando es la cotización, que diga "Cot."</h2>
+<p class="intro">En Conciliación, si el número que tiene la orden es el de la cotización, en vez de "Fact. 2111" dice "Cot. 2111", en rojo. La app le quita "Fact." (o "Factura", "F.") al principio y le pone "Cot.". Si el número no trae nada delante, igual le pone "Cot.". En la base no cambia nada: es solo cómo se ve.</p>
+<div class="grid">
+<div><div class="lab">Hoy (tu foto)</div><div class="tel"><div class="cu" id="k0"></div></div></div>
+<div><div class="lab n">Después</div><div class="tel"><div class="cu" id="k1"></div></div></div>
+</div>
+</section>
+</main>
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const ok='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>';
+const lapiz='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>';
+// 1
+const titulo='<div class="h1">No. 2217 — Regulador</div>';
+const botones='<div class="row"><span class="bp">Actualizar estado de orden</span><span class="bs">Ver recibo de la orden</span></div>';
+const fichaCods='<div class="card"><span class="lbl">Códigos a cobrar</span><div>REG-5126 Mantenimiento regulador</div></div>';
+$('#f0').innerHTML=titulo+botones+'<div style="margin-top:8px"><span class="boff">Facturar en ADM · Próximamente</span></div>'+fichaCods;
+$('#fc').innerHTML='<div class="h1">Actualizar estado de orden</div><div class="card"><span class="lbl">Cerrar orden</span><div class="campo"><small class="sub">No. de factura de ADM</small><div class="row" style="flex-wrap:nowrap"><input value="" placeholder="Ej. 2163" aria-label="No. de factura"><span class="boff nuevo" style="white-space:nowrap">Facturar en ADM · Próximamente</span></div></div><div class="sub" style="margin-top:6px">Cotización de esta orden: 0839.</div><div class="campo"><small class="sub">Quién lo recibe</small><input aria-label="Quién lo recibe"></div></div>';
+$('#fd').innerHTML='<div class="row" style="justify-content:space-between;align-items:flex-start"><div class="h1" style="margin:0">No. 2217 — Regulador</div><span class="boff nuevo">Facturar en ADM · Próximamente</span></div><div style="margin-top:8px">'+botones+'</div>'+fichaCods;
+$('#fe').innerHTML=titulo+botones+fichaCods+'<div class="card nuevo"><span class="lbl">Facturación</span><div style="font-size:13.5px;margin-top:4px">Códigos a cobrar: REG-5126<br>No. de factura: —</div><div style="margin-top:8px"><span class="boff">Facturar en ADM · Próximamente</span></div></div>';
+// 2
+const cliente='TECNOTEC EIRL (GEOVANNI TORRES) · Regulador · SHERWOOD · entregada el 1 dic 2026';
+const sola=n=>`<div class="co"><span class="lbl">Orden</span> <span class="lbl" style="margin-left:60px">Factura</span><div class="n">No. ${n} · 2163</div><div class="cd"><b>REG-5126</b>MANTENIMIENTO REGULADOR</div><div class="sub" style="margin-top:6px">${cliente}</div><div class="nota">${lapiz}Agregar nota</div><div class="bts"><button class="b2">Ver orden</button><button class="b1">${ok}Conciliar</button></div></div>`;
+$('#g0').innerHTML='<div class="sub" style="margin-bottom:6px">Más › Conciliación › Por conciliar</div>'+sola('2205')+sola('2206');
+let g=0;
+function g1(){
+ const ords=['2205','2206'].map(n=>`<div class="ord"><span class="lbl">Orden</span><div style="font-weight:800;font-size:16px">No. ${n} <button class="lnk" style="font-size:12.5px;margin-left:6px">Ver orden</button></div><div class="cd" style="margin-top:4px"><b>REG-5126</b>MANTENIMIENTO REGULADOR</div></div>`).join('');
+ let pie='';
+ if(g===0)pie=`<div class="bts"><button class="b1" data-a="g1">${ok}Conciliar las 2</button></div>`;
+ if(g===1)pie=`<div class="conf nuevo"><b>¿Conciliar las 2 órdenes (No. 2205 y No. 2206) con la factura 2163?</b><div class="bts"><button class="b1" data-a="g2">${ok}Sí, conciliar las 2</button><button class="b2" data-a="g0">No</button></div></div>`;
+ if(g===2)pie=`<div class="quien">${ok.replace('stroke-width="3"','stroke-width="3" width="15" height="15"')}Las 2 conciliadas por Pipe el 28 dic 2026</div>`;
+ $('#g1').innerHTML=`<div class="sub" style="margin-bottom:6px">Más › Conciliación › ${g===2?'Conciliadas':'Por conciliar'}</div><div class="co nuevo${g===2?' hecha':''}" style="background:#fff"><span class="lbl">Factura</span><div class="n">2163 <span class="sub" style="font-weight:700">· 2 órdenes</span></div><div class="sub">${cliente.replace(' · Regulador · SHERWOOD','')}</div>${ords}<div class="nota">${lapiz}Agregar nota (queda en las 2)</div>${pie}</div>${g===2?'<div class="toast nuevo">Órdenes 2205 y 2206 conciliadas.<button data-a="g0">Deshacer</button></div>':''}`;
+}
+// 3
+let tip=false;
+const msg='Órdenes entregadas hace más de 7 días que todavía no se han conciliado. Toca para ir a Conciliación.';
+const cab=(n)=>`<div class="bar"><div class="t">GUS</div><div class="nav"><span>Inicio</span><span>Registro de Órdenes</span><span>Listado de clientes</span><span>Más${n?` <i class="rojo nuevo" style="font-style:normal;border-radius:999px" data-tip="1" title="${msg}">+3</i>`:''}${n&&tip?`<span class="tip">${msg}</span>`:''}</span></div></div>`;
+const mas=(n)=>`<div class="cu"><div class="h1">Más</div><div class="hub"><span class="ic"></span>Historial de órdenes</div><div class="hub"><span class="ic"></span>Conciliación${n?` <i class="rojo nuevo" style="font-style:normal;margin-left:auto;border-radius:999px" title="${msg}">+3</i>`:''}</div>${n?`<div class="co"><div class="sub" style="margin-bottom:4px">Dentro de Conciliación:</div><div class="n" style="font-size:16px">No. 02190 · 2020<span class="dias nuevo">Hace 12 días</span></div></div>`:''}</div>`;
+function a(){$('#a0').innerHTML=cab(0)+mas(0);$('#a1').innerHTML=cab(1)+mas(1);}
+document.addEventListener('mouseover',e=>{if(e.target.closest('[data-tip]')&&!tip){tip=true;a()}});
+document.addEventListener('mouseout',e=>{if(e.target.closest('[data-tip]')&&tip){tip=false;a()}});
+// 4
+const R={
+ A:['Cabeza con antena','Cuadrado, con antena y boca. Es el de la V185.','<rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 8V4"/><circle cx="12" cy="3" r="1"/><circle cx="9" cy="13" r="1.2" fill="currentColor" stroke="none"/><circle cx="15" cy="13" r="1.2" fill="currentColor" stroke="none"/><path d="M9.5 17h5"/><path d="M2 13v3M22 13v3"/>'],
+ B:['Cabeza redonda','Más amigable: redonda, con orejas y sonrisa.','<circle cx="12" cy="13" r="8"/><path d="M12 5V2.5"/><circle cx="12" cy="2" r="1"/><circle cx="9" cy="12" r="1.2" fill="currentColor" stroke="none"/><circle cx="15" cy="12" r="1.2" fill="currentColor" stroke="none"/><path d="M9 16c1.5 1.3 4.5 1.3 6 0"/><path d="M3 12v3M21 12v3"/>'],
+ C:['Con visor','Moderno: una sola franja como ojos.','<rect x="3" y="6" width="18" height="14" rx="4"/><rect x="6.5" y="10" width="11" height="4" rx="2"/><path d="M12 6V3"/><path d="M9 17h6"/>'],
+ D:['Robot entero','Cabeza y cuerpo; se distingue más en chiquito.','<rect x="6" y="3" width="12" height="8" rx="2"/><circle cx="10" cy="7" r="1" fill="currentColor" stroke="none"/><circle cx="14" cy="7" r="1" fill="currentColor" stroke="none"/><rect x="7" y="13" width="10" height="8" rx="2"/><path d="M4 15v3M20 15v3M12 11v2"/>']
+};
+const svg=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+$('#r').innerHTML=Object.entries(R).map(([k,[t,d,p]])=>`<div class="rc"><div class="big">${svg(p)}</div><h3>${k} · ${t}</h3><p>${d}</p><div class="en">Conciliada por <span class="bot">${svg(p)}Bot Gus</span> el 28 dic 2026</div><div class="en" style="margin-top:6px"><small style="color:#7a6a2e">Nota · <span class="bot">${svg(p)}Bot Gus</span> · 28 dic, 15:02</small></div></div>`).join('');
+document.addEventListener('click',e=>{
+ const t=e.target.closest('.tabs button');if(t){$$('.tabs button').forEach(x=>x.setAttribute('aria-selected',x===t));$$('.pane').forEach(p=>p.hidden=p.id!==t.dataset.t);return}
+ const b=e.target.closest('[data-a]');if(!b)return;const x=b.dataset.a;
+ if(x==='g1'){g=1;g1()} if(x==='g2'){g=2;g1()} if(x==='g0'){g=0;g1()}
+ if(e.target.closest('[data-tip]')){tip=!tip;a()}
+});
+document.addEventListener('click',e=>{if(e.target.closest('[data-tip]')){tip=!tip;a()}});
+const cotCard=v=>`<div class="co"><span class="lbl">Orden</span> <span class="lbl" style="margin-left:60px">Cotización</span><div class="n">No. 02198 · ${v}</div><div style="color:#c0392b;font-weight:700;font-size:13.5px">Falta el No. de factura</div><div class="cd"><b>109438</b>BOQUILLA AQUALUNG<br><b>1490</b>LP/HP PLUG</div><div class="sub" style="margin-top:6px">Emil Simon · Regulador · Mares Abyss · entregada el 17 nov 2026</div><div class="bts"><button class="b2">Ver orden</button><button class="b1" style="opacity:.55">${ok}Conciliar</button></div></div>`;
+$('#k0').innerHTML=cotCard('<span style="color:#c0392b">Fact. 2111</span>');
+$('#k1').innerHTML=cotCard('<span class="nuevo" style="color:#c0392b;padding:0 4px">Cot. 2111</span>');
+g1();a();
+}
+</script>
+</body>
+</html>
