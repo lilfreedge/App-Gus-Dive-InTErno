@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Maqueta V192 válvula del tanque</title>
+<meta name="claude:search" content="Maqueta de App Equipos de clientes: en las órdenes de tanques, marcar que también se le hace mantenimiento a la válvula; cómo se ve al registrar, en la ficha y en Actualizar estado de orden.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f6f8,#12171c);--caja:light-dark(#fff,#1c242b);--ink:light-dark(#1a2733,#e8edf1);--sub:light-dark(#5c6b78,#a9b4bd);--line:light-dark(#dfe6ea,#2c3640);--verde:light-dark(#1f8f4e,#5cc98a);--verdeF:light-dark(#e6f5ec,#173a27)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;overflow-x:clip}
+main{max-width:1240px;margin:0 auto;padding:16px}
+h1{font-size:28px;line-height:1.1;margin:8px 0 4px}
+.lead{color:var(--sub);margin:0 0 14px;font-size:15px;max-width:75ch}
+.verde{display:inline-block;background:var(--verdeF);border:2px solid var(--verde);border-radius:6px;padding:0 6px;font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:18px;align-items:start}
+.lab{font-weight:700;font-size:15px;margin:0}.exp{font-size:14px;color:var(--sub);margin:2px 0 8px;min-height:4.4em}
+.tel{color-scheme:light;background:#f4f6f8;color:#1a2733;border:1px solid #dfe6ea;border-radius:18px;padding:12px}
+.co{background:#fff;border:1px solid #dfe6ea;border-radius:14px;padding:14px;margin-bottom:12px}.co:last-child{margin-bottom:0}
+.t{font-size:18px;font-weight:800;color:#1d3b5e;margin:0 0 8px}
+label.l,.l{display:block;font-size:13px;font-weight:600;color:#5c6b78;margin:12px 0 5px}
+select,input[type=date]{width:100%;font:inherit;font-size:15px;padding:10px 11px;border:1px solid #dfe6ea;border-radius:9px;background:#fff;color:#1a2733}
+.nuevo{outline:2px solid #1f8f4e;outline-offset:3px;border-radius:10px}
+.chk{display:flex;gap:10px;align-items:center;min-height:48px;padding:10px 12px;margin-top:14px;border:1px solid #dfe6ea;border-radius:10px;background:#fff;font-weight:600;font-size:15px;cursor:pointer}
+.chk input{width:20px;height:20px;margin:0;accent-color:#1d3b5e;flex:none}
+.b1,.b2{font:inherit;border:0;border-radius:10px;min-height:44px;padding:8px 14px;font-weight:700;font-size:14.5px;cursor:pointer;width:100%;margin-top:14px}
+.b1{background:#1d3b5e;color:#fff}.b2{background:#eef2f5;color:#1d3b5e}.b1:disabled{opacity:.45;cursor:default}
+.c{padding:8px 0;border-top:1px solid #eef2f5;font-size:14.5px}.c:first-of-type{border-top:0}.c span{display:block;font-size:12.5px;color:#5c6b78}
+.chip{display:inline-block;font-size:12.5px;font-weight:700;border-radius:999px;padding:2px 10px;margin-top:3px}
+.am{background:#fff1d6;color:#7a4b00}.ok{background:#dff3e6;color:#1f7a45}
+.paso{border:1px solid #dfe6ea;border-radius:10px;padding:11px 12px;margin-top:10px;background:#fff;font-size:14.5px}
+.paso.hecho{background:#f4f6f8}.paso b{display:block}.paso small{color:#5c6b78;font-size:13px}
+.paso .fila{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.lk{background:none;border:0;font:inherit;font-size:14px;font-weight:700;color:#1d3b5e;cursor:pointer;min-height:40px;padding:4px 0}
+.msg{font-size:13.5px;color:#b3261e;font-weight:600;margin:8px 0 0}
+.q{margin-top:18px;background:var(--caja);border:1px solid var(--line);border-radius:12px;padding:12px 16px;font-size:15px;max-width:80ch}
+.q ol{margin:6px 0 0;padding-left:20px}.q li{margin:5px 0}
+.rein{background:none;border:0;color:light-dark(#1d3b5e,#9cc3ea);text-decoration:underline;font:inherit;font-size:14px;min-height:44px;cursor:pointer}
+:focus-visible{outline:3px solid #0fb5ae;outline-offset:2px}
+</style>
+</head>
+<body>
+<main>
+<h1>Maqueta V192 · La válvula del tanque</h1>
+<p class="lead">App Equipos de clientes, solo en órdenes de tanques. <span class="verde">Lo verde</span> solo marca lo nuevo. Se puede tocar: marca o desmarca la válvula en el 1 y mira cómo cambian el 2 y el 3.</p>
+<div class="grid">
+<div><p class="lab">1. Al registrar la orden</p><p class="exp">Una casilla debajo del servicio. Sale apagada: se marca solo cuando ese cliente la necesita. También se puede marcar después.</p><div class="tel" id="a"></div></div>
+<div><p class="lab">2. En la ficha de la orden</p><p class="exp">Sale al lado del servicio, para saberlo de un vistazo. Igual le sale al técnico y en el recibo del cliente.</p><div class="tel" id="b"></div></div>
+<div><p class="lab">3. En "Actualizar estado de orden"</p><p class="exp">Un paso más, como el de la inspección visual. Mientras esté pendiente, no deja poner la fecha de listo.</p><div class="tel" id="c"></div></div>
+</div>
+<button class="rein" id="r">Empezar de nuevo</button>
+<div class="q"><b>Preguntas</b><ol>
+<li>¿Así?</li>
+<li>Si la válvula está pendiente, ¿que no deje poner "listo", o que solo avise? Te recomiendo que no deje: así no se entrega un tanque sin hacerla.</li>
+<li>¿Qué código de ADM se cobra por la válvula? Si hay uno, lo pongo solo en Códigos a cobrar al marcar la casilla, y Bot Gus revisa que esté en la factura.</li>
+</ol></div>
+</main>
+<script>
+{
+const $=s=>document.querySelector(s);
+let S;const cero=()=>S={v:true,insp:true,val:false,listo:false,m:''};cero();
+const pinta=()=>{
+$('#a').innerHTML=`<div class="co"><div class="t">Registrar orden</div><p class="l" style="margin-top:0">Fecha de ingreso</p><input type="date" value="2026-12-29" aria-label="Fecha de ingreso"><p class="l">Servicio a realizar</p><select aria-label="Servicio a realizar"><option>Prueba hidrostática</option></select><label class="chk nuevo"><input type="checkbox" data-v ${S.v?'checked':''}>Mantenimiento de la válvula</label><button class="b1" tabindex="-1">Continuar</button></div>`;
+$('#b').innerHTML=`<div class="co"><div class="t">No. 2240 · Tanque</div><div class="c"><span>Cliente</span>Juan Pérez</div><div class="c"><span>Servicio a realizar</span>Prueba hidrostática${S.v?`<br><span class="chip nuevo ${S.val?'ok':'am'}" style="display:inline-block;color:${S.val?'#1f7a45':'#7a4b00'}">${S.val?'Válvula: lista':'+ Mantenimiento de la válvula'}</span>`:''}</div><div class="c"><span>Fecha de retorno a tienda</span>28/12/2026</div><div class="c"><span>Inspección visual realizada</span>Listo</div>${S.v?`<div class="c nuevo" style="padding:8px"><span>Mantenimiento de la válvula</span>${S.val?'Listo':'Pendiente'}</div>`:''}</div>`;
+$('#c').innerHTML=`<div class="co"><div class="t">Seguimiento</div>
+<div class="paso hecho"><small>Fecha de retorno a tienda</small><b>28/12/2026</b></div>
+<div class="paso hecho"><small>Inspección visual realizada</small><b>Sí</b></div>
+${S.v?`<div class="paso nuevo ${S.val?'hecho':''}">${S.val?`<div class="fila"><div><small>Mantenimiento de la válvula</small><b>Sí</b></div><button class="lk" data-des>Desmarcar</button></div>`:`<b>Mantenimiento de la válvula</b><button class="b1" data-val style="margin-top:10px">Ya se hizo</button>`}</div>`:`<button class="lk nuevo" data-pon style="margin-top:10px;padding:6px 8px">+ Agregar mantenimiento de la válvula</button>`}
+<div class="paso ${S.listo?'hecho':''}">${S.listo?'<small>Fecha de listo para entrega</small><b>29/12/2026</b>':`<b>Fecha de listo para entrega</b><button class="b1" data-listo>Guardar y continuar</button>${S.m?`<p class="msg" role="status">${S.m}</p>`:''}`}</div></div>`;
+};pinta();
+document.addEventListener('change',e=>{if(e.target.matches('[data-v]')){S.v=e.target.checked;S.val=false;S.m='';pinta();$('[data-v]').focus()}});
+document.addEventListener('click',e=>{const t=e.target;
+if(t.closest('[data-val]')){S.val=true;S.m=''}else if(t.closest('[data-des]')){S.val=false;S.listo=false}else if(t.closest('[data-pon]'))S.v=true;
+else if(t.closest('[data-listo]')){if(S.v&&!S.val)S.m='Aún no puedes poner la fecha de listo porque falta el mantenimiento de la válvula.';else S.listo=true}
+else if(t.closest('#r'))cero();else return;pinta()});
+}
+</script>
+</body>
+</html>

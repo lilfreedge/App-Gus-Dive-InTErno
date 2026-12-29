@@ -1729,6 +1729,14 @@ label .req {
   border-color: var(--rojo);
 }
 
+/* V152: lo que le falta a un tanque, en rojo suave (Editar tanque). */
+.tanque-falta label { color: #c0564f; }
+.tanque-falta input,
+.tanque-falta select { background-color: #fdf1f0; border-color: #ecbdb8; }
+html[data-theme="dark"] .tanque-falta label { color: #f0a29b; }
+html[data-theme="dark"] .tanque-falta input,
+html[data-theme="dark"] .tanque-falta select { background-color: #35211f; border-color: #6b3a36; }
+
 .hint-text {
   font-size: 11.5px;
   color: var(--texto-suave);

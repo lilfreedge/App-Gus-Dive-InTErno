@@ -12,6 +12,13 @@ import { useState } from "react";
 // reemplaza los <PlaceholderShot /> de abajo por <img src="/changelog/..." />.
 const ENTRADAS = [
   {
+    version: "V152",
+    fecha: "29 de diciembre, 2026",
+    titulo: "Editar tanque: lo que falta, en rojo suave",
+    descripcion:
+      "App Interno, Editar tanque: los datos que le faltan al tanque (material, tamaño, gas, número de serie, fabricante, fecha de fabricación, última prueba hidrostática, última inspección visual) salen en un rojo suave para verlos de un vistazo; al llenarlos se les quita. En Editar y en Nuevo tanque, la última prueba hidrostática va primero y después la última inspección visual. Sin SQL.",
+  },
+  {
     version: "V151",
     fecha: "28 de diciembre, 2026",
     titulo: "Bot Gus revisa las facturas en ADM",

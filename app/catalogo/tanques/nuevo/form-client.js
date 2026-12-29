@@ -172,17 +172,7 @@ export default function NuevoTanqueForm({ anterior = null }) {
         onFecha={setFechaFab}
       />
 
-      <ConInfo style={{ margin: "14px 0 6px" }} texto="Opcional. Si la dejas vacía, la próxima inspección se calcula desde hoy. Vence al final del mes, 2 años después.">
-        <label htmlFor="ultima_inspeccion" style={{ margin: 0 }}>Última inspección visual</label>
-      </ConInfo>
-      <MesAnioSelector
-        id="ultima_inspeccion"
-        valor={ultimaInspeccion}
-        onChange={setUltimaInspeccion}
-        anioActual={new Date().getFullYear()}
-        aniosAtras={10}
-      />
-
+      {/* V152 (nota del 29-dic): primero la hidrostática y después la inspección visual. */}
       <ConInfo style={{ margin: "14px 0 6px" }} texto="Opcional. La próxima vence al final de ese mes, 5 años después.">
         <label htmlFor="ultima_hidro" style={{ margin: 0 }}>Última prueba hidrostática</label>
       </ConInfo>
@@ -193,6 +183,17 @@ export default function NuevoTanqueForm({ anterior = null }) {
         anioActual={new Date().getFullYear()}
       />
       {anterior && <div className="hint-text">Del tanque nuevo, no del viejo. La próxima se calcula sola.</div>}
+
+      <ConInfo style={{ margin: "14px 0 6px" }} texto="Opcional. Si la dejas vacía, la próxima inspección se calcula desde hoy. Vence al final del mes, 2 años después.">
+        <label htmlFor="ultima_inspeccion" style={{ margin: 0 }}>Última inspección visual</label>
+      </ConInfo>
+      <MesAnioSelector
+        id="ultima_inspeccion"
+        valor={ultimaInspeccion}
+        onChange={setUltimaInspeccion}
+        anioActual={new Date().getFullYear()}
+        aniosAtras={10}
+      />
 
       {error && <div className="error-box">{error}</div>}
       <button className="btn btn-primary" style={{ marginTop: 20 }} type="submit" disabled={loading}>

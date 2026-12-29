@@ -7,7 +7,7 @@ import { registrarCambio } from "@/lib/audit-client";
 import MesAnioSelector, { mesAnioCompleto } from "@/components/MesAnioSelector";
 import ConInfo from "@/components/ConInfo";
 import { finDeMesMasMeses, mesAnioMenosMeses, MESES_INSPECCION_TANQUE, MESES_HIDROSTATICA } from "@/lib/fechas";
-import { CamposDescripcionTanque, CamposFabricacionTanque } from "@/components/CamposTanque";
+import { CamposDescripcionTanque, CamposFabricacionTanque, claseFalta } from "@/components/CamposTanque";
 import { datosDeTanque, armarDescripcion, faltaColumnaTanque } from "@/lib/tanques";
 
 // V33: `reactivar` -- ver page.js. Al guardar, además de los datos, el
@@ -141,8 +141,9 @@ export default function EditarTanqueForm({ tanque, reactivar = false }) {
         placeholder="Ej: TQ-014"
       />
 
-      <CamposDescripcionTanque valor={desc} onChange={setDesc} descripcionAntes={tanque.descripcion || ""} />
+      <CamposDescripcionTanque valor={desc} onChange={setDesc} descripcionAntes={tanque.descripcion || ""} marcar />
 
+      <div className={claseFalta(true, !serie.trim())}>
       <label htmlFor="serie">Número de serie</label>
       <input
         id="serie"
@@ -151,9 +152,27 @@ export default function EditarTanqueForm({ tanque, reactivar = false }) {
         onChange={(e) => setSerie(e.target.value)}
         placeholder="Ej: AL80-2024-00123"
       />
+      </div>
 
-      <CamposFabricacionTanque fabricante={fabricante} onFabricante={setFabricante} fecha={fechaFab} onFecha={setFechaFab} />
+      <CamposFabricacionTanque fabricante={fabricante} onFabricante={setFabricante} fecha={fechaFab} onFecha={setFechaFab} marcar />
 
+      {/* V152 (nota del 29-dic): primero la hidrostática y después la inspección visual ("intercambiamos de lugar"). */}
+      <div className={claseFalta(true, !mesAnioCompleto(ultimaHidro))}>
+      <ConInfo
+        style={{ margin: "14px 0 6px" }}
+        texto="Vence al final del mes, 5 años después. Si la dejas vacía, queda sin prueba registrada. Si después se registra una prueba hidrostática de este tanque, la próxima fecha se vuelve a calcular sola."
+      >
+        <label htmlFor="ultima_hidro" style={{ margin: 0 }}>Última prueba hidrostática</label>
+      </ConInfo>
+      <MesAnioSelector
+        id="ultima_hidro"
+        valor={ultimaHidro}
+        onChange={setUltimaHidro}
+        anioActual={new Date().getFullYear()}
+      />
+      </div>
+
+      <div className={claseFalta(true, !mesAnioCompleto(ultimaInspeccion))}>
       <ConInfo
         style={{ margin: "14px 0 6px" }}
         texto="Vence al final del mes, 2 años después. Si después se registra una inspección de este tanque, la próxima fecha se vuelve a calcular sola."
@@ -167,19 +186,7 @@ export default function EditarTanqueForm({ tanque, reactivar = false }) {
         anioActual={new Date().getFullYear()}
         aniosAtras={10}
       />
-
-      <ConInfo
-        style={{ margin: "14px 0 6px" }}
-        texto="Vence al final del mes, 5 años después. Si la dejas vacía, queda sin prueba registrada. Si después se registra una prueba hidrostática de este tanque, la próxima fecha se vuelve a calcular sola."
-      >
-        <label htmlFor="ultima_hidro" style={{ margin: 0 }}>Última prueba hidrostática</label>
-      </ConInfo>
-      <MesAnioSelector
-        id="ultima_hidro"
-        valor={ultimaHidro}
-        onChange={setUltimaHidro}
-        anioActual={new Date().getFullYear()}
-      />
+      </div>
 
       {error && <div className="error-box">{error}</div>}
       <button className="btn btn-primary" style={{ marginTop: 20 }} type="submit" disabled={loading}>

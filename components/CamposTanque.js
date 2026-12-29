@@ -1,14 +1,19 @@
 "use client";
 
 import { useState } from "react";
-import MesAnioSelector from "@/components/MesAnioSelector";
+import MesAnioSelector, { mesAnioCompleto } from "@/components/MesAnioSelector";
 import { MATERIALES, TAMANOS, GASES, FABRICANTES, armarDescripcion } from "@/lib/tanques";
 
 // V133 (maqueta V174): Material, Tamaño y Gas (y Nota) arman la descripción
 // del tanque. Se usa en Nuevo tanque y en Editar tanque.
 // `valor` = { material, tamano, gas, nota }; `descripcionAntes` = la
 // descripción guardada hoy (para avisar si cambia al guardar).
-export function CamposDescripcionTanque({ valor, onChange, descripcionAntes = "" }) {
+// V152 (nota "App Gus interno" del 29-dic, foto de Editar tanque: "las cosas que le
+// hagan falta al tanque, que tengan un color como rojo sutil, para uno visualmente
+// poder identificar"): con `marcar`, lo que está vacío sale en rojo suave.
+export const claseFalta = (marcar, vacio) => (marcar && vacio ? "tanque-falta" : undefined);
+
+export function CamposDescripcionTanque({ valor, onChange, descripcionAntes = "", marcar = false }) {
   const v = valor || {};
   const poner = (campo, dato) => onChange({ ...v, [campo]: dato });
   const armada = armarDescripcion(v);
@@ -19,7 +24,7 @@ export function CamposDescripcionTanque({ valor, onChange, descripcionAntes = ""
   return (
     <>
       <div className="tanque-desc-grid">
-        <div>
+        <div className={claseFalta(marcar, !v.material)}>
           <label htmlFor="material">Material</label>
           <select id="material" value={v.material || ""} onChange={(e) => poner("material", e.target.value)}>
             <option value="">Escoge</option>
@@ -30,7 +35,7 @@ export function CamposDescripcionTanque({ valor, onChange, descripcionAntes = ""
             ))}
           </select>
         </div>
-        <div>
+        <div className={claseFalta(marcar, !v.tamano)}>
           <label htmlFor="tamano">Tamaño</label>
           <select id="tamano" value={v.tamano || ""} onChange={(e) => poner("tamano", e.target.value)}>
             <option value="">Escoge</option>
@@ -41,7 +46,7 @@ export function CamposDescripcionTanque({ valor, onChange, descripcionAntes = ""
             ))}
           </select>
         </div>
-        <div>
+        <div className={claseFalta(marcar, !v.gas)}>
           <label htmlFor="gas">Gas</label>
           <select id="gas" value={v.gas || ""} onChange={(e) => poner("gas", e.target.value)}>
             <option value="">Escoge</option>
@@ -79,11 +84,12 @@ export function CamposDescripcionTanque({ valor, onChange, descripcionAntes = ""
 
 // Fabricante (de la lista, u "Otro" escrito a mano) y fecha de fabricación
 // (mes y año, "aaaa-mm"). Van debajo del número de serie.
-export function CamposFabricacionTanque({ fabricante, onFabricante, fecha, onFecha }) {
+export function CamposFabricacionTanque({ fabricante, onFabricante, fecha, onFecha, marcar = false }) {
   const [otro, setOtro] = useState(!!fabricante && !FABRICANTES.includes(fabricante));
 
   return (
     <>
+      <div className={claseFalta(marcar, !String(fabricante || "").trim())}>
       <label htmlFor="fabricante">Fabricante</label>
       <select
         id="fabricante"
@@ -118,7 +124,9 @@ export function CamposFabricacionTanque({ fabricante, onFabricante, fecha, onFec
           aria-label="Fabricante"
         />
       )}
+      </div>
 
+      <div className={claseFalta(marcar, !mesAnioCompleto(fecha))}>
       <label htmlFor="fecha_fabricacion">Fecha de fabricación</label>
       <MesAnioSelector
         id="fecha_fabricacion"
@@ -127,6 +135,7 @@ export function CamposFabricacionTanque({ fabricante, onFabricante, fecha, onFec
         anioActual={new Date().getFullYear()}
         aniosAtras={40}
       />
+      </div>
       <div className="hint-text">Mes y año, como sale grabado en el cuello del tanque.</div>
     </>
   );
