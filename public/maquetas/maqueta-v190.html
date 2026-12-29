@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Maqueta V190 conciliación</title>
+<meta name="claude:search" content="Maqueta de App Equipos de clientes, Conciliación: que la tarjeta de una sola orden y la de varias órdenes con la misma factura se vean iguales (tres opciones), dónde está Agregar nota y para qué sirve, y el aviso rojo sin el signo de interrogación.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f6f8,#12171c);--ink:light-dark(#1a2733,#e8edf1);--sub:light-dark(#5c6b78,#a9b4bd);--line:light-dark(#dfe6ea,#2c3640);--verde:light-dark(#1f8f4e,#5cc98a);--verdeF:light-dark(#e6f5ec,#173a27)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;overflow-x:clip}
+main{max-width:1360px;margin:0 auto;padding:16px}
+h1{font-size:28px;line-height:1.1;margin:8px 0 4px}
+.lead{color:var(--sub);margin:0 0 10px;font-size:15px;max-width:75ch}
+.verde{display:inline-block;background:var(--verdeF);border:2px solid var(--verde);border-radius:6px;padding:0 6px;font-size:13px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}
+.tabs button{font:inherit;font-size:15px;min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:light-dark(#fff,#1c242b);color:var(--ink);cursor:pointer}
+.tabs button[aria-selected=true]{background:#1d3b5e;color:#fff;border-color:#1d3b5e}
+.pane h2{font-size:20px;margin:6px 0}
+.intro{color:var(--sub);margin:0 0 12px;font-size:15px;max-width:80ch}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;align-items:start}
+.lab{font-weight:700;font-size:14.5px;margin:0}.lab.n{color:var(--verde)}
+.exp{font-size:13.5px;color:var(--sub);margin:2px 0 8px;min-height:3em}
+.tel{color-scheme:light;background:#f4f6f8;color:#1a2733;border:1px solid #dfe6ea;border-radius:18px;padding:10px}
+button{font:inherit}
+/* tarjeta */
+.co{background:#fff;border:1px solid #dfe6ea;border-radius:14px;padding:14px;margin-bottom:12px}
+.co:last-child{margin-bottom:0}
+.co.hecha{border-left:4px solid #1f8f4e}
+.lbl{font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#5c6b78;display:block;line-height:1.35}
+.cab{display:flex;align-items:flex-end;gap:4px 12px;flex-wrap:wrap}
+.num{color:#1d3b5e;font-size:21px;line-height:1.2;font-weight:800;display:block;white-space:nowrap}
+.fac{background:#e0f3f4;border:1px solid #9fd6da;border-radius:10px;padding:2px 10px;flex:none}
+.fac .lbl,.fac b{color:#0a6670}.fac b{display:block;font-size:21px;line-height:1.2}
+.fac.mal{background:none;border-color:transparent;padding:2px 0}.fac.mal .lbl{color:#5c6b78}.fac.mal b{color:#c0392b}
+.sep{font-size:21px;color:#5c6b78}
+.cuantas{font-size:12.5px;font-weight:700;color:#5c6b78;background:#eef2f5;border-radius:999px;padding:2px 10px;white-space:nowrap}
+.cd{margin-top:8px;background:#eef2f5;border-radius:10px;padding:8px 10px;font-size:13.5px}
+.cd p{margin:2px 0 0}.cd b{font-size:15px;margin-right:6px}
+.dat{margin-top:8px;font-size:12.5px;color:#5c6b78}
+.ord{border-top:1px solid #dfe6ea;margin-top:12px;padding-top:10px}
+.oh{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.ver{font-size:13px;font-weight:700;color:#1d3b5e;text-decoration:underline;background:none;border:0;padding:4px 0;cursor:pointer}
+.ver.der{margin-left:auto}
+.falta{margin-top:4px;font-size:13px;font-weight:700;color:#c0392b}
+.acc{display:flex;gap:8px;margin-top:10px}
+.b1,.b2{flex:1;border:0;border-radius:10px;min-height:44px;padding:8px 10px;font-weight:700;font-size:14px;cursor:pointer}
+.b1{background:#1d3b5e;color:#fff}.b2{background:#eef2f5;color:#1d3b5e}
+.b1:disabled{opacity:.45;cursor:default}
+.nadd{margin-top:8px;font-size:13.5px;color:#1d3b5e;background:none;border:0;padding:8px 0;min-height:40px;cursor:pointer;display:inline-flex;gap:6px;align-items:center}
+.nota{margin-top:8px;background:#fff8e1;border:1px solid #f0d98a;border-radius:10px;padding:8px 10px;font-size:13.5px;color:#2b2200;overflow-wrap:anywhere}
+.nota small{display:block;color:#6d5e25;font-size:12px}
+textarea{width:100%;font:inherit;font-size:16px;border:1px solid #c9d3da;border-radius:10px;padding:8px 10px;min-height:68px;margin-top:8px;background:#fff;color:#1a2733}
+.preg{margin-top:10px;background:#eef2f5;border-radius:10px;padding:10px 12px;font-size:14px}
+.quien{margin-top:8px;font-size:13px;font-weight:600;color:#1f7a45}
+.nada{margin:10px 0 0;font-size:13.5px;color:#5c6b78;text-align:center}
+/* A */
+.ca{display:flex;align-items:center;gap:12px}
+.ca .cli{font-weight:700;font-size:14.5px;line-height:1.3}
+.ca .cli small{display:block;font-weight:400;font-size:12.5px;color:#5c6b78}
+/* B */
+.pega{border:2px solid #9fd6da}
+.pega .junta{margin:-14px -14px 12px;background:#e0f3f4;color:#0a6670;font-weight:700;font-size:13px;padding:6px 14px;border-radius:11px 11px 0 0}
+/* C */
+.cc{padding:0;overflow:hidden}
+.cc .banda{background:#e0f3f4;border-bottom:1px solid #9fd6da;color:#0a6670;padding:8px 14px;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.cc .banda b{font-size:18px}.cc .banda span{font-size:13px;color:#1a2733}
+.cc .banda.mal{background:#fdecea;border-color:#f2b8b1}.cc .banda.mal b{color:#c0392b}
+.cc .cuerpo{padding:0 14px 14px}
+.fila{border-bottom:1px solid #dfe6ea;padding:10px 0;font-size:13.5px}
+.fila .num{font-size:17px;display:inline}
+.fila p{margin:2px 0 0}
+/* aviso */
+.bar{background:#1d3b5e;color:#fff;padding:12px;border-radius:12px}
+.nav{display:flex;gap:6px;flex-wrap:wrap}
+.nav>span{background:rgba(255,255,255,.12);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:700;color:#dde6ee}
+.hub{background:#fff;border:1px solid #dfe6ea;border-radius:14px;padding:14px;margin-top:12px;display:flex;align-items:center;gap:10px;font-weight:800;color:#1d3b5e;cursor:pointer}
+.nav>span:last-child{cursor:pointer}
+.ic{width:32px;height:32px;border-radius:50%;background:#1d3b5e;flex:none}
+.av{display:inline-block;min-width:22px;text-align:center;background:#c9413a;color:#fff;border-radius:999px;font-size:12px;font-weight:800;padding:0 7px;line-height:19px;position:relative;font-style:normal}
+.hub .av{margin-left:auto}
+.av.hoy{cursor:help}
+.glo{position:absolute;top:calc(100% + 9px);right:-8px;width:210px;background:#26323c;color:#fff;font-weight:500;font-size:13px;line-height:1.4;text-align:left;border-radius:10px;padding:8px 11px;opacity:0;visibility:hidden;z-index:3;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+.glo:before{content:"";position:absolute;right:16px;top:-5px;width:10px;height:10px;background:#26323c;transform:rotate(45deg)}
+.av:hover .glo,.av:focus .glo,.fijo .glo{opacity:1;visibility:visible}
+.pasos{margin:0 0 12px;padding-left:22px;font-size:15px;max-width:75ch}.pasos li{margin:4px 0}
+.marca{outline:3px solid #1f8f4e;outline-offset:2px;border-radius:8px}
+.q{margin-top:18px;background:light-dark(#fff,#1c242b);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:15px;max-width:80ch}
+:focus-visible{outline:3px solid #0fb5ae;outline-offset:2px}
+</style>
+</head>
+<body>
+<main>
+<h1>Maqueta V190</h1>
+<p class="lead">Conciliación en App Equipos de clientes. Lo que tiene el nombre en <span class="verde">verde</span> es propuesta; el verde solo marca lo nuevo. Los botones se pueden tocar. Datos de ejemplo.</p>
+<div class="tabs" role="tablist">
+<button role="tab" aria-selected="true" data-t="t1">1. Una orden y varias, iguales</button>
+<button role="tab" aria-selected="false" data-t="t2">2. Agregar nota</button>
+<button role="tab" aria-selected="false" data-t="t3">3. El aviso rojo</button>
+</div>
+
+<section class="pane" id="t1">
+<h2>1. Que la tarjeta de una orden y la de varias se vean iguales</h2>
+<p class="intro">Hoy la de una orden empieza por la orden, y la de varias empieza por la factura. También cambia dónde está el cliente y "Ver orden". En las tres opciones es la misma tarjeta siempre: solo cambia cuántas órdenes tiene adentro.</p>
+<div class="grid" id="op"></div>
+<div class="q"><b>Te recomiendo la A.</b> Primero la factura, que es lo que se busca en ADM, y debajo sus órdenes. Además queda igual que la Conciliación de App Interno, que ya empieza por la factura.</div>
+</section>
+
+<section class="pane" id="t2" hidden>
+<h2>2. "Agregar nota": dónde está y para qué sirve</h2>
+<p class="intro">Está en cada tarjeta de Conciliación, encima de "Conciliar" (aquí marcada en verde). Esto ya está en la app, no es un cambio.</p>
+<ol class="pasos">
+<li>Toca "Agregar nota", escribe lo que pasa con esa factura y dale "Guardar nota".</li>
+<li>La nota queda en la tarjeta, en amarillo, con quién la puso y cuándo. También sale en la bitácora de la orden.</li>
+<li>Sirve para dejar dicho algo sin conciliar todavía. Por ejemplo: "La factura 2020 no tiene el código 2430". Bot Gus la va a usar para avisarte lo que no cuadra.</li>
+</ol>
+<div class="grid" style="max-width:760px"><div><p class="lab">Una sola orden</p><p class="exp" style="min-height:0">La nota queda en esa orden.</p><div class="tel" id="n1"></div></div><div><p class="lab">Varias con la misma factura</p><p class="exp" style="min-height:0">La nota se escribe una vez y queda en las 2.</p><div class="tel" id="n2"></div></div></div>
+</section>
+
+<section class="pane" id="t3" hidden>
+<h2>3. El aviso rojo, sin el signo de interrogación</h2>
+<p class="intro">Pon el cursor encima del número. Hoy sale el signo de interrogación y el mensaje tarda en aparecer. Después: la manito de siempre y el mensaje sale de una vez.</p>
+<div class="grid" style="max-width:760px">
+<div><p class="lab">Hoy</p><div class="tel" id="a0" style="margin-top:8px;min-height:250px"></div></div>
+<div><p class="lab n">Después</p><div class="tel" id="a1" style="margin-top:8px;min-height:250px"></div></div>
+</div>
+</section>
+</main>
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const LAPIZ='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/></svg>';
+const base=()=>[
+ {id:'u',fac:'2020',cli:'Juan Pérez',ords:[{n:'02190',c:[['2430','BATERIA COMPUTADORA CR2430']],eq:'Computadora · Mares',f:'23 oct 2026'}]},
+ {id:'v',fac:'2040',cli:'María Gómez',ords:[{n:'02193',c:[['REG-5126','MANTENIMIENTO REGULADOR']],eq:'Regulador · Cressi',f:'30 oct 2026'},{n:'02194',c:[['REG-5126','MANTENIMIENTO REGULADOR']],eq:'Regulador · Cressi',f:'30 oct 2026'}]},
+ {id:'c',cot:'2111',cli:'Pedro Díaz',ords:[{n:'02198',c:[['REG-5126','MANTENIMIENTO REGULADOR']],eq:'Regulador · Mares',f:'6 nov 2026'}]}
+];
+const OPS={
+ h:['Hoy','Dos tarjetas distintas.',0],
+ a:['A · Primero la factura (la que recomiendo)','Factura y cliente arriba; debajo, cada orden con sus códigos.',1],
+ b:['B · Primero la orden','Como la de una orden hoy. Las de la misma factura salen pegadas en un marco.',1],
+ c:['C · Compacta','La factura en una banda arriba y cada orden en pocas líneas. Caben más en la pantalla.',1]
+};
+const S={};
+const nuevo=(k,ids)=>S[k]=base().filter(g=>!ids||ids.includes(g.id)).map(g=>({...g,notas:[],esc:false,preg:false,hecha:false}));
+Object.keys(OPS).forEach(k=>nuevo(k));
+nuevo('n1',['u']);nuevo('n2',['v']);
+const cods=o=>`<div class="cd"><span class="lbl">Códigos a cobrar</span>${o.c.map(([a,b])=>`<p><b>${a}</b>${b}</p>`).join('')}</div>`;
+const fac=g=>g.cot?`<div class="fac mal"><span class="lbl">Cotización</span><b>Cot. ${g.cot}</b></div>`:`<div class="fac"><span class="lbl">Factura</span><b>${g.fac}</b></div>`;
+const falta=g=>g.cot?'<div class="falta">Falta el No. de factura</div>':'';
+const esc=t=>t.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const notas=(k,g)=>{const n=g.ords.length;return g.notas.map(t=>`<div class="nota"><small>Nota · Pipe · 28 dic</small>${esc(t)}</div>`).join('')+(g.esc?`<textarea placeholder="Escribe la nota…" aria-label="Nota"></textarea><div class="acc"><button class="b2" data-a="ncan">Cancelar</button><button class="b1" data-a="nok">Guardar nota</button></div>`:`<div><button class="nadd${k[0]==='n'?' marca':''}" data-a="nota">${LAPIZ} ${g.notas.length?'Agregar otra nota':'Agregar nota'}${n>1?` (queda en las ${n})`:''}</button></div>`)};
+const pie=(g,ver)=>{const n=g.ords.length;
+ if(g.hecha)return `<div class="quien">${n>1?`Las ${n} conciliadas`:'Conciliada'} por Pipe el 28 dic 2026</div><div class="acc">${ver&&n===1?'<button class="b2">Ver orden</button>':''}<button class="b2" data-a="des">${n>1?`Deshacer las ${n}`:'Deshacer'}</button></div>`;
+ if(g.preg)return `<div class="preg"><b>¿Conciliar las ${n} órdenes (No. ${g.ords.map(o=>o.n).join(' y ')}) con la factura ${g.fac}?</b><div class="acc"><button class="b1" data-a="si">Sí, conciliar las ${n}</button><button class="b2" data-a="no">No</button></div></div>`;
+ return `<div class="acc">${ver&&n===1?'<button class="b2">Ver orden</button>':''}<button class="b1" data-a="con" ${g.cot?'disabled':''}>✓ ${n>1?`Conciliar las ${n}`:'Conciliar'}</button></div>`};
+const R={
+ h:(k,g)=>g.ords.length===1?`<div class="cab"><div><span class="lbl">Orden</span><b class="num">No. ${g.ords[0].n}</b></div><span class="sep">·</span>${fac(g)}</div>${falta(g)}${cods(g.ords[0])}<div class="dat">${g.cli} · ${g.ords[0].eq} · entregada el ${g.ords[0].f}</div>${notas(k,g)}${pie(g,1)}`
+  :`<div class="cab" style="align-items:center">${fac(g)}<span class="cuantas">${g.ords.length} órdenes</span></div><div class="dat">${g.cli}</div>${g.ords.map(o=>`<div class="ord"><div class="oh"><span class="lbl">Orden</span><b class="num" style="font-size:18px">No. ${o.n}</b><button class="ver">Ver orden</button></div>${cods(o)}<div class="dat">${o.eq} · entregada el ${o.f}</div></div>`).join('')}${notas(k,g)}${pie(g,1)}`,
+ a:(k,g)=>`<div class="ca">${fac(g)}<div class="cli">${g.cli}<small>${g.ords.length>1?`${g.ords.length} órdenes`:'1 orden'}</small></div></div>${falta(g)}${g.ords.map(o=>`<div class="ord"><div class="oh"><span class="lbl">Orden</span><b class="num">No. ${o.n}</b><button class="ver der">Ver orden</button></div>${cods(o)}<div class="dat">${o.eq} · entregada el ${o.f}</div></div>`).join('')}${notas(k,g)}${pie(g)}`,
+ b:(k,g)=>`${g.ords.length>1?`<div class="junta">${g.ords.length} órdenes con la misma factura</div>`:''}${g.ords.map((o,i)=>`<div class="${i?'ord':''}"><div class="cab"><div><span class="lbl">Orden</span><b class="num">No. ${o.n}</b></div><span class="sep">·</span>${fac(g)}</div>${falta(g)}${cods(o)}<div class="dat">${g.cli} · ${o.eq} · entregada el ${o.f}</div><button class="ver">Ver orden</button></div>`).join('')}${notas(k,g)}${pie(g)}`,
+ c:(k,g)=>`<div class="banda${g.cot?' mal':''}"><b>${g.cot?`Cot. ${g.cot}`:`Factura ${g.fac}`}</b><span>${g.cot?'Falta el No. de factura':g.cli}</span></div><div class="cuerpo">${g.ords.map(o=>`<div class="fila"><div class="oh"><b class="num">No. ${o.n}</b><button class="ver der">Ver orden</button></div>${o.c.map(([a,b])=>`<p><b style="font-size:15px">${a}</b> ${b}</p>`).join('')}<p class="dat" style="margin-top:4px">${g.cot?g.cli+' · ':''}${o.eq} · entregada el ${o.f}</p></div>`).join('')}${notas(k,g)}${pie(g)}</div>`
+};
+const clase=(k,g)=>`co${g.hecha?' hecha':''}${k==='c'?' cc':''}${k==='b'&&g.ords.length>1?' pega':''}`;
+const pinta=k=>{const el=$('#p-'+k)||$('#'+k),r=R[k]||R.h;el.innerHTML=S[k].map((g,i)=>`<div class="${clase(k,g)}" data-k="${k}" data-i="${i}">${r(k,g)}</div>`).join('')};
+$('#op').innerHTML=Object.entries(OPS).map(([k,[t,d,n]])=>`<div><p class="lab${n?' n':''}">${t}</p><p class="exp">${d}</p><div class="tel" id="p-${k}"></div></div>`).join('');
+Object.keys(S).forEach(pinta);
+const msg='37 órdenes entregadas hace más de 7 días faltan por conciliar.';
+const av=n=>n?`<i class="av" tabindex="0" aria-label="${msg}">+37<span class="glo">${msg}</span></i>`:`<i class="av hoy" title="${msg}">+37</i>`;
+const pant=n=>`<div class="bar"><div class="nav"><span>Inicio</span><span>Clientes</span><span>Más ${av(n)}</span></div></div><div class="hub"><span class="ic"></span>Historial de órdenes</div><div class="hub"><span class="ic"></span>Conciliación ${av(n)}</div>`;
+$('#a0').innerHTML=pant(0);$('#a1').innerHTML=pant(1);
+$('#a1 .hub .av').classList.add('fijo');
+$('#a1').addEventListener('pointerover',e=>{if(e.target.closest('.av'))$$('#a1 .fijo').forEach(x=>x.classList.remove('fijo'))});
+document.addEventListener('click',e=>{
+ const t=e.target.closest('.tabs button');
+ if(t){$$('.tabs button').forEach(x=>x.setAttribute('aria-selected',x===t));$$('.pane').forEach(p=>p.hidden=p.id!==t.dataset.t);return}
+ const b=e.target.closest('[data-a]');if(!b)return;
+ const c=b.closest('[data-k]'),k=c.dataset.k,g=S[k][c.dataset.i],a=b.dataset.a;
+ if(a==='nota')g.esc=true;
+ if(a==='ncan')g.esc=false;
+ if(a==='nok'){const v=c.querySelector('textarea').value.trim();if(!v){c.querySelector('textarea').focus();return}g.notas.push(v);g.esc=false}
+ if(a==='con'){if(g.ords.length>1)g.preg=true;else g.hecha=true}
+ if(a==='si'){g.preg=false;g.hecha=true}
+ if(a==='no')g.preg=false;
+ if(a==='des')g.hecha=false;
+ pinta(k);
+ if(a==='nota')document.querySelector(`[data-k="${k}"][data-i="${c.dataset.i}"] textarea`).focus();
+});
+}
+</script>
+</body>
+</html>

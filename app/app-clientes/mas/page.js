@@ -6,6 +6,7 @@ import AppHeaderClientes from "@/components/AppHeaderClientes";
 import NavArrowsClientesServer from "@/components/NavArrowsClientesServer";
 import { IconCatalog, IconReport, IconHistory, IconClipboard, IconPhone, IconBook, IconReceipt } from "@/components/icons";
 import { contarPorConciliarViejas, textoAvisoConciliar } from "@/lib/conciliacion";
+import AvisoPendientes from "@/components/AvisoPendientes";
 
 // Hub "Más" de App Clientes (23-sep-2026, pedido explícito: "agregar un
 // botón de 'mas' al lado de historial de ordenes... igual como que en
@@ -183,9 +184,7 @@ export default async function MasClientesPage() {
                 <div className="hub-link-title">{o.titulo}</div>
               </div>
               {o.href === "/app-clientes/conciliacion" && porConciliar > 0 && (
-                <span className="nav-aviso hub-aviso" title={textoAvisoConciliar(porConciliar)} aria-label={textoAvisoConciliar(porConciliar)}>
-                  +{porConciliar > 99 ? "99" : porConciliar}
-                </span>
+                <AvisoPendientes n={porConciliar} texto={textoAvisoConciliar(porConciliar)} className="hub-aviso" />
               )}
             </div>
           </Link>

@@ -5,7 +5,9 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 import { tipoEquipoLabel } from "@/lib/tipo-equipo";
 import { motivoNoConciliable, codigosDeOrden, faltaSQLConciliacion, esCotizacion, numeroDeOrden, facturaValida, textoCotizacion } from "@/lib/conciliacion";
+import { resultadoBot } from "@/lib/bot-conciliacion";
 import { IconCheck } from "@/components/icons";
+import BotConciliacion from "@/components/BotConciliacion";
 import NotasConciliacion from "@/components/NotasConciliacion";
 import NombreUsuario from "@/components/NombreUsuario";
 
@@ -21,6 +23,9 @@ import NombreUsuario from "@/components/NombreUsuario";
 // salga eso cuando sean varias órdenes en una misma factura"). Después de
 // conciliar, un aviso con "Deshacer". Pestaña 5: si el número es la cotización,
 // dice "Cot. 2111" en rojo.
+// V150 (foto de la 02190 y la 2040: "se ven muy diferentes en base a cuando es
+// una sola orden o varias"; maqueta V190, "1. C"): la misma tarjeta compacta
+// siempre: la factura en una banda arriba y cada orden en pocas líneas.
 const POR_PAGINA = 30;
 const MESES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
 
@@ -82,24 +87,16 @@ function notasJuntas(ordenes) {
 
 function Codigos({ o }) {
   const codigos = codigosDeOrden(o);
-  return (
-    <div className="conc-codigos">
-      <span className="conc-etq">Códigos a cobrar</span>
-      {codigos.length ? (
-        codigos.map((c, i) => (
-          <div key={i} className="conc-codigo">
-            <b>{c.codigo}</b>
-            {c.descripcion && <span>{c.descripcion}</span>}
-          </div>
-        ))
-      ) : (
-        <div className="conc-sin-codigos">Esta orden no tiene códigos a cobrar.</div>
-      )}
+  if (!codigos.length) return <div className="conc-sin-codigos">Esta orden no tiene códigos a cobrar.</div>;
+  return codigos.map((c, i) => (
+    <div key={i} className="conc-codigo">
+      <b>{c.codigo}</b>
+      {c.descripcion && <span>{c.descripcion}</span>}
     </div>
-  );
+  ));
 }
 
-export default function ConciliacionClient({ ordenesIniciales, faltaSQL, faltaNotas, soloVer }) {
+export default function ConciliacionClient({ ordenesIniciales, faltaSQL, faltaNotas, soloVer, bot = null }) {
   const supabase = useMemo(() => createClient(), []);
   const [ordenes, setOrdenes] = useState(ordenesIniciales || []);
   const [pest, setPest] = useState("por");
@@ -177,7 +174,7 @@ export default function ConciliacionClient({ ordenesIniciales, faltaSQL, faltaNo
     }
     const nums = lista2(ords.map(numDe));
     if (conciliar) {
-      avisar(ords.length > 1 ? `Órdenes ${nums} conciliadas.` : `Orden ${nums} conciliada.`, () => cambiar(ords, false, { silencio: true }));
+      avisar(ords.length > 6 ? `${ords.length} órdenes conciliadas.` : ords.length > 1 ? `Órdenes ${nums} conciliadas.` : `Orden ${nums} conciliada.`, () => cambiar(ords, false, { silencio: true }));
     } else {
       avisar(ords.length > 1 ? `Órdenes ${nums} volvieron a "Por conciliar".` : `Orden ${nums} volvió a "Por conciliar".`);
     }
@@ -208,38 +205,35 @@ export default function ConciliacionClient({ ordenesIniciales, faltaSQL, faltaNo
     setDeshacer(null);
   };
 
-  function Numero({ o }) {
-    const motivo = motivoNoConciliable(o);
-    const cot = esCotizacion(o);
+  // La banda de arriba: la factura con su cliente; en rojo, si lo que hay es la
+  // cotización ("Cot. 2111") o si todavía no tiene un No. de factura.
+  function Banda({ ords, cliente }) {
+    const o = ords[0];
+    const mal = !!motivoNoConciliable(o);
+    const numero = String(o.factura || "").trim();
+    // V151: lo que dijo Bot Gus (si no han cambiado la factura ni los códigos).
+    const dice = !mal && !o.conciliada_en && ords.every((x) => resultadoBot(x)?.estado === resultadoBot(o)?.estado) ? resultadoBot(o)?.estado : null;
     return (
-      <>
-        {/* V144 (nota del 22-dic: "que el número de factura no esté tan separado
-            del número de orden"; maqueta V183, pestaña 1): los dos juntos. V147:
-            si es la cotización, "Cot. 2111" en rojo ("que no diga Fact., que diga Cot."). */}
-        <div className="conc-cabeza">
-          <div className="conc-num">
-            <span>Orden</span>
-            <b>No. {numDe(o)}</b>
-          </div>
-          <span className="conc-sep" aria-hidden="true">·</span>
-          <div className={`conc-fac${motivo ? " conc-fac-mal" : ""}`}>
-            <span>{cot ? "Cotización" : "Factura"}</span>
-            <b>{cot ? textoCotizacion(o.factura) : String(o.factura || "").trim() || "Sin factura"}</b>
-          </div>
-        </div>
-        {cot && !o.conciliada_en && <div className="conc-falta">Falta el No. de factura</div>}
-      </>
+      <div className={`conc-banda${mal ? " conc-banda-mal" : ""}`}>
+        <b>{esCotizacion(o) ? textoCotizacion(o.factura) : numero ? `Factura ${numero}` : "Sin factura"}</b>
+        {mal ? !o.conciliada_en && <span>Falta el No. de factura</span> : cliente && <span>{cliente}</span>}
+        {dice && <i className={`bot-chip${dice === "cuadra" ? "" : " bot-chip-mal"}`}>{dice === "cuadra" ? "Cuadra" : "No cuadra"}</i>}
+      </div>
     );
   }
 
-  function Datos({ o, conCliente = true }) {
+  function Datos({ o, conCliente }) {
     const equipo = equipoDe(o);
     return (
       <div className="conc-datos">
-        {conCliente ? o.cliente_nombre_snapshot || "—" : ""}
-        {equipo ? `${conCliente ? " · " : ""}${equipo}` : ""}
-        {o.fecha_entrega_cliente ? ` · entregada el ${fechaCorta(o.fecha_entrega_cliente)}` : ""}
-        {o.cotizacion && String(o.cotizacion).trim() !== String(o.factura || "").trim() ? ` · cotización ${o.cotizacion}` : ""}
+        {[
+          conCliente ? o.cliente_nombre_snapshot || "—" : "",
+          equipo,
+          o.fecha_entrega_cliente ? `entregada el ${fechaCorta(o.fecha_entrega_cliente)}` : "",
+          o.cotizacion && String(o.cotizacion).trim() !== String(o.factura || "").trim() ? `cotización ${o.cotizacion}` : "",
+        ]
+          .filter(Boolean)
+          .join(" · ")}
       </div>
     );
   }
@@ -278,6 +272,19 @@ export default function ConciliacionClient({ ordenesIniciales, faltaSQL, faltaNo
 
   return (
     <>
+      {bot && (
+        <BotConciliacion
+          bot={bot}
+          ordenes={ordenes}
+          trabajando={trabajando}
+          conciliar={(ords) => cambiar(ords, true)}
+          alActualizar={(cambios) => {
+            const m = new Map(cambios.map((c) => [c.id, c]));
+            setOrdenes((prev) => prev.map((x) => (m.has(x.id) ? { ...x, ...m.get(x.id) } : x)));
+          }}
+        />
+      )}
+
       <div className="conc-pestanas" role="tablist">
         <button role="tab" aria-selected={pest === "por"} onClick={() => cambiarPest("por")}>
           Por conciliar ({por.length.toLocaleString("es-DO")})
@@ -318,99 +325,82 @@ export default function ConciliacionClient({ ordenesIniciales, faltaSQL, faltaNo
 
       {visibles.map((g) => {
         const ords = g.ordenes;
-        const hecha = !!ords[0].conciliada_en;
-
-        // Una sola orden: como antes (concilia de una vez, sin preguntar).
-        if (ords.length === 1) {
-          const o = ords[0];
-          const motivo = motivoNoConciliable(o);
-          const cot = esCotizacion(o);
-          return (
-            <div key={g.clave} className={`card conc-orden${hecha ? " conc-hecha" : ""}`}>
-              <Numero o={o} />
-              <Codigos o={o} />
-              <Datos o={o} />
-              <NotasConciliacion notas={o.conciliacion_notas} puede={!soloVer && !faltaNotas} guardar={(t) => guardarNota([o], t)} />
-              {hecha ? (
-                <div className="conc-quien">
-                  Conciliada por <NombreUsuario nombre={o.conciliada_por_nombre} /> el {fechaCorta(o.conciliada_en)}
-                </div>
-              ) : (
-                motivo && !cot && <div className="conc-motivo">{motivo} No se puede conciliar hasta que tenga el No. de factura (se pone en la ficha, con "Ver orden").</div>
-              )}
-              <div className="conc-acciones">
-                <Link href={`/app-clientes/ordenes/${o.id}`} className="btn btn-secondary">
-                  Ver orden
-                </Link>
-                {hecha ? <AccionesConciliada g={g} /> : !soloVer && <BotonConciliar ords={ords} texto="Conciliar" disabled={!!motivo} alTocar={() => cambiar(ords, true)} />}
-              </div>
-            </div>
-          );
-        }
-
-        // Varias órdenes con la misma factura: una tarjeta, se concilian juntas (pregunta antes).
         const n = ords.length;
-        const nums = lista2(ords.map(numDe));
-        const mismoCliente = ords.every((o) => (o.cliente_nombre_snapshot || "") === (ords[0].cliente_nombre_snapshot || ""));
-        const quienes = [...new Set(ords.map((o) => o.conciliada_por_nombre || "—"))];
+        const o = ords[0];
+        const hecha = !!o.conciliada_en;
+        const motivo = motivoNoConciliable(o); // solo en una orden sola: los grupos son de facturas válidas
+        const factura = String(o.factura || "").trim();
+        const mismoCliente = ords.every((x) => (x.cliente_nombre_snapshot || "") === (o.cliente_nombre_snapshot || ""));
+        const clienteArriba = mismoCliente && !motivo;
+        const quienes = [...new Set(ords.map((x) => x.conciliada_por_nombre || "—"))];
         return (
-          <div key={g.clave} className={`card conc-orden conc-grupo${hecha ? " conc-hecha" : ""}`}>
-            <div className="conc-cabeza">
-              <div className="conc-fac">
-                <span>Factura</span>
-                <b>{String(ords[0].factura || "").trim()}</b>
-              </div>
-              <span className="conc-grupo-cuantas">{n} órdenes</span>
-            </div>
-            {mismoCliente && <div className="conc-datos">{ords[0].cliente_nombre_snapshot || "—"}</div>}
-            {ords.map((o) => (
-              <div key={o.id} className="conc-grupo-orden">
-                <div className="conc-grupo-num">
-                  <span>Orden</span>
-                  <b>No. {numDe(o)}</b>
-                  <Link href={`/app-clientes/ordenes/${o.id}`} className="conc-grupo-ver">
-                    Ver orden
-                  </Link>
-                </div>
-                <Codigos o={o} />
-                <Datos o={o} conCliente={!mismoCliente} />
-              </div>
-            ))}
-            <NotasConciliacion notas={notasJuntas(ords)} puede={!soloVer && !faltaNotas} guardar={(t) => guardarNota(ords, t)} etiqueta={`queda en las ${n}`} />
-            {hecha && (
-              <div className="conc-quien">
-                {n === 2 ? "Las 2 conciliadas" : `Las ${n} conciliadas`} por{" "}
-                {quienes.map((x, i) => (
-                  <span key={x}>
-                    {i > 0 ? ", " : ""}
-                    <NombreUsuario nombre={x} />
-                  </span>
-                ))}{" "}
-                el {fechaCorta(ords[0].conciliada_en)}
-              </div>
-            )}
-            {!soloVer &&
-              (hecha ? (
-                <div className="conc-acciones">
-                  <AccionesConciliada g={g} />
-                </div>
-              ) : confirmar === g.clave ? (
-                <div className="conc-confirmar">
-                  <b>
-                    ¿Conciliar las {n} órdenes (No. {nums}) con la factura {String(ords[0].factura || "").trim()}?
-                  </b>
-                  <div className="conc-acciones">
-                    <BotonConciliar ords={ords} texto={`Sí, conciliar las ${n}`} alTocar={() => cambiar(ords, true)} />
-                    <button className="btn btn-secondary" onClick={() => setConfirmar(null)}>
-                      No
-                    </button>
+          <div key={g.clave} className={`card conc-orden conc-tarjeta${hecha ? " conc-hecha" : ""}`}>
+            <Banda ords={ords} cliente={clienteArriba ? o.cliente_nombre_snapshot || "—" : ""} />
+            <div className="conc-cuerpo">
+              {ords.map((x) => (
+                <div key={x.id} className="conc-fila">
+                  <div className="conc-fila-num">
+                    <b>No. {numDe(x)}</b>
+                    <Link href={`/app-clientes/ordenes/${x.id}`} className="conc-ver">
+                      Ver orden
+                    </Link>
                   </div>
-                </div>
-              ) : (
-                <div className="conc-acciones">
-                  <BotonConciliar ords={ords} texto={`Conciliar las ${n}`} alTocar={() => setConfirmar(g.clave)} />
+                  <Codigos o={x} />
+                  <Datos o={x} conCliente={!clienteArriba} />
                 </div>
               ))}
+              {!hecha && motivo && !esCotizacion(o) && (
+                <div className="conc-motivo">
+                  {factura ? `${motivo} ` : ""}El No. de factura se pone en la ficha, con "Ver orden".
+                </div>
+              )}
+              <NotasConciliacion
+                notas={n > 1 ? notasJuntas(ords) : o.conciliacion_notas}
+                puede={!soloVer && !faltaNotas}
+                guardar={(t) => guardarNota(ords, t)}
+                etiqueta={n > 1 ? `queda en las ${n}` : ""}
+              />
+              {hecha && (
+                <div className="conc-quien">
+                  {n === 1 ? "Conciliada" : n === 2 ? "Las 2 conciliadas" : `Las ${n} conciliadas`} por{" "}
+                  {quienes.map((x, i) => (
+                    <span key={x}>
+                      {i > 0 ? ", " : ""}
+                      <NombreUsuario nombre={x} />
+                    </span>
+                  ))}{" "}
+                  el {fechaCorta(o.conciliada_en)}
+                </div>
+              )}
+              {!soloVer &&
+                (hecha ? (
+                  <div className="conc-acciones">
+                    <AccionesConciliada g={g} />
+                  </div>
+                ) : confirmar === g.clave ? (
+                  <div className="conc-confirmar">
+                    <b>
+                      ¿Conciliar las {n} órdenes (No. {lista2(ords.map(numDe))}) con la factura {factura}?
+                    </b>
+                    <div className="conc-acciones">
+                      <BotonConciliar ords={ords} texto={`Sí, conciliar las ${n}`} alTocar={() => cambiar(ords, true)} />
+                      <button className="btn btn-secondary" onClick={() => setConfirmar(null)}>
+                        No
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  // Una orden sola concilia de una vez; varias preguntan antes (V147).
+                  <div className="conc-acciones">
+                    <BotonConciliar
+                      ords={ords}
+                      texto={n > 1 ? `Conciliar las ${n}` : "Conciliar"}
+                      disabled={!!motivo}
+                      alTocar={() => (n > 1 ? setConfirmar(g.clave) : cambiar(ords, true))}
+                    />
+                  </div>
+                ))}
+            </div>
           </div>
         );
       })}

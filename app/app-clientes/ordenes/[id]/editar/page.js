@@ -84,6 +84,13 @@ export default async function EditarSeguimientoPage({ params, searchParams }) {
   // mostraba siempre "Listado de órdenes" sin importar de cuál se vino.
   // Arreglo: el atajo de Registro de Órdenes ahora agrega ?from=registro a
   // su link, y esta página arma la miga según eso.
+  // V151: si el informe del regulador ya se empezó, se dice "incompleto" (no "todavía no se ha hecho").
+  let borradorInforme = null;
+  if (orden.tipo_equipo === "Reguladores" && !orden.informe_mantenimiento) {
+    const { data: b } = await supabase.from("informes_borrador").select("*").eq("orden_id", orden.id).maybeSingle();
+    borradorInforme = b || null;
+  }
+
   // V34: desde "Mis órdenes asignadas" (el técnico).
   const vieneDeMisOrdenes = searchParams?.from === "mis-ordenes";
 
@@ -149,6 +156,7 @@ export default async function EditarSeguimientoPage({ params, searchParams }) {
           nombreUsuario={profile?.full_name || ""}
           esTecnico={esTecnico(profile)}
           puedeVerInforme={tieneAcceso(profile, "equipos_clientes_informe_mantenimiento")}
+          borradorInforme={borradorInforme}
         />
       </div>
     </div>

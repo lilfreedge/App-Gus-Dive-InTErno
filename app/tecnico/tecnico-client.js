@@ -312,7 +312,7 @@ export default function TecnicoInicio({
     // V52: lo de atrasada va al lado del No. (ver atraso()).
     if (dias === 0) partes.push("llegó hoy");
     else if (dias !== null && dias <= ATRASO_DIAS) partes.push(`llegó hace ${dias} día${dias === 1 ? "" : "s"}`);
-    if (o.tipo_equipo === "Reguladores") partes.push(o.informe_mantenimiento ? "informe listo ✓" : o.informe_a_medias ? "informe a medias" : "falta el informe");
+    if (o.tipo_equipo === "Reguladores") partes.push(o.informe_mantenimiento ? "informe listo ✓" : o.informe_a_medias ? "informe incompleto" : "falta el informe");
     return partes.join(" · ");
   }
 
@@ -491,7 +491,7 @@ export default function TecnicoInicio({
                 accesos.informe ? (
                   <>
                     {/* V50: si se quedó a medias, sigue donde lo dejó. */}
-                    {o.informe_a_medias && <div className="tec-hint" style={{ marginTop: 0, marginBottom: 6 }}>Lo empezaste y se guardó a medias.</div>}
+                    {o.informe_a_medias && <div className="tec-hint" style={{ marginTop: 0, marginBottom: 6 }}>Está incompleto: lo que llenaste está guardado.</div>}
                     <Link href={conComo(`/app-clientes/ordenes/${o.id}/informe?from=tecnico`)} className="tec-btn azul">
                       <IDoc /> {o.informe_a_medias ? "Seguir llenando el informe" : "Llenar el informe"}
                     </Link>

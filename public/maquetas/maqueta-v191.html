@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Maqueta V191 Bot Gus en el app</title>
+<meta name="claude:search" content="Maqueta de Bot Gus dentro de App Equipos de clientes: un botón en Conciliación para que compare las facturas con ADM Cloud y las concilie, qué hace en cada caso, revisión de noche y los pasos para instalarlo.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f6f8,#12171c);--caja:light-dark(#fff,#1c242b);--ink:light-dark(#1a2733,#e8edf1);--sub:light-dark(#5c6b78,#a9b4bd);--line:light-dark(#dfe6ea,#2c3640);--verde:light-dark(#1f8f4e,#5cc98a);--verdeF:light-dark(#e6f5ec,#173a27);--az:light-dark(#1d3b5e,#9cc3ea)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;overflow-x:clip}
+main{max-width:1040px;margin:0 auto;padding:16px}
+h1{font-size:28px;line-height:1.1;margin:8px 0 4px}
+.lead,.intro{color:var(--sub);margin:0 0 10px;font-size:15px;max-width:75ch}
+.verde{display:inline-block;background:var(--verdeF);border:2px solid var(--verde);border-radius:6px;padding:0 6px;font-size:13px}
+button{font:inherit}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}
+.tabs button,.opc button{font-size:15px;min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:var(--caja);color:var(--ink);cursor:pointer}
+.tabs button[aria-selected=true],.opc button[aria-pressed=true]{background:#1d3b5e;color:#fff;border-color:#1d3b5e}
+.pane h2{font-size:20px;margin:6px 0}
+.opc{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px}.opc p{width:100%;margin:0;font-weight:700;font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:18px;align-items:start}
+.lab{font-weight:700;font-size:14.5px;margin:0 0 6px}.lab.n{color:var(--verde)}
+.tel{color-scheme:light;background:#f4f6f8;color:#1a2733;border:1px solid #dfe6ea;border-radius:18px;overflow:hidden}
+.cu{padding:12px}
+.bar{background:#1d3b5e;color:#fff;padding:10px 12px;display:flex;gap:6px;flex-wrap:wrap}
+.bar span{background:rgba(255,255,255,.12);border-radius:999px;padding:5px 11px;font-size:12.5px;font-weight:700;color:#dde6ee}
+.av{display:inline-block;min-width:22px;text-align:center;background:#c9413a;color:#fff;border-radius:999px;font-size:11.5px;font-weight:800;padding:0 6px;line-height:18px;font-style:normal}
+.h{font-size:20px;font-weight:800;margin:0 0 10px;color:#1d3b5e}
+.pes{display:flex;border-bottom:1px solid #dfe6ea;margin-bottom:12px}
+.pes button{flex:1;border:0;background:none;padding:10px 4px;min-height:44px;font-size:14px;color:#5c6b78;border-bottom:3px solid transparent;cursor:pointer}
+.pes button[aria-selected=true]{color:#1a2733;font-weight:700;border-color:#1d3b5e}
+/* caja del bot */
+.bot{background:#fff;border:1px solid #dfe6ea;border-radius:14px;padding:12px 14px;margin-bottom:12px}
+.bot.nuevo{outline:2px solid #1f8f4e;outline-offset:2px}
+.bt{display:flex;align-items:center;gap:10px}
+.cara{width:40px;height:40px;border-radius:12px;background:#eef2f5;color:#1d3b5e;display:grid;place-items:center;flex:none}
+.bt b{display:block;font-size:16px;color:#1d3b5e;line-height:1.25}.bt small{font-size:12.5px;color:#5c6b78;display:block}
+.b1,.b2{border:0;border-radius:10px;min-height:44px;padding:8px 12px;font-weight:700;font-size:14px;cursor:pointer;width:100%}
+.b1{background:#1d3b5e;color:#fff}.b2{background:#eef2f5;color:#1d3b5e}.b1:disabled{opacity:.45;cursor:default}
+.bot .b1,.bot .b2{margin-top:10px}
+.pro{height:8px;background:#e4eaee;border-radius:99px;margin-top:12px;overflow:hidden}.pro i{display:block;height:100%;background:#0a7c86;border-radius:99px;transition:width .3s}
+.res{margin:8px 0 0;padding:0;list-style:none;font-size:14px}.res li{border-bottom:1px solid #dfe6ea}.res li>button{width:100%;display:flex;gap:10px;align-items:center;min-height:44px;border:0;background:none;padding:4px 0;color:#1a2733;text-align:left;cursor:pointer}.res li>button b{min-width:22px;text-align:right;font-size:17px}.res i{margin-left:auto;font-style:normal;color:#5c6b78}
+.det{border:1px solid #dfe6ea;border-radius:10px;padding:9px 11px;margin-bottom:8px;font-size:13px}.dc{display:flex;justify-content:space-between;gap:2px 10px;flex-wrap:wrap}.dc b,.res .dc b{color:#1a2733;font-size:14.5px}.dc u{color:#1d3b5e;font-weight:700}.det p{margin:6px 0 0;color:#5c6b78}.det .mal,.det .mal td{color:#b3261e;font-weight:700}
+.dt{width:100%;font-size:13px;margin-top:4px}.dt th,.dt td{padding:5px 6px 5px 0;border:0;border-top:1px solid #dfe6ea;white-space:normal;font-weight:400;display:table-cell}.dt th{border:0;font-weight:700;color:#5c6b78;font-size:12px}.dt td:not(:first-child),.dt th:not(:first-child){width:27%}
+.ok b{color:#1f7a45}.no b{color:#b3261e}.sal b{color:#5c6b78}
+/* tarjeta */
+.co{background:#fff;border:1px solid #dfe6ea;border-radius:14px;margin-bottom:12px;overflow:hidden}
+.co:last-child{margin-bottom:0}.co.hecha{border-left:4px solid #1f8f4e}.co.va{border-color:#0a7c86;box-shadow:0 0 0 2px #9fd6da}
+.banda{background:#e0f3f4;border-bottom:1px solid #9fd6da;padding:8px 14px;display:flex;align-items:baseline;gap:0 8px;flex-wrap:wrap;font-size:13px}
+.banda b{font-size:18px;color:#0a6670}.banda.mal{background:#fdecea;border-color:#f2b8b1}.banda.mal b{color:#b3261e}
+.chip{margin-left:auto;font-size:12px;font-weight:700;border-radius:999px;padding:1px 9px;background:#fff;color:#0a6670}
+.chip.c{background:#dff3e6;color:#1f7a45}.chip.n{background:#fde3df;color:#b3261e}
+.cuerpo{padding:0 14px 14px}
+.fila{border-bottom:1px solid #dfe6ea;padding:9px 0;font-size:13.5px}.fila>b{font-size:17px;color:#1d3b5e}.fila p{margin:2px 0 0}.fila p b{font-size:15px}
+.nota{margin-top:10px;background:#fff8e1;border:1px solid #f0d98a;border-radius:10px;padding:8px 10px;font-size:13.5px;color:#2b2200}
+.nota small{display:flex;gap:4px;align-items:center;color:#6d5e25;font-size:12px}
+.cuerpo .b1{margin-top:10px}
+.quien{margin-top:10px;font-size:13px;font-weight:600;color:#1f7a45;display:flex;gap:4px;align-items:center;flex-wrap:wrap}
+.vacio{background:#fff;border:1px dashed #cbd5dc;border-radius:12px;padding:16px;text-align:center;font-size:14px;color:#5c6b78}
+.rein{background:none;border:0;color:var(--az);text-decoration:underline;font-size:14px;padding:10px 0;min-height:44px;cursor:pointer}
+/* casos */
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--caja)}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}th{font-size:13px;color:var(--sub)}
+.tw td:nth-child(2){white-space:nowrap;font-weight:700}
+.si{color:light-dark(#1f7a45,#6fd39b)}.nop{color:light-dark(#b3261e,#ff9d94)}.sa{color:var(--sub)}
+@media(max-width:620px){.tw table,.tw tbody,.tw tr,.tw td{display:block}.tw thead{display:none}.tw tr{border-bottom:1px solid var(--line);padding:10px 12px}.tw tr:last-child{border:0}.tw td{border:0;padding:2px 0}.tw td:first-child{font-weight:700}}
+/* interruptor */
+.aj{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid #dfe6ea;font-size:15px}.aj:last-child{border:0}
+.aj small{display:block;color:#5c6b78;font-size:13px}
+.sw{flex:none;width:52px;height:30px;border-radius:99px;border:0;background:#b9c4cc;position:relative;cursor:pointer}
+.sw:after{content:"";position:absolute;width:24px;height:24px;border-radius:50%;background:#fff;top:3px;left:3px;transition:left .15s}
+.sw[aria-checked=true]{background:#1f8f4e}.sw[aria-checked=true]:after{left:25px}
+/* pasos */
+.paso{background:var(--caja);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:12px}
+.paso h3{margin:0 0 4px;font-size:17px;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.de{font-size:12px;font-weight:700;border-radius:999px;padding:1px 9px;background:light-dark(#e7edf4,#29384a);color:var(--az)}
+.de.yo{background:var(--verdeF);color:var(--verde)}
+.paso ul{list-style:none;margin:6px 0 0;padding:0}
+.paso label{display:flex;gap:10px;padding:8px 0;cursor:pointer;font-size:15px;align-items:flex-start}
+.paso input{width:20px;height:20px;margin:2px 0 0;flex:none;accent-color:#1f8f4e}
+.paso label:has(:checked) span{color:var(--sub);text-decoration:line-through}
+.paso .m{color:var(--sub);font-size:14px;margin:4px 0 0}
+.ruta{font-weight:700}
+code{font:600 13.5px ui-monospace,SFMono-Regular,Menlo,monospace;background:light-dark(#eef2f5,#27323b);border-radius:5px;padding:1px 5px;overflow-wrap:anywhere}
+.msj{background:light-dark(#eef2f5,#27323b);border-radius:10px;padding:10px 12px;font-size:14.5px;margin:8px 0;white-space:pre-line}
+.cop{border:1px solid var(--line);background:var(--caja);color:var(--az);border-radius:10px;min-height:44px;padding:8px 14px;font-weight:700;font-size:14px;cursor:pointer}
+.q{margin-top:16px;background:var(--caja);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:15px;max-width:80ch}
+:focus-visible{outline:3px solid #0fb5ae;outline-offset:2px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<h1>Maqueta V191 · Bot Gus en el app</h1>
+<p class="lead">Conciliación, App Equipos de clientes. <span class="verde">Lo verde</span> solo marca lo nuevo. Los botones se pueden tocar. Clientes y facturas de ejemplo.</p>
+<div class="tabs" role="tablist">
+<button role="tab" aria-selected="true" data-t="t1">1. El botón</button>
+<button role="tab" aria-selected="false" data-t="t2">2. Qué hace en cada caso</button>
+<button role="tab" aria-selected="false" data-t="t3">3. Que revise solo</button>
+<button role="tab" aria-selected="false" data-t="t5">4. Cómo se le enseña</button>
+<button role="tab" aria-selected="false" data-t="t4">5. Pasos para instalarlo</button>
+</div>
+
+<section class="pane" id="t1">
+<h2>1. Un botón en Conciliación</h2>
+<p class="intro">Bot Gus busca cada factura en ADM y la compara con la orden. Al terminar, toca "cuadran", "no cuadran" o "sin No. de factura" para ver el detalle: lo que pide la orden al lado de lo que cobra ADM.</p>
+<div class="opc"><p>¿Qué hace con las que cuadran?</p><button data-m="a" aria-pressed="true">A · Las concilia él</button><button data-m="b" aria-pressed="false">B · Solo las marca y yo concilio</button></div>
+<div class="grid">
+<div><p class="lab">Hoy</p><div class="tel" id="hoy"></div></div>
+<div><p class="lab n">Después</p><div class="tel" id="des"></div><button class="rein" id="rein">Empezar de nuevo</button></div>
+</div>
+<div class="q"><b>Te recomiendo la A, pero empezando con la B.</b> Los primeros días solo marca, y tú ves si acierta. Cuando confíes, lo cambias a la A.</div>
+</section>
+
+<section class="pane" id="t2" hidden>
+<h2>2. Qué hace en cada caso</h2>
+<p class="intro">Compara con reglas fijas, sin inteligencia artificial. Si tiene duda, no concilia.</p>
+<div class="tw"><table><thead><tr><th>Lo que encuentra en ADM</th><th>Qué hace</th><th>La nota que deja</th></tr></thead><tbody>
+<tr><td>Está la factura, es el mismo cliente y cobra todos los códigos</td><td class="si">Concilia</td><td>Ninguna</td></tr>
+<tr><td>Cuadra, pero trae algo más</td><td class="si">Concilia</td><td>"La factura 2055 también trae: careta Mares."</td></tr>
+<tr><td>Le falta un código, o lo cobra menos veces</td><td class="nop">No concilia</td><td>"La factura 2040 cobra REG-5126 una vez y son 2 órdenes."</td></tr>
+<tr><td>Está a nombre de otro cliente</td><td class="nop">No concilia</td><td>"La factura 2061 está a nombre de Ana Ruiz."</td></tr>
+<tr><td>No existe o está anulada</td><td class="nop">No concilia</td><td>"No encontré la factura 2099 en ADM."</td></tr>
+<tr><td>Es cotización o falta el No. de factura</td><td class="sa">La salta</td><td>Ninguna. Ya sale en rojo.</td></tr>
+<tr><td>La orden no tiene códigos a cobrar</td><td class="sa">La salta</td><td>Ninguna. Esa la revisas tú.</td></tr>
+</tbody></table></div>
+<div class="q">En ADM solo consulta: no crea, cambia ni anula nada. Si la misma nota ya está puesta, no la repite. Todo lo que haga queda en la bitácora de la orden como Bot Gus, y se puede deshacer.</div>
+</section>
+
+<section class="pane" id="t3" hidden>
+<h2>3. Que revise solo, de noche</h2>
+<p class="intro">Se abre desde la tuerca de la caja de Bot Gus. Solo la ves tú (Titular).</p>
+<div class="grid">
+<div><p class="lab n">Ajustes de Bot Gus</p><div class="tel"><div class="cu"><div class="bot" style="margin:0"><div class="bt" id="ajb"></div>
+<div class="aj" style="margin-top:6px"><div>Revisar solo todas las noches<small>De madrugada, con la tienda cerrada</small></div><button class="sw" role="switch" aria-checked="false" aria-label="Revisar solo todas las noches"></button></div>
+<div class="aj"><div>Conciliar las que cuadran<small>Apagado: solo las marca y tú concilias</small></div><button class="sw" role="switch" aria-checked="false" aria-label="Conciliar las que cuadran"></button></div>
+<div class="aj"><div>Conexión con ADM<small id="cx">Sin probar</small></div><button class="b2" id="prob" style="width:auto;margin:0">Probar</button></div>
+</div></div></div></div>
+<div><p class="lab n">A la mañana siguiente</p><div class="tel" id="man"></div></div>
+</div>
+<div class="q">Así el número rojo de "Más" baja solo: quedan las que no cuadran y las que les falta la factura.</div>
+</section>
+
+<section class="pane" id="t5" hidden>
+<h2>4. Cómo se le enseña</h2>
+<p class="intro">Bot Gus no adivina: hace exactamente lo que tiene escrito. Cuando quieras ponerle otro quehacer, me lo pides aquí, te hago la maqueta y, al aprobarla, lo programo.</p>
+<div class="paso"><h3>Cómo pedirme un quehacer nuevo</h3><p class="m">Cópialo, llena los espacios y mándamelo.</p><div class="msj" id="plan"></div><button class="cop" data-de="plan">Copiar plantilla</button></div>
+<div class="q">Todo quehacer nuevo empieza solo marcando, sin tocar nada, hasta que tú veas que acierta.</div>
+</section>
+
+<section class="pane" id="t4" hidden>
+<h2>5. Pasos para instalarlo</h2>
+<p class="intro">Marca cada uno cuando lo hagas; se queda guardado en este navegador. <b id="cuenta"></b></p>
+<div id="pasos"></div>
+<div class="q"><b>Importante:</b> la clave va solo en Vercel. No me la mandes por el chat ni la pongas en Notes.</div>
+</section>
+</main>
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const crab=(n=16)=>`<svg width="${n}" height="${n}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 14.5c0-3 2.7-5 6-5s6 2 6 5-2.7 4.5-6 4.5-6-1.5-6-4.5z"/><rect x="9" y="12.6" width="1.9" height="1.9" rx=".3" fill="currentColor" stroke="none"/><rect x="13.1" y="12.6" width="1.9" height="1.9" rx=".3" fill="currentColor" stroke="none"/><path d="M12 9.5V6.8"/><circle cx="12" cy="5.6" r=".9"/><path d="M6.5 12.5 4 9.5"/><path d="M2.5 5.5c-1 2.5 0 4 1.7 4s2.8-1.5 1.8-4L4.3 7.3z"/><path d="M17.5 12.5 20 9.5"/><path d="M21.5 5.5c1 2.5 0 4-1.7 4s-2.8-1.5-1.8-4l1.7 1.8z"/><path d="M7.5 18 5.5 20.5M16.5 18l2 2.5"/></svg>`;
+const TUERCA='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" /></svg>';
+const REG='<p><b>REG-5126</b> MANTENIMIENTO REGULADOR</p>',BAT='<p><b>2430</b> BATERIA COMPUTADORA CR2430</p>';
+const D=()=>[
+ {f:'2020',c:'Juan Pérez',o:[['02190',BAT]],r:'ok',d:[['2430 BATERIA',1,1]]},
+ {f:'2040',c:'María Gómez',o:[['02193',REG],['02194',REG]],r:'no',d:[['REG-5126 MANTENIMIENTO',2,1]],n:'La factura 2040 cobra REG-5126 una vez y son 2 órdenes.'},
+ {f:'2055',c:'Luis Mota',o:[['02197',REG]],r:'ok',d:[['REG-5126 MANTENIMIENTO',1,1],['CAR-22 CARETA MARES','—',1]],n:'La factura 2055 también trae: careta Mares.'},
+ {cot:'2111',c:'Pedro Díaz',o:[['02198',REG]],r:'sal'},
+ {f:'2061',c:'Carla Soto',o:[['02201',BAT]],r:'no',a:'Ana Ruiz',d:[['2430 BATERIA',1,1]],n:'La factura 2061 está a nombre de Ana Ruiz.'},
+ {f:'2070',c:'José Vidal',o:[['02204',REG]],r:'ok',d:[['REG-5126 MANTENIMIENTO',1,1]]}
+];
+const nota=n=>`<div class="nota"><small>Nota · ${crab(14)} <b>Bot Gus</b> · hoy</small>${n}</div>`;
+const tarjeta=(g,i,m,hoy)=>{const n=g.o.length,e=g.e;
+ const chip=e==='va'?'<span class="chip">Revisando…</span>':g.listo&&!g.hecha?(g.r==='ok'?'<span class="chip c">Cuadra</span>':g.r==='no'?'<span class="chip n">No cuadra</span>':''):'';
+ return `<div class="co${g.hecha?' hecha':''}${e==='va'?' va':''}" data-i="${i}"><div class="banda${g.cot?' mal':''}"><b>${g.cot?'Cot. '+g.cot:'Factura '+g.f}</b><span>${g.cot?'Falta el No. de factura':g.c}</span>${chip}</div><div class="cuerpo">${g.o.map(([x,c])=>`<div class="fila"><b>No. ${x}</b>${c}</div>`).join('')}${g.listo&&g.n?nota(g.n):''}${g.hecha?`<div class="quien">${n>1?`Las ${n} conciliadas`:'Conciliada'} por ${g.hecha==='bot'?crab(16)+' <b>Bot Gus</b>':'Pipe'} hoy</div>`:`<button class="b1" data-con ${g.cot||hoy?'disabled':''}>✓ ${n>1?'Conciliar las '+n:'Conciliar'}</button>`}</div></div>`};
+let S,modo='a',reloj;
+const cero=()=>{clearTimeout(reloj);S={g:D(),corre:false,fin:false,i:0,pes:'por'}};
+const barra=n=>`<div class="bar"><span>Inicio</span><span>Registro</span><span>Más${n?` <i class="av">+${n}</i>`:''}</span></div>`;
+const suma=l=>l.reduce((t,g)=>t+g.o.length,0);
+const de=r=>S.g.filter(g=>g.listo&&g.r===r);
+const cuenta=()=>({ok:suma(de('ok')),no:suma(de('no')),sal:suma(S.g.filter(g=>g.r==='sal'))});
+const det=g=>`<div class="det"><div class="dc"><b>${g.cot?'Cot. '+g.cot:'Factura '+g.f}</b><span>${g.o.map(([x])=>`<u>No. ${x}</u>`).join(' · ')}</span></div>${g.cot?`<p>${g.c} · Falta el No. de factura.</p>`:`<table class="dt"><tr><th></th><th>${g.o.length>1?'Órdenes':'Orden'}</th><th>ADM</th></tr><tr class="${g.a?'mal':''}"><td>Cliente</td><td>${g.c}</td><td>${g.a||g.c}</td></tr>${g.d.map(([k,o,a])=>`<tr class="${a<o?'mal':''}"><td>${k}</td><td>${o}</td><td>${a}</td></tr>`).join('')}</table>${g.r==='no'?`<p class="mal">${g.n}</p>`:''}`}</div>`;
+const filaR=(k,n,t,cl,l,abre)=>`<li class="${cl}"><button data-abre="${k}" aria-expanded="${abre===k}"><b>${n}</b><span>${t}</span><i>${abre===k?'▾':'▸'}</i></button>${abre===k?l.map(det).join(''):''}</li>`;
+const resumen=(c,m,abre,estatico)=>`<ul class="res">${filaR('ok',c.ok,m==='a'?'conciliadas por Bot Gus':'cuadran','ok',estatico?[]:de('ok'),abre)}${filaR('no',c.no,'no cuadran','no',estatico?[]:de('no'),abre)}${filaR('sal',c.sal,'sin No. de factura','sal',estatico?[]:S.g.filter(g=>g.r==='sal'),abre)}</ul>`;
+const caja=()=>{const c=cuenta(),pend=suma(S.g.filter(g=>!g.hecha&&g.r!=='sal')),quedan=suma(S.g.filter(g=>g.listo&&g.r==='ok'&&!g.hecha));
+ const cab=t=>`<div class="bt"><span class="cara">${crab(26)}</span><div style="flex:1"><b>Bot Gus</b><small>${t}</small></div><span style="color:#5c6b78" title="Ajustes (pestaña 3)">${TUERCA}</span></div>`;
+ if(S.corre){const g=S.pend[S.i];return `<div class="bot nuevo">${cab(`Revisando ${S.i+1} de ${S.pend.length} · ${g.cot?'Cot. '+g.cot:'Factura '+g.f}`)}<div class="pro"><i style="width:${Math.round(S.i/S.pend.length*100)}%"></i></div><button class="b2" data-parar>Parar</button></div>`}
+ if(S.fin)return `<div class="bot nuevo">${cab('Última revisión: hoy, ahora mismo')}${resumen(c,modo,S.abre)}${modo==='b'&&quedan?`<button class="b1" data-todas>✓ Conciliar las ${quedan} que cuadran</button>`:''}<button class="b2" data-rev>Revisar otra vez</button></div>`;
+ return `<div class="bot nuevo">${cab('Compara cada factura con ADM')}<button class="b1" data-rev>Que Bot Gus revise las ${pend}</button></div>`};
+const pinta=()=>{const por=S.g.filter(g=>!g.hecha),he=S.g.filter(g=>g.hecha),v=S.pes==='por'?por:he;
+ $('#des').innerHTML=barra(suma(por))+`<div class="cu"><div class="h">Conciliación</div>${caja()}<div class="pes" role="tablist"><button role="tab" data-p="por" aria-selected="${S.pes==='por'}">Por conciliar (${suma(por)})</button><button role="tab" data-p="he" aria-selected="${S.pes!=='por'}">Conciliadas (${suma(he)})</button></div>${v.length?v.map(g=>tarjeta(g,S.g.indexOf(g))).join(''):'<div class="vacio">Nada por aquí todavía.</div>'}</div>`};
+const hoyG=D();
+$('#hoy').innerHTML=barra(7)+`<div class="cu"><div class="h">Conciliación</div><div class="pes"><button aria-selected="true" tabindex="-1">Por conciliar (7)</button><button tabindex="-1">Conciliadas (0)</button></div>${hoyG.slice(0,4).map((g,i)=>tarjeta(g,i)).join('')}</div>`;
+$('#hoy').inert=true;
+cero();pinta();
+$('#des').addEventListener('click',e=>{const t=e.target;
+ if(t.closest('[data-rev]')){const pend=S.g.filter(g=>!g.hecha&&g.r!=='sal');if(!pend.length)return;S.abre='';pend.forEach(g=>g.listo=false);S.pend=pend;S.i=0;S.pes='por';S.corre=true;S.fin=false;
+  const sig=()=>{const g=S.pend[S.i];g.e='va';pinta();reloj=setTimeout(()=>{g.e='';g.listo=true;if(g.r==='ok'&&modo==='a')g.hecha='bot';S.i++;if(S.i>=S.pend.length){S.corre=false;S.fin=true;pinta()}else sig()},900)};sig();return}
+ if(t.closest('[data-parar]')){clearTimeout(reloj);S.g.forEach(g=>g.e='');S.corre=false;S.fin=S.g.some(g=>g.listo);pinta();return}
+ const ab=t.closest('[data-abre]');if(ab){S.abre=S.abre===ab.dataset.abre?'':ab.dataset.abre;pinta();return}
+ if(t.closest('[data-todas]')){S.g.forEach(g=>{if(g.listo&&g.r==='ok')g.hecha=g.hecha||'yo'});pinta();return}
+ const p=t.closest('[data-p]');if(p){S.pes=p.dataset.p;pinta();return}
+ if(t.closest('[data-con]')){S.g[t.closest('.co').dataset.i].hecha='yo';pinta()}
+});
+$('.opc').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;modo=b.dataset.m;$$('.opc button').forEach(x=>x.setAttribute('aria-pressed',x===b));cero();pinta()});
+$('#rein').onclick=()=>{cero();pinta()};
+// 3
+$('#ajb').innerHTML=`<span class="cara">${crab(26)}</span><div><b>Bot Gus</b><small>Ajustes</small></div>`;
+$$('.sw').forEach(b=>b.onclick=()=>b.setAttribute('aria-checked',b.getAttribute('aria-checked')!=='true'));
+$('#prob').onclick=()=>{$('#cx').textContent='Probando…';setTimeout(()=>{$('#cx').textContent='Conectado. Leí la factura 2020.'},900)};
+$('#man').innerHTML=barra(8)+`<div class="cu"><div class="h">Conciliación</div><div class="bot"><div class="bt"><span class="cara">${crab(26)}</span><div style="flex:1"><b>Bot Gus</b><small>Última revisión: hoy, de madrugada</small></div><span style="color:#5c6b78">${TUERCA}</span></div>${resumen({ok:29,no:5,sal:3},'a','',true)}<button class="b2" tabindex="-1">Revisar otra vez</button></div></div>`;
+$('#man').inert=true;
+// 4
+const P=[
+ ['Crea la conexión en ADM','Tú','Con tu usuario de siempre.',[`Entra a <span class="ruta">Configuración › Personalización › Integraciones con Web Services</span> y toca <span class="ruta">Nueva</span>`,`Descripción o nombre: <code>App Gus</code>`,`Desmarca <span class="ruta">Ejecutar como Administradores</span>`,`Toca <span class="ruta">Grabar</span> y vuelve a abrirla. Ahí salen el <span class="ruta">ID de Integración</span> y el <span class="ruta">Nombre de Base de Datos</span>`]],
+ ['Mira cómo se llama tu grupo','Tú','',[`En <span class="ruta">Configuración › Seguridad › Grupos de Usuarios</span>, el nombre del grupo donde estás tú, tal como sale ahí`]],
+ ['Pon los datos en Vercel','Tú','En vercel.com, el proyecto de la app › <span class="ruta">Settings › Environment Variables</span>. Son 5, cada uno con su nombre tal como está aquí:',[`<code>ADM_USUARIO</code> tu correo de ADM`,`<code>ADM_CLAVE</code> tu clave de ADM`,`<code>ADM_EMPRESA</code> el Nombre de Base de Datos`,`<code>ADM_GRUPO</code> el nombre del grupo`,`<code>ADM_INTEGRACION</code> el ID de Integración`,`Avísame "ya puse los datos" (sin mandármelos)`]],
+ ['Lo subo','Yo','Te paso el código de Supabase para que lo corras.',[`Bot subido y Supabase corrido`]],
+ ['La primera prueba','Los dos','',[`En Conciliación, tuerca de Bot Gus, toca <span class="ruta">Probar</span>: tiene que leer una factura`,`Primera revisión solo marcando, sin conciliar. Tú miras si acertó`,`Si acierta, prendes "Conciliar las que cuadran" y "Revisar solo todas las noches"`]],
+ ['Más adelante: su propio usuario','Tú','Para que tu clave no esté ahí. Son dos minutos.',[`<span class="ruta">Configuración › Seguridad › Grupos de Usuarios › Nuevo</span>: grupo <code>Bot Gus</code> que solo pueda consultar`,`<span class="ruta">Configuración › Seguridad › Usuarios › Nuevo Usuario</span>: su correo, nombre y ese grupo. <span class="ruta">Grabar</span>, y activarlo desde el correo que llega`,`Cambiar en Vercel el usuario, la clave y el grupo`]]
+];
+let H={};try{H=JSON.parse(localStorage.getItem('v191b')||'{}')}catch{}
+$('#pasos').innerHTML=P.map(([t,q,d,l,x],i)=>`<div class="paso"><h3>${i+1}. ${t} <span class="de${q==='Tú'?'':' yo'}">${q}</span></h3>${d?`<p class="m">${d}</p>`:''}${x||''}<ul>${l.map((s,j)=>`<li><label><input type="checkbox" data-c="${i}-${j}" ${H[i+'-'+j]?'checked':''}><span>${s}</span></label></li>`).join('')}</ul></div>`).join('');
+const cta=()=>{const a=$$('[data-c]');$('#cuenta').textContent=`Van ${a.filter(x=>x.checked).length} de ${a.length}.`};cta();
+$('#pasos').addEventListener('change',e=>{H[e.target.dataset.c]=e.target.checked;try{localStorage.setItem('v191b',JSON.stringify(H))}catch{}cta()});
+$('#plan').textContent=`Quiero que Bot Gus: ___
+Cada cuánto: ___
+Dónde lo mira (ADM, órdenes, llenados, cursos…): ___
+Si todo está bien, que haga: ___
+Si algo no está bien, que haga: ___
+Lo que nunca debe hacer: ___`;
+$$('.cop').forEach(b=>{const t0=b.textContent;b.onclick=async()=>{const el=$('#'+b.dataset.de);let ok=true;try{await navigator.clipboard.writeText(el.textContent)}catch{ok=false;const r=document.createRange();r.selectNodeContents(el);const q=getSelection();q.removeAllRanges();q.addRange(r)}b.textContent=ok?'Copiado':'Seleccionado: cópialo';setTimeout(()=>b.textContent=t0,2500)}});
+document.addEventListener('click',e=>{const t=e.target.closest('.tabs button');if(t){$$('.tabs button').forEach(x=>x.setAttribute('aria-selected',x===t));$$('.pane').forEach(p=>p.hidden=p.id!==t.dataset.t)}});
+}
+</script>
+</body>
+</html>

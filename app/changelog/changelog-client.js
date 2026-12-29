@@ -12,6 +12,20 @@ import { useState } from "react";
 // reemplaza los <PlaceholderShot /> de abajo por <img src="/changelog/..." />.
 const ENTRADAS = [
   {
+    version: "V151",
+    fecha: "28 de diciembre, 2026",
+    titulo: "Bot Gus revisa las facturas en ADM",
+    descripcion:
+      "App Equipos de clientes › Conciliación: una caja nueva, \"Que Bot Gus revise\". Busca cada factura en ADM Cloud y la compara con las órdenes: el cliente y los códigos a cobrar (si dos órdenes piden el mismo código, la factura tiene que cobrarlo dos veces). Al terminar dice cuántas cuadran, cuántas no cuadran y cuántas no tienen factura o códigos; cada renglón se abre con el detalle, lo que pide la orden al lado de lo que cobra ADM. En las que no cuadran deja una nota con lo que falta. En la tuerca (solo el Titular): que revise solo cada noche, que concilie él las que cuadran (empieza apagado: solo las marca) y probar la conexión. En ADM solo consulta. Además, en \"Actualizar estado de orden\", si el informe de mantenimiento de un regulador ya se empezó, dice \"Incompleto\", con lo que ya tiene y \"Seguir llenando el informe\" (antes decía \"Todavía no se ha hecho\"); en la ficha y en la pantalla del técnico también dice \"incompleto\". Necesita el SQL de la V151 (todo_v151_una_sola_vez.sql) y los datos de ADM en Vercel.",
+  },
+  {
+    version: "V150",
+    fecha: "28 de diciembre, 2026",
+    titulo: "Conciliación: la misma tarjeta para una orden o varias, y el aviso rojo con su mensaje",
+    descripcion:
+      "App Equipos de clientes › Conciliación: todas las tarjetas se ven igual y más compactas, tengan una orden o varias: arriba una banda con la factura y el cliente, y debajo cada orden con sus códigos a cobrar y \"Ver orden\". Si es una cotización o falta la factura, la banda sale en rojo. App Equipos de clientes y App Interno: al poner el cursor sobre el aviso rojo \"+N\" ya no sale un signo de interrogación; el mensaje sale de una vez en una burbuja. Sin SQL.",
+  },
+  {
     version: "V149",
     fecha: "28 de diciembre, 2026",
     titulo: "Un cangrejo robot para los usuarios bot",

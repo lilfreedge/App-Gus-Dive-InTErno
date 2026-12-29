@@ -27,7 +27,7 @@ import { holdActivo, diasEnHold, labelTipoHold } from "@/lib/holds";
 import HoldConsultas from "@/components/HoldConsultas";
 import NotasInternas from "@/components/NotasInternas";
 import { edicionesDeLaOrden, lecturasDeNotas } from "@/lib/bitacora-orden";
-import { borradorYaTiene } from "@/lib/informe-mantenimiento";
+import InformeIncompleto from "@/components/InformeIncompleto";
 import { cargarManuales } from "@/lib/manuales-server";
 import { manualesPara, tituloManual, linkManual } from "@/lib/manuales";
 import FotoLightbox from "@/components/FotoLightbox";
@@ -545,13 +545,7 @@ export default async function FichaOrdenPage({ params, searchParams }) {
 
           {/* V50: informe que se quedó a medias (maqueta-v50-notas.html, 3b). */}
           {borradorInforme && (
-            <div className="inf-medias">
-              <div className="inf-medias-t">INFORME DE MANTENIMIENTO · A MEDIAS</div>
-              <div style={{ fontSize: 14, marginTop: 4 }}>
-                Guardado el {fechaHoraRD(borradorInforme.actualizado_en)}
-                {borradorInforme.nombre ? ` por ${borradorInforme.nombre}` : ""}.{" "}
-                {borradorYaTiene(borradorInforme.datos?.informe) || ""} Falta terminarlo.
-              </div>
+            <InformeIncompleto borrador={borradorInforme}>
               {puedeVerInforme && o.estado !== "Entregado" && (
                 <Link href={`/app-clientes/ordenes/${o.id}/informe`}>
                   <button className="btn btn-primary" type="button" style={{ width: "auto", marginTop: 10, padding: "10px 14px" }}>
@@ -559,7 +553,7 @@ export default async function FichaOrdenPage({ params, searchParams }) {
                   </button>
                 </Link>
               )}
-            </div>
+            </InformeIncompleto>
           )}
 
           {/* V50: notas internas (dónde quedó el equipo, etc.). El cliente no las ve. */}

@@ -6,6 +6,7 @@ import AppHeader from "@/components/AppHeader";
 import NavArrowsServer from "@/components/NavArrowsServer";
 import { IconCatalog, IconReport, IconHistory, IconShuffle, IconCalendar, IconBook, IconClock, IconReceipt } from "@/components/icons";
 import { contarLlenadosPorConciliarViejos, textoAvisoLlenados } from "@/lib/conciliacion";
+import AvisoPendientes from "@/components/AvisoPendientes";
 
 // Hub "Más": une Catálogo, Historial y Reportes en un solo botón del menú
 // superior para no sobrecargarlo (antes eran 3 botones fijos aparte).
@@ -118,9 +119,7 @@ export default async function MasPage() {
                 <div className="hub-link-title">{o.titulo}</div>
               </div>
               {o.href === "/conciliacion" && porConciliar > 0 && (
-                <span className="nav-aviso hub-aviso" title={textoAvisoLlenados(porConciliar)} aria-label={textoAvisoLlenados(porConciliar)}>
-                  +{porConciliar > 99 ? "99" : porConciliar}
-                </span>
+                <AvisoPendientes n={porConciliar} texto={textoAvisoLlenados(porConciliar)} className="hub-aviso" />
               )}
             </div>
           </Link>

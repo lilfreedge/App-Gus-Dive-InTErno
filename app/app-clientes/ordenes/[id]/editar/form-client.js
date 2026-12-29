@@ -24,6 +24,7 @@ import HoldConsultas from "@/components/HoldConsultas";
 import { useDenegado } from "@/lib/useDenegado";
 import { IconLock, IconCheck } from "@/components/icons";
 import ConInfo from "@/components/ConInfo";
+import InformeIncompleto from "@/components/InformeIncompleto";
 
 const VERIFICADO_POR = ["Pipe", "Gugi"];
 const MEDIOS_NOTIFICACION = ["Llamada", "WhatsApp", "Correo", "Otro"];
@@ -95,6 +96,8 @@ export default function EditarSeguimientoForm({
   // V38 -- quien puede abrir el Informe de mantenimiento (para el botón
   // "Llenar el informe" de los reguladores).
   puedeVerInforme = false,
+  // V151 -- el informe que se empezó y le falta algo (informes_borrador), o null.
+  borradorInforme = null,
 }) {
   const supabase = createClient();
   const router = useRouter();
@@ -646,7 +649,7 @@ export default function EditarSeguimientoForm({
 
   function guardarListo() {
     if (faltaInforme && esTecnico) {
-      setErroresPaso((e) => ({ ...e, listo: "Primero llena el Informe de mantenimiento." }));
+      setErroresPaso((e) => ({ ...e, listo: borradorInforme ? "Primero termina el Informe de mantenimiento." : "Primero llena el Informe de mantenimiento." }));
       return;
     }
     const valor = draftDe("listo", ordenLocal.fecha_listo_entrega || hoyISO()).trim();
@@ -1186,7 +1189,22 @@ export default function EditarSeguimientoForm({
       )}
 
       {/* V38 -- Informe de mantenimiento de los reguladores, a la vista. */}
-      {esRegulador && (
+      {faltaInforme && borradorInforme && (
+        <InformeIncompleto
+          borrador={borradorInforme}
+          extra={esTecnico ? " Sin el informe terminado no se puede poner listo." : ""}
+          style={{ marginTop: 16 }}
+        >
+          {puedeVerInforme && (
+            <a href={`/app-clientes/ordenes/${orden.id}/informe?from=actualizar`}>
+              <button type="button" className="btn btn-primary" style={{ marginTop: 10, width: "auto" }}>
+                Seguir llenando el informe
+              </button>
+            </a>
+          )}
+        </InformeIncompleto>
+      )}
+      {esRegulador && !(faltaInforme && borradorInforme) && (
         <div
           style={{
             marginTop: 16,
@@ -1665,7 +1683,7 @@ export default function EditarSeguimientoForm({
           {/* V38: al Titular y a los administradores solo se les avisa. */}
           {faltaInforme && !esTecnico && !listoHecho && (
             <div className="aviso-box" style={{ marginTop: 10, marginBottom: 0 }}>
-              Ojo: este regulador todavía no tiene Informe de mantenimiento.
+              {borradorInforme ? "Ojo: el Informe de mantenimiento de este regulador está incompleto." : "Ojo: este regulador todavía no tiene Informe de mantenimiento."}
             </div>
           )}
           <PasoWizard
@@ -1674,7 +1692,9 @@ export default function EditarSeguimientoForm({
             locked={!listoHecho && (!listoDesbloqueado || (esTecnico && faltaInforme))}
             mensajeBloqueo={
               esTecnico && faltaInforme && listoDesbloqueado
-                ? "Primero llena el Informe de mantenimiento (arriba)."
+                ? borradorInforme
+                  ? "Primero termina el Informe de mantenimiento (arriba)."
+                  : "Primero llena el Informe de mantenimiento (arriba)."
                 : esTecnico
                 ? "Este equipo salió de la tienda. Se llena cuando vuelva: la tienda pone la fecha de retorno."
                 : esHidrostatica && retornoHecho && !inspeccionHecho

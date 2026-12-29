@@ -1,9 +1,12 @@
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
+import { createServiceClient } from "@/lib/supabase/service";
 import { requirePermisoClientes, esSoloVer } from "@/lib/roles";
 import AppHeaderClientes from "@/components/AppHeaderClientes";
 import Breadcrumb from "@/components/Breadcrumb";
 import { todasLasFilas } from "@/lib/todas-las-filas";
+import { admConfigurado } from "@/lib/adm";
+import { ajustesBot } from "@/lib/bot-revisar";
 import ConciliacionClient from "./conciliacion-client";
 
 // V139: Más › Conciliación (maqueta V181). Las órdenes entregadas, para revisar
@@ -22,7 +25,21 @@ export default async function ConciliacionPage() {
   // V145: notas de conciliación (migration_127); sin ese SQL, todo lo demás sigue igual.
   const { error: sinNotas } = faltaSQL ? { error: true } : await supabase.from("ordenes_equipos").select("conciliacion_notas").limit(1);
   const faltaNotas = !!sinNotas;
-  const columnas = faltaSQL ? COLUMNAS : `${COLUMNAS}, conciliada_en, conciliada_por_nombre${faltaNotas ? "" : ", conciliacion_notas"}`;
+  // V151: Bot Gus (migration_129). Mientras no esté conectado con ADM (los datos van en
+  // Vercel) o falte el SQL, la caja solo la ve el Titular; con Solo ver no sale.
+  const soloVer = esSoloVer(profile);
+  let bot = null;
+  if (!faltaSQL && !soloVer) {
+    const [{ error: sinBot }, aj] = await Promise.all([supabase.from("ordenes_equipos").select("conciliacion_bot").limit(1), ajustesBot(createServiceClient())]);
+    const faltaSQLDelBot = !!sinBot || !!aj.error;
+    const configurado = admConfigurado();
+    if (profile.es_titular || (configurado && !faltaSQLDelBot)) {
+      bot = { configurado, faltaSQL: faltaSQLDelBot, esTitular: !!profile.es_titular, ajustes: aj.ajustes };
+    }
+  }
+  const columnas = faltaSQL
+    ? COLUMNAS
+    : `${COLUMNAS}, conciliada_en, conciliada_por_nombre${faltaNotas ? "" : ", conciliacion_notas"}${bot && !bot.faltaSQL ? ", conciliacion_bot" : ""}`;
   const ordenes = await todasLasFilas(supabase, "ordenes_equipos", (q) =>
     q.select(columnas).eq("estado", "Entregado").order("fecha_entrega_cliente", { ascending: true, nullsFirst: true }).order("folio")
   );
@@ -50,7 +67,7 @@ export default async function ConciliacionPage() {
             Falta correr en Supabase el SQL de la V139 (todo_v139_una_sola_vez.sql). Mientras tanto se ven las órdenes, pero no se pueden conciliar.
           </div>
         )}
-        <ConciliacionClient ordenesIniciales={ordenes} faltaSQL={faltaSQL} faltaNotas={faltaNotas} soloVer={esSoloVer(profile)} />
+        <ConciliacionClient ordenesIniciales={ordenes} faltaSQL={faltaSQL} faltaNotas={faltaNotas} soloVer={soloVer} bot={bot} />
       </div>
     </div>
   );

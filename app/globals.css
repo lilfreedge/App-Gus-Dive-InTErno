@@ -2890,6 +2890,7 @@ html[data-theme="dark"] .vj-prov-btns .btn { background: var(--tarjeta); }
 .inf-estado.ok { color: var(--verde); }
 .inf-medias { border: 2px solid #e0a800; background: rgba(224, 168, 0, 0.08); border-radius: 12px; padding: 12px 14px; margin-top: 14px; }
 .inf-medias-t { font-weight: 800; color: #8a6500; font-size: 13px; letter-spacing: 0.02em; }
+html[data-theme="dark"] .inf-medias-t { color: #f0c24b; }
 /* V50: componentes del regulador al registrar su mantenimiento */
 .comp-fila { display: grid; grid-template-columns: 110px 1fr auto; gap: 8px; align-items: center; padding: 7px 0; border-bottom: 1px solid var(--superficie-suave); font-size: 14.5px; }
 .comp-fila:last-child { border-bottom: 0; }
@@ -5200,12 +5201,8 @@ html[data-theme="dark"] .ce-iti-avisar { background: #12301f; border-color: #1f5
 .conc-orden { margin-bottom: 12px; }
 .conc-hecha { border-left: 4px solid var(--verde, #1f8f4e); }
 .conc-cabeza { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 4px 12px; }
-.conc-sep { font-size: 22px; line-height: 1.2; color: var(--texto-suave); }
-.conc-falta { margin-top: 4px; font-size: 13.5px; font-weight: 700; color: var(--rojo, #c0392b); }
-.conc-num span, .conc-fac span, .conc-etq { display: block; font-size: 11.5px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--texto-suave); }
-.conc-num b, .conc-fac b { display: block; font-size: 22px; line-height: 1.2; color: var(--texto); overflow-wrap: anywhere; }
-.conc-fac { text-align: left; }
-.conc-fac-mal b { color: var(--rojo, #c0392b); }
+.conc-num span, .conc-etq { display: block; font-size: 11.5px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--texto-suave); }
+.conc-num b { display: block; font-size: 22px; line-height: 1.2; color: var(--texto); overflow-wrap: anywhere; }
 .conc-codigos { margin-top: 12px; background: var(--superficie-suave); border-radius: 10px; padding: 10px 12px; }
 .conc-codigo { display: flex; gap: 10px; align-items: baseline; padding: 4px 0; flex-wrap: wrap; }
 .conc-codigo b { font-size: 16.5px; color: var(--texto); }
@@ -5217,12 +5214,12 @@ html[data-theme="dark"] .ce-iti-avisar { background: #12301f; border-color: #1f5
 .conc-acciones { display: flex; gap: 8px; margin-top: 12px; }
 .conc-acciones .btn { flex: 1; margin: 0; text-align: center; }
 .conc-mas { width: 100%; }
-.conc-aviso { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); background: #2b3640; color: #fff; padding: 10px 16px; border-radius: 10px; font-size: 14px; z-index: 50; max-width: calc(100% - 32px); }
+.conc-aviso { position: fixed; width: max-content; left: 50%; bottom: 18px; transform: translateX(-50%); background: #2b3640; color: #fff; padding: 10px 16px; border-radius: 10px; font-size: 14px; z-index: 50; max-width: calc(100% - 32px); }
 .conc-acciones .btn-danger { background: var(--rojo); color: #fff; border: 0; }
 .conc-acciones a.btn { text-decoration: none; display: flex; align-items: center; justify-content: center; }
 /* V145 (maqueta V184): Conciliar con visto y notas de conciliación (las dos apps). */
 /* V147 (maqueta V187, pestaña 3): aviso rojo de órdenes por conciliar (más de 7 días). V148 (maqueta V188, "3. deja el viejo, menos intenso"): rojo lleno, un poco más suave. */
-.nav-aviso { display: inline-block; margin-left: 6px; min-width: 22px; text-align: center; background: #e5534b; color: #fff; border-radius: 999px; font-size: 11.5px; font-weight: 800; line-height: 17px; padding: 0 6px; vertical-align: 1px; cursor: help; }
+.nav-aviso { display: inline-block; margin-left: 6px; min-width: 22px; text-align: center; background: #e5534b; color: #fff; border-radius: 999px; font-size: 11.5px; font-weight: 800; line-height: 17px; padding: 0 6px; vertical-align: 1px; }
 .hub-aviso { margin-left: auto; font-size: 12.5px; line-height: 20px; padding: 0 8px; }
 /* V149 (maqueta V189, "D, el cangrejo"): el cangrejo delante del nombre de un bot. */
 .nombre-bot { display: inline-flex; align-items: baseline; gap: 4px; font-weight: 700; }
@@ -5233,19 +5230,77 @@ html[data-theme="dark"] .ce-iti-avisar { background: #12301f; border-color: #1f5
 .factura-adm-cierre input { flex: 1 1 auto; min-width: 0; margin: 0; }
 .btn.btn-adm-off { margin: 0; width: auto; padding: 7px 12px; font-size: 12.5px; opacity: 0.6; cursor: not-allowed; white-space: nowrap; }
 @media (max-width: 420px) { .factura-adm-cierre { flex-wrap: wrap; } }
-/* V148 (maqueta V188, "2. oka", opción B): No. de orden en azul del app y la factura en un recuadro verde azulado. */
-.conc-num b, .conc-grupo-num b { color: var(--azul-texto); }
-.conc-fac:not(.conc-fac-mal) { background: #e0f3f4; border: 1px solid #9fd6da; border-radius: 10px; padding: 2px 10px; }
-.conc-fac:not(.conc-fac-mal) span, .conc-fac:not(.conc-fac-mal) b { color: #0a6670; }
-html[data-theme="dark"] .conc-fac:not(.conc-fac-mal) { background: #11383c; border-color: #1f6168; }
-html[data-theme="dark"] .conc-fac:not(.conc-fac-mal) span, html[data-theme="dark"] .conc-fac:not(.conc-fac-mal) b { color: #9fe0e5; }
-/* V147 (maqueta V187): misma factura juntas, confirmación y aviso con Deshacer. */
-.conc-grupo-cuantas { align-self: center; font-size: 13px; font-weight: 700; color: var(--texto-suave); background: var(--superficie-suave); border-radius: 999px; padding: 2px 10px; }
-.conc-grupo-orden { border-top: 1px solid var(--borde); margin-top: 12px; padding-top: 10px; }
-.conc-grupo-num { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
-.conc-grupo-num span { font-size: 11.5px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--texto-suave); }
-.conc-grupo-num b { font-size: 19px; color: var(--azul-texto); }
-.conc-grupo-ver { font-size: 13.5px; font-weight: 700; color: var(--azul-texto); }
+/* V148 (maqueta V188, "2. oka"): No. de orden en azul del app y la factura en verde azulado. */
+.conc-num b { color: var(--azul-texto); }
+/* V150 (maqueta V190, "1. C"): una orden o varias, la misma tarjeta compacta (banda con la factura). */
+.card.conc-tarjeta { padding: 0; overflow: hidden; }
+.conc-banda { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 10px; padding: 9px 16px; background: #e0f3f4; border-bottom: 1px solid #9fd6da; font-size: 14px; color: #1a2733; overflow-wrap: anywhere; }
+.conc-banda b { font-size: 20px; line-height: 1.3; color: #0a6670; }
+.conc-banda-mal { background: #fdecea; border-color: #f2b8b1; }
+.conc-banda-mal b { color: #b3261e; }
+html[data-theme="dark"] .conc-banda { background: #11383c; border-color: #1f6168; color: #e8edf1; }
+html[data-theme="dark"] .conc-banda b { color: #9fe0e5; }
+html[data-theme="dark"] .conc-banda-mal { background: #45211f; border-color: #6e3531; }
+html[data-theme="dark"] .conc-banda-mal b { color: #ffb4ab; }
+.conc-cuerpo { padding: 0 16px 16px; }
+.conc-fila { border-bottom: 1px solid var(--borde); padding: 10px 0; }
+.conc-fila-num { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.conc-fila-num b { font-size: 19px; line-height: 1.3; color: var(--azul-texto); overflow-wrap: anywhere; }
+.conc-ver { flex: none; font-size: 14px; font-weight: 700; color: var(--azul-texto); padding: 8px 0 8px 12px; }
+.conc-fila .conc-codigo { display: block; padding: 2px 0; line-height: 1.4; }
+.conc-fila .conc-codigo span { margin-left: 8px; }
+.conc-fila .conc-datos { margin-top: 4px; }
+/* V151 (maqueta V191, aprobada): la caja de Bot Gus en Conciliación. */
+.card.bot-caja { padding: 14px 16px; margin-bottom: 14px; }
+.bot-cab { display: flex; align-items: center; gap: 12px; }
+.bot-cara { flex: none; width: 42px; height: 42px; border-radius: 12px; background: var(--superficie-suave); color: var(--azul-texto); display: grid; place-items: center; }
+.bot-nombre { flex: 1; min-width: 0; }
+.bot-nombre b { display: block; font-size: 16.5px; line-height: 1.25; color: var(--azul-texto); }
+.bot-nombre small { display: block; font-size: 13px; color: var(--texto-suave); overflow-wrap: anywhere; }
+.bot-tuerca { flex: none; width: 44px; height: 44px; margin-right: -10px; border: 0; background: none; color: var(--texto-suave); display: grid; place-items: center; cursor: pointer; }
+.bot-caja .error-msg { margin-top: 8px; }
+.btn.bot-btn { width: 100%; margin: 10px 0 0; }
+.btn.bot-btn.conc-btn-ok { display: flex; align-items: center; justify-content: center; gap: 6px; }
+.bot-barra { height: 8px; margin-top: 12px; border-radius: 99px; background: var(--superficie-suave); overflow: hidden; }
+.bot-barra i { display: block; height: 100%; border-radius: 99px; background: #0a7c86; transition: width 0.3s; }
+.bot-res { border-bottom: 1px solid var(--borde); }
+.bot-res:first-of-type { margin-top: 6px; }
+.bot-fila { width: 100%; min-height: 44px; display: flex; align-items: center; gap: 10px; padding: 6px 0; border: 0; background: none; font: inherit; font-size: 15px; color: var(--texto); text-align: left; cursor: pointer; }
+.bot-fila b { min-width: 24px; text-align: right; font-size: 18px; color: var(--texto-suave); }
+.bot-fila b.ok { color: var(--verde); }
+.bot-fila b.mal { color: var(--rojo); }
+.bot-fila i { margin-left: auto; font-style: normal; color: var(--texto-suave); }
+.bot-lista { padding: 0 0 10px; }
+.bot-det { border: 1px solid var(--borde); border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; }
+.bot-det-cab { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 12px; font-size: 13.5px; }
+.bot-det-cab > b { font-size: 15.5px; }
+.bot-det-cab a { color: var(--azul-texto); font-weight: 700; }
+.bot-tabla { width: 100%; border-collapse: collapse; margin-top: 6px; font-size: 13.5px; }
+.bot-tabla th { font-size: 12px; font-weight: 700; color: var(--texto-suave); text-align: left; padding: 4px 6px; }
+.bot-tabla td { border-top: 1px solid var(--borde); padding: 6px; vertical-align: top; overflow-wrap: anywhere; }
+.bot-tabla th:not(:first-child), .bot-tabla td:not(:first-child) { width: 25%; }
+.bot-tabla th:first-child, .bot-tabla td:first-child { padding-left: 0; }
+.bot-tabla tr.mal td { color: var(--rojo); font-weight: 700; }
+.bot-tabla tr.de-mas td { color: var(--texto-suave); }
+.bot-det-nota { margin: 8px 0 0; font-size: 13.5px; color: var(--texto-suave); }
+.bot-det-nota.mal, .bot-prueba .mal { color: var(--rojo); font-weight: 600; }
+.btn.bot-det-btn { width: 100%; margin: 10px 0 0; display: flex; align-items: center; justify-content: center; gap: 6px; }
+.bot-nuevas { margin: 10px 0 0; font-size: 13.5px; color: var(--texto-suave); }
+.bot-ajustes { margin-top: 10px; border-top: 1px solid var(--borde); border-bottom: 1px solid var(--borde); padding: 2px 0 12px; }
+.bot-aj { margin-top: 12px; }
+.bot-aj small { display: block; font-size: 12.5px; color: var(--texto-suave); }
+.bot-probar { display: flex; gap: 8px; margin-top: 6px; }
+.bot-probar input { flex: 1; min-width: 0; margin: 0; font-size: 16px; }
+.bot-probar .btn { flex: none; width: auto; margin: 0; }
+.bot-prueba { margin-top: 8px; border-radius: 10px; padding: 10px 12px; background: var(--superficie-suave); font-size: 13.5px; overflow-wrap: anywhere; }
+.bot-prueba textarea { width: 100%; margin-top: 6px; font-size: 13px; resize: vertical; }
+.bot-chip { margin-left: auto; align-self: center; font-style: normal; font-size: 12px; font-weight: 700; border-radius: 999px; padding: 1px 9px; background: #dff3e6; color: #1f7a45; }
+.bot-chip-mal { background: #fde3df; color: #b3261e; }
+/* V150 (maqueta V190, pestaña 3, "2. sí"): el mensaje del aviso rojo, en una burbuja que sale de una vez. */
+.aviso-globo { position: fixed; z-index: 1000; width: max-content; max-width: min(230px, calc(100vw - 16px)); background: #26323c; color: #fff; font-size: 13px; font-weight: 500; line-height: 1.4; text-align: left; border-radius: 10px; padding: 8px 11px; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25); pointer-events: none; }
+.aviso-globo::before { content: ""; position: absolute; left: calc(var(--punta, 50%) - 5px); top: -5px; width: 10px; height: 10px; background: #26323c; transform: rotate(45deg); }
+html[data-theme="dark"] .aviso-globo { border: 1px solid #4a5a66; }
+html[data-theme="dark"] .aviso-globo::before { border-left: 1px solid #4a5a66; border-top: 1px solid #4a5a66; }
 .conc-confirmar { margin-top: 12px; background: var(--superficie-suave); border-radius: 10px; padding: 10px 12px; font-size: 14.5px; }
 .conc-aviso { display: flex; align-items: center; gap: 14px; }
 .conc-aviso-deshacer { background: none; border: 0; color: #ffd27a; font: inherit; font-weight: 700; cursor: pointer; padding: 6px 2px; min-height: 36px; }
